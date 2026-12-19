@@ -110,9 +110,9 @@ export function createPerson(o = {}) {
 
 export const LOOKS = {
   angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#a67c63', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true },
-  // família: visual genérico por enquanto (pendente com o Angelo)
-  mom: { skin: '#e6b995', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#e6b995', shoes: '#8a4b3a', blush: true, scale: .95 },
-  dad: { skin: '#dcaa84', hair: '#9a9a9a', hairStyle: 'short', mustache: '#8a8a8a', glasses: true, shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.04 },
-  sister: { skin: '#e3b590', hair: '#4a3223', hairStyle: 'ponytail', shirt: '#f0c64d', pants: '#5a7fb0', shoes: '#f4f4f4', blush: true, scale: .93 },
+  // família (visual genérico de propósito). Alturas: pai > Angelo > irmã > Tata > mãe
+  mom: { skin: '#f3d3bd', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#f3d3bd', shoes: '#8a4b3a', blush: true, scale: .86 },
+  dad: { skin: '#cf9a72', hair: '#9a9a9a', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
+  sister: { skin: '#f3d3bd', hair: '#ecc866', hairStyle: 'ponytail', shirt: '#5fb3a8', pants: '#5a7fb0', shoes: '#f4f4f4', blush: true, scale: .95 },
   student: { skin: '#e0b08c', hair: '#2e2420', hairStyle: 'short', shirt: '#ffffff', pants: '#2f4f8a', shoes: '#d94f4f', backpack: '#e0503f', blush: true, scale: .68 },
 };
