@@ -149,4 +149,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, music, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };

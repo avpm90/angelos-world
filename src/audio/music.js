@@ -81,6 +81,8 @@ function useFile(name) {
 
 export const music = {
   get track() { return cur; },
+  // para conferir: qual arquivo está tocando (ou null se for o chiptune)
+  get file() { for (const k in files) if (!files[k].paused) return `${k} t=${files[k].currentTime.toFixed(1)} vol=${files[k].volume.toFixed(2)}`; return null; },
   // troca de trilha na virada do compasso, para não cortar no meio
   setTrack(name) { if (!TRACKS[name] || name === want) return; want = name; if (audio.ctx) useFile(name); },
   start() {
