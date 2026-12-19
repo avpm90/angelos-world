@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { box, at, mat, sign } from '../util.js';
 import { sfx } from '../audio/audio.js';
+import { SHOTS } from './shots.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -10,23 +11,23 @@ const NONO = '#6cb9c6';
 
 // texto público de cada projeto (em inglês, sem detalhes internos)
 const PROJECTS = [
-  { title: 'Nono Cards', text: 'Part of Nono, a personal Android app made for two. Little cards to keep what matters at hand.', tags: ['Kotlin', 'Jetpack Compose'],
+  { title: 'Nono Cards', shots: 'cards', text: 'An online table to play card games with friends: build decks, open a room, invite by link and play with built-in voice chat. No rules engine: players run the game themselves, like at a real table.', tags: ['React', 'Cloudflare Workers', 'WebRTC', 'PWA'],
     make(g) { [-.35, 0, .35].forEach((a, i) => { const c = at(box(.2, .3, .02, i === 1 ? '#ffffff' : NONO, .02), a * .3, .2, i * .012, g); c.rotation.z = -a; }); } },
-  { title: 'Nono News', text: 'Headlines and market quotes from ten news sites, gathered in one calm, short feed.', tags: ['Kotlin', 'Cloudflare'],
+  { title: 'Nono News', shots: 'news', text: 'Exchange rates, economic indicators and news from ten outlets in one short, unbiased feed, with a morning and an evening edition.', tags: ['Kotlin', 'Jetpack Compose', 'Cloudflare Workers'],
     make(g) { at(box(.36, .06, .26, '#f3efe4', .02), 0, .06, 0, g); at(box(.3, .01, .05, '#3a3f4a'), 0, .095, -.07, g); for (let i = 0; i < 3; i++) at(box(.13, .01, .02, '#9aa0ab'), -.08, .095, i * .05, g); at(box(.11, .01, .11, NONO), .09, .095, .05, g); } },
-  { title: 'Nonotion', text: 'Notes, lists and reminders shared by two people, always in sync.', tags: ['Kotlin', 'Room', 'Sync'],
+  { title: 'Nonotion', shots: 'nonotion', text: 'A block-based notes app with a lot more inside: free image placement, pen handwriting that turns into text, audio synced to what you wrote, PDF annotation, an infinite board and the tablet as a live drawing pad for the PC.', tags: ['Kotlin', 'Rust (Tauri)', 'JavaScript', 'Cloudflare'],
     make(g) { at(box(.3, .07, .38, '#8e6bd8', .02), 0, .06, 0, g); at(box(.27, .05, .35, '#ffffff', .01), .01, .065, 0, g); at(box(.31, .02, .39, '#8e6bd8', .01), 0, .1, 0, g); const p = at(cyl(.016, .016, .34, '#f2b134', 8), .2, .05, 0, g); p.rotation.x = Math.PI / 2; p.rotation.z = .3; } },
-  { title: 'Nono Games', text: 'Original party games for two: quick rounds on the phone, long campaigns that save, and a couple played on the living-room TV.', tags: ['Kotlin', 'Realtime', 'Wear OS'],
+  { title: 'Nono Games', shots: 'games', text: 'Over twenty original party and board games for two: quick real-time rounds, long campaigns that save, and games where the living-room TV is the board and each phone is a private hand. You can also play against the bot.', tags: ['Kotlin', 'WebSockets', 'Cloudflare Durable Objects'],
     make(g) { const d = at(box(.2, .2, .2, '#ffffff', .04), -.09, .12, 0, g); d.rotation.y = .5; for (const [x, y, z] of [[0, .101, 0], [.101, 0, .05], [.101, 0, -.05]]) at(ball(.022, '#22252c'), -.09 + x * .9, .12 + y, z, g); at(cyl(.03, .07, .16, '#e45d8f', 12), .14, .09, .05, g); at(ball(.05, '#e45d8f'), .14, .2, .05, g); } },
-  { title: 'Living-room Media Center', text: 'An old Lenovo turned into a couch console: one menu on the TV for movies, streaming and retro games.', tags: ['PowerShell', 'Windows', 'SSH'],
+  { title: 'Living-room Media Center', shots: 'media', text: 'An old laptop turned into a console for the TV: it boots into a custom full-screen menu driven by a game controller, with streaming, retro games, save points and game streaming from the main PC.', tags: ['PowerShell', 'HTML/CSS/JS', 'Windows'],
     make(g) { at(box(.5, .3, .04, '#22252c', .02), 0, .24, 0, g); at(box(.44, .24, .045, '#4b9fd5', .01, { emissive: '#2f6fa8', emissiveIntensity: .5 }), 0, .24, .003, g); at(box(.06, .08, .04, '#22252c'), 0, .06, 0, g); at(box(.24, .02, .12, '#22252c', .01), 0, .015, 0, g); const t = new THREE.Mesh(new THREE.ConeGeometry(.05, .07, 3), mat('#ffffff')); t.rotation.z = -Math.PI / 2; t.rotation.y = 0; at(t, .01, .24, .03, g); } },
-  { title: 'Home Network', text: 'A tiny HP Mini running Debian as the gatekeeper of the house: ad-blocking DNS, safe remote access and a control panel for the home.', tags: ['Debian', 'Bash', 'Tailscale', 'SSH'],
+  { title: 'Home Network', shots: 'network', text: 'A 2008 netbook reborn as a home server: a dashboard that watches the internet, wakes up devices, works as a TV remote and sends alerts to the phone, plus network-wide ad blocking, firewall and safe remote access.', tags: ['Python', 'Debian', 'systemd', 'Tailscale'],
     make(g) { at(box(.36, .1, .26, '#3a3f4a', .03), 0, .06, 0, g); for (const x of [-.13, .13]) at(cyl(.012, .012, .24, '#22252c', 6), x, .22, -.1, g); g.userData.leds = [-.1, -.04, .02].map((x, i) => at(ball(.018, '#5dff8a', { emissive: '#2fd860', emissiveIntensity: 1 }), x, .085, .13, g)); } },
-  { title: 'Arcane Planebound', text: 'A retro-style action RPG, in the spirit of old-school video games.', tags: ['Godot', 'GDScript'],
+  { title: 'Arcane Planebound', shots: 'arcane', text: 'A top-down pixel-art action RPG with real-time combat, a grimoire of four prepared spells, tools that open new paths and a camp that grows as you rescue people. Playable prototype.', tags: ['Godot 4', 'GDScript'],
     make(g) { const s = new THREE.Group(); at(box(.06, .34, .02, '#dfe5ea', .01, { metalness: .5, roughness: .3 }), 0, .2, 0, s); at(box(.2, .04, .04, '#f2b134', .015), 0, .02, 0, s); at(box(.04, .1, .04, '#7a4b2a', .015), 0, -.05, 0, s); at(ball(.03, '#8e6bd8'), 0, -.11, 0, s); s.rotation.z = Math.PI; at(s, 0, .28, 0, g); at(cyl(.14, .18, .12, '#8a93a3', 7), 0, .06, 0, g); } },
-  { title: 'Eldmere', text: 'A solo card game.', tags: ['Game design'],
+  { title: 'Eldmere', shots: 'eldmere', text: 'A solo, story-driven card battler set in a hidden academy on a lake: explore, talk, duel, and capture creatures that become cards and evolve. Runs in the browser, or on the TV with the phone as controller.', tags: ['JavaScript', 'Cloudflare Workers', 'Game design'],
     make(g) { for (let i = 0; i < 6; i++) at(box(.22, .012, .32, i === 5 ? '#4a2f8a' : '#f3efe4', .008), (i % 2) * .008, .02 + i * .014, 0, g); const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.05, 0), mat('#f2b134', { flatShading: true, emissive: '#f2b134', emissiveIntensity: .3 })); at(gem, 0, .13, 0, g); gem.scale.y = .5; } },
-  { title: 'AI RPG Generator', text: 'An automatic tabletop RPG adventure generator powered by AI: worlds, quests and characters on demand.', tags: ['AI', 'TypeScript'],
+  { title: 'The Cruel Winter · AI RPG', shots: 'rpg', text: 'A solo tabletop-style RPG campaign played on the TV, with the phone as character sheet. An AI game master narrates the story, offers choices, accepts free actions and judges the dice.', tags: ['AI', 'Cloudflare Workers', 'Kotlin'],
     make(g) { const d = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 0), mat('#e45d8f', { flatShading: true, emissive: '#e45d8f', emissiveIntensity: .35 })); d.castShadow = true; at(d, 0, .26, 0, g); g.userData.spin = d; } },
 ];
 
@@ -75,7 +76,7 @@ export function setupStorage({ scene, ui, player }) {
     update(dt, t) {
       st += dt;
       const dFront = Math.hypot(player.x - front.x, player.z - front.z);
-      if (state === 'closed' && player.enabled && dFront < 4.2 && player.z < 56.2 && player.z > 53.8) { state = 'opening'; st = 0; sfx.pop(); }
+      if (state === 'closed' && player.enabled && dFront < 5.6 && player.z < 56.2 && player.z > 53.9) { state = 'opening'; st = 0; sfx.pop(); }
       if (state !== 'closed') open = Math.min(1, open + dt * 1.6);
       doors.forEach(d => { d.scale.y = 1 - open * .88; });
       // os caixotes pulam para fora, um de cada vez
@@ -105,7 +106,7 @@ export function setupStorage({ scene, ui, player }) {
       if (best !== current) {
         current = best;
         if (best) {
-          card.innerHTML = `<h2></h2><p></p><div class="tags"></div>`;
+          card.innerHTML = `<div class="shots">${(SHOTS[best.p.shots] || []).join('')}</div><h2></h2><p></p><div class="tags"></div>`;
           card.querySelector('h2').textContent = best.p.title; card.querySelector('p').textContent = best.p.text;
           for (const tg of best.p.tags) { const s = document.createElement('span'); s.textContent = tg; card.querySelector('.tags').append(s); }
           card.classList.add('on'); sfx.blip(880);
