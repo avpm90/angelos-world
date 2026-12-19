@@ -6,12 +6,13 @@ import { box, at, mat, sign } from '../util.js';
 import { sfx } from '../audio/audio.js';
 import { SHOTS } from './shots.js';
 
-const GREEN = '#2f9e5b';
+// cores da marca Seeds: laranja-amarelado, marrom, verde e grafite, sobre creme
+const GREEN = '#ffa35a', BROWN = '#806359', INK = '#3f3d3b';
 const BOOKS = [
-  { title: 'Operations hub', shots: 'hub', color: '#2f9e5b', text: 'An internal management system that unifies every team and workflow, so the owner follows the whole company in real time without asking for reports.', tags: ['TypeScript', 'Vue 3', 'Node.js', 'PostgreSQL'] },
-  { title: 'Learning platform', shots: 'lms', color: '#3b82c4', text: 'A virtual learning environment for partner schools, designed for students who often only have a phone. In progress.', tags: ['Product design', 'Research', 'Prototype'] },
-  { title: 'Lesson studio', shots: 'studio', color: '#8e6bd8', text: 'A tool that turns raw content into interactive lesson pages students answer on their phone, with automatic correction.', tags: ['Python', 'JavaScript', 'HTML & CSS'] },
-  { title: 'Automated book layout', shots: 'layout', color: '#e07a3f', text: 'Tools that turn written content into print-ready book pages in Adobe InDesign, automatically.', tags: ['Adobe InDesign', 'Scripting', 'Automation'] },
+  { title: 'Operations hub', shots: 'hub', color: '#ffa35a', text: 'An internal management system that unifies every team and workflow, so the owner follows the whole company in real time without asking for reports.', tags: ['TypeScript', 'Vue 3', 'Node.js', 'PostgreSQL'] },
+  { title: 'Learning platform', shots: 'lms', color: '#806359', text: 'A virtual learning environment for partner schools, designed for students who often only have a phone. In progress.', tags: ['Product design', 'Research', 'Prototype'] },
+  { title: 'Lesson studio', shots: 'studio', color: '#869261', text: 'A tool that turns raw content into interactive lesson pages students answer on their phone, with automatic correction.', tags: ['Python', 'JavaScript', 'HTML & CSS'] },
+  { title: 'Automated book layout', shots: 'layout', color: '#3f3d3b', text: 'Tools that turn written content into print-ready book pages in Adobe InDesign, automatically.', tags: ['Adobe InDesign', 'Scripting', 'Automation'] },
 ];
 
 function bookMesh(color) {
@@ -26,24 +27,24 @@ export function setupSeedsHQ({ scene, player }) {
   const g = new THREE.Group(); scene.add(g);
   const x0 = 41.4, x1 = 51.6, zb = 41.5, zf = 48.7, cx = 46.5, cz = (zb + zf) / 2, FL = 1.45, H = FL * 3;
   // três andares, com faixa de vidro na frente e nos lados
-  at(box(x1 - x0, H + .2, zf - zb, '#f1efe8', .14), cx, H / 2 - .1, cz, g);
+  at(box(x1 - x0, H + .2, zf - zb, '#fff3e6', .14), cx, H / 2 - .1, cz, g);
   for (let f = 0; f < 3; f++) {
-    at(box(x1 - x0 + .12, .16, zf - zb + .12, f === 2 ? GREEN : '#dcd8cc', .06), cx, FL * (f + 1), cz, g);
+    at(box(x1 - x0 + .12, .16, zf - zb + .12, f === 2 ? BROWN : '#e3c9b4', .06), cx, FL * (f + 1), cz, g);
     for (let i = 0; i < 6; i++) { if (f === 0 && (i === 2 || i === 3)) continue; at(box(1.15, .82, .08, '#9fd3ee', .04, { roughness: .25 }), x0 + 1.05 + i * 1.62, FL * f + .78, zf + .01, g); at(box(.05, .82, .09, '#ffffff'), x0 + 1.05 + i * 1.62, FL * f + .78, zf + .02, g); }
     for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) at(box(.08, .82, 1.1, '#9fd3ee', .04, { roughness: .25 }), cx + sx * (x1 - x0) / 2, FL * f + .78, zb + 1.1 + i * 1.65, g);
   }
   // entrada com marquise verde e placa
-  at(box(1.9, 1.15, .1, '#27303c', .05, { roughness: .3 }), cx, .58, zf + .02, g); at(box(.05, 1.15, .11, '#dfe9f2'), cx, .58, zf + .03, g);
-  at(box(2.6, .12, .9, GREEN, .05), cx, 1.3, zf + .42, g); for (const sx of [-1, 1]) at(box(.07, 1.3, .07, '#4a5261'), cx + sx * 1.2, .65, zf + .8, g);
+  at(box(1.9, 1.15, .1, INK, .05, { roughness: .3 }), cx, .58, zf + .02, g); at(box(.05, 1.15, .11, '#dfe9f2'), cx, .58, zf + .03, g);
+  at(box(2.6, .12, .9, GREEN, .05), cx, 1.3, zf + .42, g); for (const sx of [-1, 1]) at(box(.07, 1.3, .07, BROWN), cx + sx * 1.2, .65, zf + .8, g);
   at(box(2.4, .07, .5, '#cfc5b0'), cx, .035, zf + .3, g);
-  const sg = sign('SEEDS', { w: 3.4, h: .9, bg: GREEN, fg: '#ffffff', font: 'bold 110px Arial, sans-serif' });
-  at(sg, cx, H - .62, zf + .08, g); at(box(3.56, 1.02, .1, '#1f6f40', .06), cx, H - .62, zf + .02, g);
+  const sg = sign('SEEDS', { w: 3.4, h: .9, bg: GREEN, fg: INK, font: 'bold 110px Arial, sans-serif' });
+  at(sg, cx, H - .62, zf + .08, g); at(box(3.56, 1.02, .1, BROWN, .06), cx, H - .62, zf + .02, g);
   // terraço com canteiros (a semente que brota) e a casinha da escada
   at(box(x1 - x0 - .5, .1, zf - zb - .5, '#cfd6dd', .04), cx, H + .12, cz, g);
-  at(box(1.6, .9, 1.4, '#e3dfd4', .08), x1 - 1.6, H + .6, zb + 1.3, g);
+  at(box(1.6, .9, 1.4, '#e3c9b4', .08), x1 - 1.6, H + .6, zb + 1.3, g);
   for (const [x, z] of [[43, 43.2], [45.4, 46.6], [48.6, 43.4]]) {
-    at(box(1.3, .28, 1.3, '#8a5a36', .06), x, H + .3, z, g); at(box(1.14, .08, 1.14, '#5d4630', .02), x, H + .45, z, g);
-    for (const [dx, dz, s] of [[-.3, -.2, 1], [.25, .15, 1.25], [0, .3, .8]]) { const st = at(box(.04, .3 * s, .04, '#3f8a45'), x + dx, H + .48 + .15 * s, z + dz, g); for (const sx of [-1, 1]) { const l = at(box(.2 * s, .03, .11 * s, '#4fb060', .02), x + dx + sx * .1 * s, H + .48 + .3 * s, z + dz, g); l.rotation.z = sx * .5; } }
+    at(box(1.3, .28, 1.3, BROWN, .06), x, H + .3, z, g); at(box(1.14, .08, 1.14, '#5d4630', .02), x, H + .45, z, g);
+    for (const [dx, dz, s] of [[-.3, -.2, 1], [.25, .15, 1.25], [0, .3, .8]]) { const st = at(box(.04, .3 * s, .04, '#869261'), x + dx, H + .48 + .15 * s, z + dz, g); for (const sx of [-1, 1]) { const l = at(box(.2 * s, .03, .11 * s, '#9aa873', .02), x + dx + sx * .1 * s, H + .48 + .3 * s, z + dz, g); l.rotation.z = sx * .5; } }
   }
   const mast = at(box(.05, 1.3, .05, '#dcdcdc'), x0 + .6, H + .8, zf - .5, g), flag = at(box(.55, .34, .02, GREEN), x0 + .9, H + 1.25, zf - .5, g);
 

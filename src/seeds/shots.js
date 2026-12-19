@@ -122,7 +122,7 @@ export const SHOTS = {
 };
 
 /* ---------- Seeds HQ: telas genéricas recriadas (NDA: sem dados reais nem detalhes internos) ---------- */
-const SG = '#2f9e5b', SBG = '#f4f7f5', SINK = '#1d2433';
+const SG = '#ffa35a', SBG = '#fff8f0', SINK = '#3f3d3b';   // paleta da marca Seeds
 Object.assign(SHOTS, {
   hub: [
     shot('wide', SBG, col([
@@ -153,8 +153,8 @@ Object.assign(SHOTS, {
     ]), 'Editor with phone preview'),
     shot('phone', '#ffffff', col([
       b('80%', '5px', SINK), b('100%', '3px', '#aab2bb'),
-      ...[['#e3e7eb', 0], [SG, 1], ['#e3e7eb', 0]].map(([c, on]) => row([b('8px', '8px', on ? SG : '#fff', `border:1.5px solid ${on ? SG : '#aab2bb'};border-radius:50%`), b('34px', '3px', '#6b7480')], `background:${on ? '#e2f4ea' : '#f4f7f5'};padding:4px;border-radius:4px`)),
-      t('✓ Correct!', SG, 7, 'font-weight:800;text-align:center'),
+      ...[['#e3e7eb', 0], [SG, 1], ['#e3e7eb', 0]].map(([c, on]) => row([b('8px', '8px', on ? SG : '#fff', `border:1.5px solid ${on ? SG : '#aab2bb'};border-radius:50%`), b('34px', '3px', '#6b7480')], `background:${on ? '#ffefdf' : '#fff8f0'};padding:4px;border-radius:4px`)),
+      t('✓ Correct!', '#c9620f', 7, 'font-weight:800;text-align:center'),
     ]), 'Tap to answer, auto-corrected'),
   ],
   layout: [
