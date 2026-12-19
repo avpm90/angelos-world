@@ -52,7 +52,6 @@ export function setupStorage({ scene, ui, player }) {
   const sg = sign('STORAGE UNIT', { w: 3.3, h: .6, bg: '#4a2f8a', fg: '#ffffff', border: '#f08a3c', font: 'bold 50px Arial, sans-serif' });
   at(sg, cx, h + .76, 57.72, g); at(box(3.42, .72, .08, '#2f1d5c', .03), cx, h + .76, 57.67, g);
   for (const dx of [-1.3, 1.3]) at(box(.08, .5, .08, '#6b7480'), cx + dx, h + .4, 57.65, g);
-  ui.label('Storage Unit · personal projects', new THREE.Vector3(cx, 3.2, 58));
 
   const mats = []; g.traverse(o => { if (o.isMesh) { o.material.transparent = true; mats.push(o.material); } });
   let op = 1;

@@ -178,8 +178,11 @@ export function setupRio({ scene, ui, player, girl }) {
       const at_ = player.z < 45.4 && player.x > 75.5 && player.x < 80.5 && !player.riding;
       const keep = player.z < 48.5 && player.x > 75.5 && player.x < 80.5;
       christ.on = at_ || (christ.on && keep);
-      rain += ((christ.on ? 1 : 0) - rain) * Math.min(1, dt * 1.4);
-      cloud.scale.setScalar(Math.max(.01, rain)); cloud.position.x = 78 + Math.sin(t * .5) * .6; cloud.visible = rain > .02;
+      // em Londres sempre chove: perto do palácio também (só lá e no Cristo)
+      const london = player.z < 14.5 && player.x > 59.5 && player.x < 74.8 && !player.riding;
+      if (london) cloud.position.set(67, 10, 7.5); else if (christ.on) cloud.position.set(78, 9.5, 42);
+      rain += ((christ.on || london ? 1 : 0) - rain) * Math.min(1, dt * 1.4);
+      cloud.scale.setScalar(Math.max(.01, rain) * (london ? 1.6 : 1)); cloud.visible = rain > .02;
       drops.visible = rain > .05; drops.material.opacity = .7 * rain;
       if (drops.visible) {
         for (let i = 0; i < N; i++) { const d = dp[i]; d.y -= d.s * dt; if (d.y < 0) d.y += 12; m4.makeTranslation(player.x + d.x, d.y, player.z - 1 + d.z); drops.setMatrixAt(i, m4); }

@@ -10,8 +10,6 @@ import { sfx } from '../audio/audio.js';
 
 export function setupSaoPaulo({ scene, ui, player }) {
   const airport = buildAirport(scene), pizza = buildPizzaria(scene);
-  ui.label('Airport', airport.labelPos);
-  ui.label('Pizza Tomate', pizza.labelPos);
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   /* ================= Aeroporto: aviãozinho na pista + portão de embarque ================= */

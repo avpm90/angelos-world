@@ -117,14 +117,13 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   const euAir = miniAirport(scene, 14, 3, 6, 5, 'AIRPORT'), neAir = miniAirport(scene, 20, 24, 6, 4, 'AIRPORT');
   // portas dos fundos/lado e caminho calçado até o avião (ninguém anda na grama)
   const extra = new THREE.Group(); scene.add(extra);
-  at(box(.9, 1.0, .1, '#2f5fa8', .04), 9, .5, 44.36, extra); at(box(1.4, .06, 1.5, '#d9cfbb', .02), 9.6, .03, 43.6, extra);
-  for (const [x, z] of [[19.72, 5.6], [25.72, 26.1]]) { at(box(.1, 1.0, .9, '#2f5fa8', .04), x, .5, z, extra); at(box(5.2, .06, 1.5, '#d9cfbb', .02), x + 2.5, .03, z, extra); at(box(3.6, .05, 3.2, '#c9c0ad', .02), x + 3.3, .025, z, extra); }
 
   // fala com sotaque, usando as vozes do próprio navegador (se não tiver a voz, fica só o balão)
-  const say = (text, lang) => { try {
+  const say = (text, lang, o = {}) => { try {
     if (!window.speechSynthesis || document.getElementById('mute').textContent.includes('OFF')) return;
-    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = .9; u.pitch = 1.1;
-    const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang.toLowerCase())) || speechSynthesis.getVoices().find(v => v.lang.slice(0, 2) === lang.slice(0, 2));
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = o.rate || .9; u.pitch = o.pitch || 1.1;
+    const all = speechSynthesis.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2).toLowerCase());
+    const v = (o.male && all.find(v => /henri|paul|claude|r[eé]my|alain|j[eé]r[oô]me|thomas|antoine|male|homme/i.test(v.name))) || all.find(v => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) || all[0];
     if (v) u.voice = v; speechSynthesis.speak(u);
   } catch { /* sem voz */ } };
 
@@ -177,9 +176,9 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
         if (!photo.fx && photo.t > .95) {
           photo.fx = true; const k = photo.m.key;
           if (k === 'colosseum') sfx.swords();
-          if (k === 'eiffel') { say('Croissant !', 'fr-FR'); ui.bubble('Croissant !', () => photo ? photo.m.pos : marks[1].pos, { hold: 1.8, speed: 14, onChar: () => sfx.blip(520) }); }
+          if (k === 'eiffel') say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
-          if (k === 'palace') { gate = 4.2; sfx.swords(); say('No, no!', 'en-GB'); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
+          if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
         }
         if (photo.t > 1.5) {
           if (photo.m.key === 'palace') ui.bubble('The book is on the table', () => headPos.set(player.x, player.y + 1.25, player.z), { hold: 2.2, speed: 17, onChar: () => sfx.blip(620) });
@@ -193,9 +192,17 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
       // salamandra andando
       if (liz.visible) {
         lizT += dt; const [tx, tz] = lizRoute[lizLeg], dx = tx - liz.position.x, dz = tz - liz.position.z, d = Math.hypot(dx, dz), s = Math.min(d, 2.6 * dt);
-        if (d > 0) { liz.position.x += dx / d * s; liz.position.z += dz / d * s; const want = Math.atan2(dx, dz); liz.rotation.y += Math.atan2(Math.sin(want - liz.rotation.y), Math.cos(want - liz.rotation.y)) * Math.min(1, dt * 8); }
+        // desvia do bonequinho: contorna pelo lado em vez de passar por cima
+        const bx = d > 0 ? dx / d : 0, bz = d > 0 ? dz / d : 0, px = liz.position.x - player.x, pz = liz.position.z - player.z, pd = Math.hypot(px, pz);
+        let vx = bx, vz = bz;
+        if (pd < 1.8 && pd > .01) {
+          let tx = bz, tz = -bx; if (tx * px + tz * pz < 0) { tx = -tx; tz = -tz; }       // lado do caminho que afasta do bonequinho
+          const w = (1.8 - pd) / 1.8 * 2.4; vx += (px / pd * .9 + tx * 1.5) * w; vz += (pz / pd * .9 + tz * 1.5) * w;
+          const n = Math.hypot(vx, vz) || 1; vx /= n; vz /= n;
+        }
+        if (d > 0) { liz.position.x += vx * s; liz.position.z += vz * s; const want = Math.atan2(vx, vz); liz.rotation.y += Math.atan2(Math.sin(want - liz.rotation.y), Math.cos(want - liz.rotation.y)) * Math.min(1, dt * 8); }
         segs.forEach((sg, i) => { sg.position.x = Math.sin(lizT * 9 - i * .7) * .05 * Math.min(i, 3); });
-        if (d < .06 && ++lizLeg >= lizRoute.length) { liz.visible = false; sfx.pop(); }
+        if (d < (pd < 1.8 ? .9 : .06) && ++lizLeg >= lizRoute.length) { liz.visible = false; sfx.pop(); }
       }
       marks[3].g.userData.flag.rotation.y = Math.sin(t * 3) * .25;
     },
@@ -252,19 +259,33 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     },
   };
 
-  /* ================= Voos: clicar no aeroporto, escolher o destino, entrar pela frente e sair por trás ================= */
+  /* ================= Voos: clicar no aeroporto, escolher o destino, entrar pela frente, sair pelo lado ================= */
+  // Cada aeroporto tem um pátio bege (onde o avião fica) e uma pista: ele taxia do pátio até a pista (r0),
+  // corre e decola no sentido dir; no pouso toca a pista lá na frente e vem rolando de volta até r0.
   const PORTS = {
-    sp: { name: 'São Paulo', door: { x: 9, z: 49.6 }, inn: { x: 9, z: 48.9 }, back: { x: 9, z: 44.1 }, board: { x: 10.4, z: 43.1 }, park: [11.6, 42.1], rot: -Math.PI / 2 },
-    eu: { name: 'Europe', door: { x: 17, z: 8.5 }, inn: { x: 17, z: 7.8 }, back: { x: 20.0, z: 5.6 }, board: { x: 21.6, z: 5.6 }, park: [23.1, 5.6], rot: 0 },
-    ne: { name: 'Northeast', door: { x: 23, z: 28.5 }, inn: { x: 23, z: 27.8 }, back: { x: 26.0, z: 26.1 }, board: { x: 27.6, z: 26.1 }, park: [29.1, 26.1], rot: 0 },
+    sp: { name: 'São Paulo', door: { x: 9, z: 49.6 }, inn: { x: 9, z: 48.9 }, back: { x: 14.0, z: 46.4 }, board: { x: 15.4, z: 45.6 }, patch: [16.8, 45.4], r0: [16.8, 42], dir: [-1, 0], len: 11 },
+    eu: { name: 'Europe', door: { x: 17, z: 8.5 }, inn: { x: 17, z: 7.8 }, back: { x: 20.0, z: 5.9 }, board: { x: 21.7, z: 5.9 }, patch: [23.2, 5.9], r0: [23.2, 3.4], dir: [1, 0], len: 10, strip: true },
+    ne: { name: 'Northeast', door: { x: 23, z: 28.5 }, inn: { x: 23, z: 27.8 }, back: { x: 26.0, z: 26.6 }, board: { x: 27.7, z: 26.9 }, patch: [29.2, 26.9], r0: [29.2, 24.8], dir: [1, 0], len: 11, strip: true },
   };
-  plane.position.set(PORTS.sp.park[0], 0, PORTS.sp.park[1]); plane.rotation.set(0, PORTS.sp.rot, 0);
-  for (const k of ['sp', 'eu', 'ne']) ui.label('Airport · stop at the door to fly', new THREE.Vector3(PORTS[k].door.x, 2.4, PORTS[k].door.z - .8), { range: 6 });
+  const PARK_ROT = Math.PI;   // estacionado de nariz para a pista (norte)
+  for (const p of Object.values(PORTS)) {
+    at(box(3.7, .06, 3.3, '#d9cfbb', .02), p.patch[0], .03, p.patch[1], extra);                                                   // pátio bege
+    at(box(Math.abs(p.patch[0] - p.back.x) + .4, .05, 1.1, '#d9cfbb', .02), (p.patch[0] + p.back.x) / 2 - .9, .028, p.back.z, extra);   // caminho da porta ao pátio
+    at(box(.1, 1.0, .9, '#2f5fa8', .04), p.back.x - .28, .5, p.back.z, extra);                                                      // porta lateral
+    at(box(1.5, .05, Math.abs(p.patch[1] - p.r0[1]), '#c9c0ad', .02), p.patch[0], .026, (p.patch[1] + p.r0[1]) / 2, extra);         // ligação pátio-pista
+    if (p.strip) {  // as ilhas não têm pista no mapa: desenha uma
+      const L = p.len + 3.5, cx = p.r0[0] + p.dir[0] * (L / 2 - 1.6);
+      at(box(L, .05, 1.7, '#5f636c', .02), cx, .03, p.r0[1], extra);
+      for (let i = 0; i < L / 1.6 - 1; i++) at(box(.6, .055, .08, '#f4efe0'), p.r0[0] + p.dir[0] * (i * 1.6 - .6), .035, p.r0[1], extra).castShadow = false;
+    }
+  }
+  plane.position.set(PORTS.sp.patch[0], 0, PORTS.sp.patch[1]); plane.rotation.set(0, PARK_ROT, 0);
   const choice = document.getElementById('choice');
-  let here = 'sp', fs = 'idle', ft = 0, armed = true, waitT = 0, from = null, to = null, eng = null, spin = 3, walkQ = [];
+  let here = 'sp', fs = 'idle', ft = 0, armed = true, waitT = 0, from = null, to = null, eng = null, spin = 3, walkQ = [], pv = 0, leg = 0, legs = [];
   const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), C0 = new THREE.Vector3(), C1 = new THREE.Vector3(), pos = new THREE.Vector3(), nxt = new THREE.Vector3();
   const bez = (out, k) => { const u = 1 - k; return out.set(0, 0, 0).addScaledVector(P0, u * u * u).addScaledVector(C0, 3 * u * u * k).addScaledVector(C1, 3 * u * k * k).addScaledVector(P1, k * k * k); };
-  const alt = k => Math.sin(Math.PI * k) ** 1.15 * 7.5;
+  const alt = k => Math.sin(Math.PI * k) ** 1.1 * 7.5;
+  const turnTo = (yaw, dt, k = 5) => { const d = Math.atan2(Math.sin(yaw - plane.rotation.y), Math.cos(yaw - plane.rotation.y)); plane.rotation.y += d * Math.min(1, dt * k); return Math.abs(d); };
   // anda sozinho por uma lista de pontos (sem colisão: é caminho de dentro do aeroporto)
   const autoWalk = dt => {
     player.lock(.3);
@@ -275,8 +296,20 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     player.heading += Math.atan2(Math.sin(Math.atan2(dx, dz) - player.heading), Math.cos(Math.atan2(dx, dz) - player.heading)) * Math.min(1, dt * 12); player.walkAnim = 1;
     return false;
   };
+  // um trecho no chão: 'taxi' devagar, 'roll' acelerando para decolar, 'brake' freando depois do pouso
+  const ground = (L, dt) => {
+    const dx = L.to[0] - plane.position.x, dz = L.to[1] - plane.position.z, d = Math.hypot(dx, dz);
+    const off = d > .05 ? turnTo(Math.atan2(dx, dz), dt, L.mode === 'taxi' ? 4 : 10) : 0;
+    if (L.mode === 'roll') pv = Math.min(15, pv + 9 * dt);
+    else if (L.mode === 'brake') pv = Math.max(2.6, Math.min(pv, 2.6 + d * 1.5));
+    else pv += ((off > .5 ? .6 : 2.8) - pv) * Math.min(1, dt * 4);
+    const s = Math.min(d, pv * dt);
+    if (d > 0) { plane.position.x += dx / d * s; plane.position.z += dz / d * s; }
+    plane.position.y = 0; plane.rotation.x *= 1 - Math.min(1, dt * 6); plane.rotation.z *= 1 - Math.min(1, dt * 6);
+    return d < .06;
+  };
   const flight = {
-    get state() { return fs; }, get here() { return here; },
+    get state() { return fs; }, get here() { return here; }, get leg() { return legs[leg] && legs[leg].mode; },
     go(dest) {
       if (fs !== 'menu' || dest === here || !PORTS[dest]) return;
       choice.classList.remove('on'); from = PORTS[here]; to = PORTS[dest]; flight.dest = dest; player.lying = null;
@@ -297,21 +330,27 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
       spin += ((fs === 'fly' || fs === 'toPlane' ? 45 : fs === 'idle' ? 3 : 20) - spin) * Math.min(1, dt * 2.5); plane.userData.prop.rotation.z += spin * dt;
 
       if (fs === 'enter' && autoWalk(dt)) { fs = 'inside'; ft = 0; player.riding = true; sfx.pop(); }                 // entrou pela porta da frente
-      else if (fs === 'inside' && ft > .7) { fs = 'toPlane'; player.x = from.back.x; player.z = from.back.z; player.riding = false; walkQ = [{ ...from.board }]; sfx.pop(); }   // saiu por trás
+      else if (fs === 'inside' && ft > .7) { fs = 'toPlane'; player.x = from.back.x; player.z = from.back.z; player.riding = false; walkQ = [{ ...from.board }]; sfx.pop(); }   // saiu pelo lado
       else if (fs === 'toPlane' && autoWalk(dt)) {
-        fs = 'fly'; ft = 0; player.riding = true; sfx.pop(); eng = sfx.engine();
-        P0.set(from.park[0], 0, from.park[1]); P1.set(to.park[0], 0, to.park[1]);
-        C0.copy(P0).add(new THREE.Vector3(Math.sin(from.rot), 0, Math.cos(from.rot)).multiplyScalar(11));
-        C1.copy(P1).sub(new THREE.Vector3(Math.sin(to.rot), 0, Math.cos(to.rot)).multiplyScalar(11));
+        fs = 'fly'; ft = 0; pv = 0; leg = 0; player.riding = true; sfx.pop(); eng = sfx.engine();
+        const lift = [from.r0[0] + from.dir[0] * from.len, from.r0[1] + from.dir[1] * from.len], touch = [to.r0[0] + to.dir[0] * to.len, to.r0[1] + to.dir[1] * to.len];
+        legs = [{ mode: 'taxi', to: from.r0 }, { mode: 'roll', to: lift }, { mode: 'air' }, { mode: 'brake', to: to.r0 }, { mode: 'taxi', to: to.patch }, { mode: 'park' }];
+        P0.set(lift[0], 0, lift[1]); P1.set(touch[0], 0, touch[1]);
+        C0.copy(P0).add(new THREE.Vector3(from.dir[0], 0, from.dir[1]).multiplyScalar(9));
+        C1.copy(P1).add(new THREE.Vector3(to.dir[0], 0, to.dir[1]).multiplyScalar(9));      // chega no sentido contrário ao da decolagem
       } else if (fs === 'fly') {
-        const T = 7.5, k = clamp((ft - .5) / T, 0, 1), e = k * k * (3 - 2 * k);
-        bez(pos, e); pos.y = alt(e); bez(nxt, Math.min(1, e + .01)); nxt.y = alt(Math.min(1, e + .01));
-        plane.position.copy(pos);
-        if (e < .995) { const dx = nxt.x - pos.x, dy = nxt.y - pos.y, dz = nxt.z - pos.z, yaw = Math.atan2(dx, dz); const turn = Math.atan2(Math.sin(yaw - plane.rotation.y), Math.cos(yaw - plane.rotation.y)); plane.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * .8, yaw, clamp(-turn * 6, -.5, .5), 'YXZ'); }
-        player.x = pos.x; player.z = pos.z;
-        if (eng) eng.set(.7, 6 + Math.sin(Math.PI * e) * 8);
-        if (k >= 1) {
-          here = flight.dest; plane.rotation.set(0, to.rot, 0); plane.position.y = 0; if (eng) { eng.stop(); eng = null; }
+        const L = legs[leg];
+        if (L.mode === 'air') {
+          L.t = (L.t || 0) + dt; const k = clamp(L.t / 6.2, 0, 1), e = k * (.25 + k * (2.25 - 1.5 * k));   // sai e chega com velocidade, sem parar no ar
+          bez(pos, e); pos.y = alt(e); bez(nxt, Math.min(1, e + .01)); nxt.y = alt(Math.min(1, e + .01)); plane.position.copy(pos);
+          if (e < .99) { const dx = nxt.x - pos.x, dy = nxt.y - pos.y, dz = nxt.z - pos.z, yaw = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(yaw - plane.rotation.y), Math.cos(yaw - plane.rotation.y)); plane.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * .8, yaw, clamp(-turn * 6, -.5, .5), 'YXZ'); }
+          if (k >= 1) { leg++; pv = 11; here = flight.dest; sfx.clop(); }
+        } else if (L.mode === 'park') { if (turnTo(PARK_ROT, dt, 4) < .04) leg++; }
+        else if (ground(L, dt)) leg++;
+        player.x = plane.position.x; player.z = plane.position.z;
+        if (eng) eng.set(.7, L.mode === 'taxi' || L.mode === 'park' ? 3 : L.mode === 'air' ? 12 : 5 + pv * .5);
+        if (leg >= legs.length) {
+          plane.rotation.set(0, PARK_ROT, 0); if (eng) { eng.stop(); eng = null; }
           fs = 'fromPlane'; player.x = to.board.x; player.z = to.board.z; player.riding = false; walkQ = [{ ...to.back }]; sfx.pop();
         }
       } else if (fs === 'fromPlane' && autoWalk(dt)) { fs = 'inside2'; ft = 0; player.riding = true; sfx.pop(); }

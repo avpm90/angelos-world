@@ -39,8 +39,6 @@ export function npc(scene, look, x, z) {
 export function setupBarueri({ scene, ui, player }) {
   const home = buildHome(scene), mill = buildMill(scene), school = buildSchool(scene), props = buildProps(scene);
   ui.label('Home', home.labelPos);
-  ui.label('WoodPecker · Lumber Mill', mill.labelPos);
-  ui.label('Oxford Institute · English School', school.labelPos);
   ui.label('Bus Stop · wait here for Rio', props.busLabel, { range: 8 });
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 

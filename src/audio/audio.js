@@ -78,7 +78,10 @@ export const sfx = {
   // espadas batendo (Coliseu)
   swords() {
     if (!on()) return; const t = ctx.currentTime;
-    for (const k of [0, .22, .37]) { for (const f of [1320, 2090, 2960, 4180]) tone(sfxBus, { f: f * (1 + Math.random() * .03), t: t + k, d: .28, type: 'triangle', v: .07, a: .001 }); noise(sfxBus, { t: t + k, d: .05, v: .22, f: 6000, q: 2 }); }
+    for (const k of [0, .34]) {
+      noise(sfxBus, { t: t + k, d: .2, v: .3, f: 2500, to: 11000, q: 3, type: 'bandpass' });                    // o "psh" da lâmina raspando
+      for (const [f, v] of [[3140, .09], [4710, .06], [6630, .04], [8150, .03]]) tone(sfxBus, { f: f * (1 + k * .15), t: t + k + .05, d: .55, type: 'sine', v, a: .002, vib: 14 });   // o "xiiin" que fica tinindo
+    }
   },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
