@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { box, at, mat, sign, clamp } from '../util.js';
 import { blockTile } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
-import { sfx } from '../audio/audio.js';
+import { sfx, clip } from '../audio/audio.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -129,7 +129,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
 
   // "croissant" gravado pelo Angelo: se existir public/sounds/croissant.(mp3|m4a|ogg|wav|webm), toca ele em vez da voz do navegador
   let croissant = null;
-  (async () => { for (const ext of ['mp3', 'mp4', 'm4a', 'ogg', 'wav', 'webm']) { try { const r = await fetch(`./sounds/croissant.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { croissant = new Audio(`./sounds/croissant.${ext}`); croissant.preload = 'auto'; break; } } catch { /* sem arquivo */ } } })();
+  (async () => { for (const ext of ['mp3', 'mp4', 'm4a', 'ogg', 'wav', 'webm']) { try { const r = await fetch(`./sounds/croissant.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { croissant = clip(`./sounds/croissant.${ext}`, .35).el; break; } } catch { /* sem arquivo */ } } })();
 
   /* ================= Europa ================= */
   const marks = [
@@ -175,7 +175,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
         if (!photo.shot && photo.t > .45) {
           photo.shot = true; sfx.shutter();
           // o "croissant" gravado sai junto com o flash, num volume mais baixo
-          if (photo.m.key === 'eiffel' && croissant && !document.getElementById('mute').textContent.includes('OFF')) { croissant.volume = .35; croissant.currentTime = 0; croissant.play().catch(() => {}); }
+          if (photo.m.key === 'eiffel' && croissant && !document.getElementById('mute').textContent.includes('OFF')) { croissant.currentTime = 0; croissant.play().catch(() => {}); }
           player.person.camera.getWorldPosition(camPos); burst.position.copy(camPos); burst.visible = true; burst.material.opacity = 1; burst.scale.setScalar(.2);
           flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
         }

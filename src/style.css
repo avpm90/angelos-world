@@ -78,3 +78,31 @@ html, body { margin:0; height:100%; overflow:hidden; background:#9fd8ef; font-fa
 #start:hover { background:#fff; }
 @keyframes blink { 50% { opacity:.55; } }
 #title .small { font-size:8px; margin:22px 0 0; color:var(--cream); opacity:.9; }
+
+/* ================= celular e toque ================= */
+html, body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
+button { touch-action:manipulation; }
+#hud { top:calc(14px + env(safe-area-inset-top)); left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right)); gap:10px; }
+#hud .btns { flex-wrap:wrap; justify-content:flex-end; }
+/* direcional: só aparece em aparelho de toque */
+#stick { position:fixed; left:calc(22px + env(safe-area-inset-left)); bottom:calc(26px + env(safe-area-inset-bottom)); width:124px; height:124px; border-radius:50%; display:none; touch-action:none; z-index:5;
+  background:rgba(255,246,224,.28); border:3px solid rgba(29,36,51,.55); box-shadow:inset 0 0 0 10px rgba(255,255,255,.12); }
+#knob { position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:var(--cream); border:3px solid var(--ink); box-shadow:0 4px 0 rgba(29,36,51,.35); will-change:transform; }
+body.touch.playing #stick { display:block; }
+body.touch #hint { bottom:calc(170px + env(safe-area-inset-bottom)); }
+body.touch #playlist { left:50%; translate:-50% 0; bottom:calc(168px + env(safe-area-inset-bottom)); }
+body.touch #mute, body.touch #run, body.touch #cvBtn, body.touch #phones { font-size:10px; padding:11px 12px 10px; }
+@media (max-width: 899px) {
+  .brand { font-size:10px; } .brand span { font-size:7px; margin-top:6px; }
+  /* cartão de projeto em cima, para não brigar com o direcional; rola se for comprido */
+  #card { top:calc(104px + env(safe-area-inset-top)); bottom:auto; max-height:42vh; overflow:auto; translate:-50% -14px; padding:12px 13px 11px; -webkit-overflow-scrolling:touch; }
+  #card.on { translate:-50% 0; pointer-events:auto; }
+  #card .shots { overflow-x:auto; flex-wrap:nowrap; padding-bottom:2px; }
+  #card h2 { font-size:11px; margin-bottom:7px; } #card p { font-size:13.5px; margin-bottom:9px; }
+  .shot { height:92px; } .shot.wide { width:168px; } .shot.phone { width:58px; }
+  #choice { translate:-50% calc(-50% - 120px); }
+  #cv { padding:62px 8px 30px; } #cv .cvbar { right:8px; gap:6px; } #cv .cvbar button, #cv .cvbar a { font-size:8px; padding:9px 9px 8px; }
+  .label { font-size:8px; padding:5px 6px 4px; } .bubble { font-size:9px; }
+}
+@media (max-width: 520px) { #hud { flex-direction:column; align-items:stretch; } #hud .btns { justify-content:flex-start; } }
+@media (max-width: 520px) { #card { top:calc(152px + env(safe-area-inset-top)); max-height:38vh; } }

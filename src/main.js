@@ -12,7 +12,7 @@ import { setupStorage } from './seeds/storage.js';
 import { setupSeedsHQ } from './seeds/hq.js';
 import { setupRio } from './rio/index.js';
 import { setupIslands, ISLAND_PLACES } from './islands/index.js';
-import { initAudio, audio, sfx } from './audio/audio.js';
+import { initAudio, audio, sfx, unlockClips } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
 import { setupCV } from './cv.js';
@@ -20,7 +20,10 @@ import { applyStyle } from './styles.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// celular: menos pixels e sombra menor, para não travar
+const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (TOUCH) document.body.classList.add('touch');
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const SKY = '#a6dcf2';
@@ -33,7 +36,7 @@ const camera = new THREE.PerspectiveCamera(32, 1, .5, 400);
 const hemi = new THREE.HemisphereLight('#dff2ff', '#9bbf7a', 1.55); scene.add(hemi);
 const skyClear = new THREE.Color(SKY), skyRain = new THREE.Color('#7f8b9a');
 const sun = new THREE.DirectionalLight('#fff0d0', 2.5);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
 scene.add(sun, sun.target);
@@ -59,16 +62,30 @@ const regionOf = (x, z) => z < 19 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : 
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+let portraitK = 1;   // em tela em pé a câmera afasta um pouco, para caber mais mundo dos lados
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); portraitK = camera.aspect < 1 ? 1 + (1 - camera.aspect) * .75 : 1; }
 addEventListener('resize', resize); resize();
 addEventListener('wheel', e => { cam.zoom = clamp(cam.zoom * (1 + Math.sign(e.deltaY) * .08), 9, 44); }, { passive: true });
 
 /* ---------- clique para andar ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+// dois dedos: pinça para aproximar ou afastar
+const fingers = new Map(); let pinch = 0, pinched = false;
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' && !document.body.classList.contains('touch')) document.body.classList.add('touch');
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) { pinch = spread(); pinched = true; } else if (fingers.size === 1) pinched = false;
+  down = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 2) { const d = spread(); if (pinch > 0 && d > 0) cam.zoom = clamp(cam.zoom * pinch / d, 9, 44); pinch = d; }
+});
+for (const n of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(n, e => fingers.delete(e.pointerId));
 canvas.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || !player.enabled) return;
+  if (pinched || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 14 : 8) || !player.enabled) return;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   if (ray.intersectObject(player.obj, true).length && rio.beach.click()) return;
@@ -82,12 +99,28 @@ canvas.addEventListener('pointerup', e => {
   if (path) { player.goTo(path); sfx.blip(990); }
 });
 
+/* ---------- direcional de toque ---------- */
+{
+  const stick = document.getElementById('stick'), knob = document.getElementById('knob'); let id = null;
+  const move = e => {
+    const r = stick.getBoundingClientRect(), R = r.width / 2 - 14; let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(x, y); if (d > R) { x *= R / d; y *= R / d; }
+    knob.style.transform = `translate(${x}px, ${y}px)`;
+    const dead = .18, nx = x / R, ny = y / R; player.joy = Math.hypot(nx, ny) < dead ? { x: 0, z: 0 } : { x: nx, z: ny };
+  };
+  const end = e => { if (e.pointerId !== id) return; id = null; knob.style.transform = ''; player.joy = { x: 0, z: 0 }; };
+  stick.addEventListener('pointerdown', e => { id = e.pointerId; stick.setPointerCapture(id); move(e); e.preventDefault(); });
+  stick.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+  stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
+}
+
 /* ---------- Press Start ---------- */
 const title = document.getElementById('title'), hud = document.getElementById('hud'), hint = document.getElementById('hint'), muteBtn = document.getElementById('mute');
 let started = false;
 function begin() {
   if (started) return; started = true;
-  initAudio(); sfx.start(); setTimeout(() => music.start(), 450);
+  initAudio(); unlockClips(); sfx.start(); setTimeout(() => music.start(), 450);
+  document.body.classList.add('playing'); if (TOUCH) hint.textContent = 'TAP to walk · or use the stick';
   title.classList.add('off'); hud.hidden = false; hint.hidden = false;
   ui.enabled = true; player.enabled = true;
 }
@@ -126,7 +159,8 @@ const draw = applyStyle(new URLSearchParams(location.search).get('style'), { ren
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
-let t = 0, camLift = 0;
+let t = 0, camLift = 0, cardShift = 0;
+const cardEl = document.getElementById('card');
 function frame() { step(Math.min(clock.getDelta(), .05)); requestAnimationFrame(frame); }
 function step(dt) {
   t += dt;
@@ -148,9 +182,11 @@ function step(dt) {
   // antes do start a câmera passeia em volta de Barueri; depois desce até o bonequinho
   cam.blend = damp(cam.blend, started ? 1 : 0, 2.2, dt);
   cam.tx = damp(cam.tx, player.x, 5, dt); cam.tz = damp(cam.tz, player.z - .6, 5, dt);
-  const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend), el = lerp(.72, cam.el, cam.blend);
+  const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend) * portraitK, el = lerp(.72, cam.el, cam.blend);
   look.set(lerp(barueri.focus.x, cam.tx, cam.blend), .5, lerp(barueri.focus.z, cam.tz, cam.blend));
   off.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(zoom);
+  // em tela estreita o cartão de projeto fica em cima: a câmera sobe um pouco para o bonequinho aparecer embaixo dele
+  cardShift = damp(cardShift, innerWidth < 900 && cardEl.classList.contains('on') ? 4.2 : 0, 5, dt); look.z -= cardShift;
   camLift = damp(camLift, islands.flight.state === 'fly' ? saopaulo.plane.position.y : 0, 4, dt); look.y += camLift;   // no voo, a câmera sobe junto com o avião
   camera.position.copy(look).add(off); camera.lookAt(look);
 

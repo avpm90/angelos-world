@@ -32,13 +32,14 @@ export class Player {
     // deitado na espreguiçadeira: levanta ao apertar uma tecla de andar ou clicar em algum lugar
     if (this.lying) {
       if (!this.lying.ready) { if (!this.keys.size) this.lying.ready = true; this.path = null; }
-      if (this.lying.ready && (this.keys.size || this.path)) { this.lying = null; this.obj.rotation.x = 0; }
+      if (this.lying.ready && (this.keys.size || this.path || (this.joy && (this.joy.x || this.joy.z)))) { this.lying = null; this.obj.rotation.x = 0; }
       else { this.x = this.lying.x; this.z = this.lying.z; this.heading = 0; this.moving = 0; this.person.update(dt, 0); this.obj.position.set(this.x, this.y + .34, this.z); this.obj.rotation.set(-1.25, 0, 0); return; }
     }
     let ix = 0, iz = 0, speed = (this.run || this.runLock) ? 7 : 4.2;
     if (this.locked > 0) this.locked -= dt;
     else if (this.enabled) {
       for (const k of this.keys) { ix += DIR[k][0]; iz += DIR[k][1]; }
+      if (!ix && !iz && this.joy && (this.joy.x || this.joy.z)) { ix = this.joy.x; iz = this.joy.z; speed *= Math.max(.45, Math.min(1, Math.hypot(ix, iz) * 1.15)); }   // direcional de toque
       if (ix || iz) this.path = null;
       else if (this.path) {
         const n = this.path[0], dx = n.x - this.x, dz = n.z - this.z, d = Math.hypot(dx, dz);

@@ -18,6 +18,24 @@ export function initAudio() {
   }
   return ctx;
 }
+// Arquivos de áudio (música escolhida, croissant gravado). No celular o som só toca se for liberado num toque:
+// unlockClips() é chamado no Press Start. O volume vai por um ganho do Web Audio, porque o iPhone ignora el.volume.
+const clips = [];
+export function clip(url, gainValue = 1, loop = false) {
+  const el = new Audio(url); el.loop = loop; el.preload = 'auto';
+  const c = { el, gain: null, value: gainValue, set(v, k = .2) { c.value = v; if (c.gain) c.gain.gain.setTargetAtTime(v, ctx.currentTime, k); } };
+  clips.push(c); if (ctx) wire(c); return c;
+}
+function wire(c) { if (c.gain) return; try { c.gain = ctx.createGain(); c.gain.gain.value = c.value; ctx.createMediaElementSource(c.el).connect(c.gain).connect(master); } catch { c.gain = null; } }
+export function unlockClips() {
+  for (const c of clips) {
+    wire(c); if (!c.el.paused) continue;
+    if (c.gain) c.gain.gain.value = 0;                      // liberado em silêncio
+    const back = () => { if (c.gain) c.gain.gain.value = c.value; };
+    const p = c.el.play(); if (p) p.then(() => { if (!c.keep) { c.el.pause(); c.el.currentTime = 0; } back(); }).catch(back); else back();
+  }
+}
+
 export const audio = {
   get ctx() { return ctx; }, get music() { return musicBus; }, get sfx() { return sfxBus; }, get noise() { return noiseBuf; },
   pulse: d => pulses[d], get muted() { return muted; },
