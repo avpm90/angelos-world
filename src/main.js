@@ -74,7 +74,7 @@ canvas.addEventListener('pointerup', e => {
   if (ray.intersectObject(player.obj, true).length && rio.beach.click()) return;
   if (islands.europe.click(ray)) return;
   let to = null;
-  for (const t of targets) if (ray.intersectObject(t.group, true).length) { to = t.to; break; }
+  for (const t of targets) if (ray.intersectObject(t.group, true).length) { to = t.to; if (t.onClick) t.onClick(); break; }
   if (!to && ray.ray.intersectPlane(ground, hit)) to = { x: hit.x, z: hit.z };
   if (!to) return;
   if (!walkable(to.x, to.z)) { const n = nearestWalkable(to.x, to.z, 6); if (!n) return; to = { x: n.tx + .5, z: n.ty + .5 }; }

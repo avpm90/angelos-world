@@ -176,7 +176,6 @@ export function setupBarueri({ scene, ui, player }) {
     update(dt) {
       mt += dt;
       spin += ((ms === 'saw' ? 38 : 2) - spin) * Math.min(1, dt * 3); mill.blade.rotation.x += spin * dt;
-      if (ms === 'idle' && player.enabled && dist(player, millFront) < 1.5) lumber.trigger();
       if (ms === 'saw') {
         dustT -= dt;
         if (dustT < 0 && mt > .5 && mt < 2.1) {
@@ -195,7 +194,7 @@ export function setupBarueri({ scene, ui, player }) {
         if (d < .05 && !turning) { leg++; if (leg >= route.length) { ms = 'cool'; mt = 0; horse.visible = false; sfx.pop(); } }
         horse.position.set(hx, groundY(hx, hz) + (air ? Math.sin(k * Math.PI) * .16 : 0), hz);
         horse.rotation.set(air ? Math.sin(k * Math.PI * 2) * -.22 : 0, hh, 0, 'YXZ');
-      } else if (ms === 'cool' && mt > 5 && dist(player, millFront) > 3) ms = 'idle';
+      } else if (ms === 'cool' && mt > 1.5) ms = 'idle';
       for (const d of dust) if (d.m.visible) { d.life -= dt; d.v.y -= dt * 6; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += dt * 9; if (d.life < 0 || d.m.position.y < .05) d.m.visible = false; }
     },
   };
@@ -242,7 +241,7 @@ export function setupBarueri({ scene, ui, player }) {
   const targets = [
     ...fam.map(m => ({ group: m.n.person.root, to: famCenter })),
     { group: home.group, to: { x: 45.6, z: 70.6 } },
-    { group: mill.group, to: { x: 54, z: 70.7 } },
+    { group: mill.group, to: { x: 52.6, z: 71.6 }, onClick: () => lumber.trigger() },   // o cavalinho só sai se clicar na madeireira
     { group: school.group, to: { x: 49.9, z: 76.1 } },
   ];
 
