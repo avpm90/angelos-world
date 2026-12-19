@@ -1,79 +1,75 @@
-// Bonequinhos low-poly feitos em código (sem modelos externos).
+// Bonequinhos arredondados feitos em código (sem modelos externos).
 import * as THREE from 'three';
-import { box, at, mat, damp } from './util.js';
+import { at, damp } from './util.js';
+
+const soft = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .78, metalness: 0, ...o });
+const mesh = (geo, color, o) => { const m = new THREE.Mesh(geo, soft(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
+const sph = (r, color, o) => mesh(new THREE.SphereGeometry(r, 20, 14), color, o);
+const cap = (r, len, color, o) => mesh(new THREE.CapsuleGeometry(r, len, 5, 14), color, o);
 
 /**
- * opts: skin, hair, hairStyle ('short'|'bob'|'long'|'ponytail'|'bald'), shirt, pants, shoes,
- *       stubble (cor) , mustache (cor), glasses, skirt (cor), blush, bigSmile, backpack (cor), scale
+ * opts: skin, hair, eyes, hairStyle ('short'|'bob'|'long'|'bald'), shirt, pants, shoes,
+ *       stubble (cor), mustache (cor), glasses, skirt (cor), blush, bigSmile, backpack (cor), scale
  */
 export function createPerson(o = {}) {
-  const skin = o.skin || '#e3b590', hair = o.hair || '#3a2a20';
+  const skin = o.skin || '#e3b590', hair = o.hair || '#3a2a20', shirt = o.shirt || '#f6f5f0';
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
 
   // pernas
   const legs = [-1, 1].map(sx => {
     const pivot = at(new THREE.Group(), sx * .085, .3, 0, body);
-    at(box(.135, .25, .15, o.pants || '#3f5d86', .03), 0, -.12, 0, pivot);
-    at(box(.145, .08, .22, o.shoes || '#2c2f36', .03), 0, -.26, .03, pivot);
+    at(cap(.07, .13, o.pants || '#3f5d86'), 0, -.12, 0, pivot);
+    const shoe = at(sph(.085, o.shoes || '#2c2f36'), 0, -.255, .035, pivot); shoe.scale.set(.95, .6, 1.45);
     return pivot;
   });
-  if (o.skirt) at(box(.42, .2, .3, o.skirt, .05), 0, .3, 0, body);
+  if (o.skirt) at(mesh(new THREE.CylinderGeometry(.15, .25, .22, 16), o.skirt), 0, .31, 0, body);
 
-  // tronco
-  at(box(.38, .34, .24, o.shirt || '#f6f5f0', .06), 0, .47, 0, body);
+  // tronco (formato de feijãozinho)
+  const torso = at(cap(.17, .13, shirt), 0, .46, 0, body); torso.scale.set(1.1, 1, .8);
 
   // braços (pivô no ombro)
   const arms = [-1, 1].map(sx => {
-    const pivot = at(new THREE.Group(), sx * .24, .6, 0, body);
-    at(box(.115, .13, .14, o.shirt || '#f6f5f0', .04), 0, -.05, 0, pivot);
-    at(box(.09, .2, .105, skin, .035), 0, -.2, 0, pivot);
+    const pivot = at(new THREE.Group(), sx * .235, .6, 0, body);
+    at(cap(.062, .05, shirt), 0, -.05, 0, pivot);
+    at(cap(.048, .14, skin), 0, -.17, 0, pivot);
+    at(sph(.058, skin), 0, -.3, 0, pivot);
     return pivot;
   });
 
-  if (o.backpack) at(box(.3, .3, .14, o.backpack, .05), 0, .47, -.18, body);
+  if (o.backpack) { const b = at(cap(.13, .1, o.backpack), 0, .47, -.19, body); b.scale.set(1.15, 1, .7); }
 
   // cabeça
+  const R = .235, cy = .21;
   const head = at(new THREE.Group(), 0, .63, 0, body);
-  at(box(.42, .4, .38, skin, .09), 0, .2, 0, head);
-  const eyes = [-1, 1].map(sx => at(box(.05, .075, .03, o.eyes || '#3a2417', .012), sx * .09, .22, .185, head));
-  for (const sx of [-1, 1]) at(box(.1, .024, .03, hair), sx * .09, .295, .185, head);
-  at(box(.055, .07, .05, new THREE.Color(skin).offsetHSL(0, 0, -.05).getStyle(), .02), 0, .17, .195, head);
+  const skull = at(sph(R, skin), 0, cy, 0, head); skull.scale.set(1, .96, .95);
+  const eyes = [-1, 1].map(sx => { const e = at(sph(.03, o.eyes || '#3a2417', { roughness: .3 }), sx * .088, cy + .02, .203, head); e.scale.set(1, 1.25, .5); return e; });
+  for (const sx of [-1, 1]) { const b = at(cap(.012, .055, hair), sx * .088, cy + .09, .198, head); b.rotation.z = Math.PI / 2 + sx * .12; }
+  at(sph(.032, new THREE.Color(skin).offsetHSL(0, .02, -.045).getStyle()), 0, cy - .035, .222, head);
+  if (o.stubble) { // barba curta por fazer: sombra arredondada no queixo e no maxilar
+    const j = mesh(new THREE.SphereGeometry(R * 1.015, 20, 12, 0, Math.PI * 2, Math.PI * .6, Math.PI * .4), o.stubble);
+    j.castShadow = false; j.scale.set(1, .96, .95); at(j, 0, cy, 0, head);
+  }
   // sorriso
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(o.bigSmile ? .075 : .055, .014, 4, 8, Math.PI), mat('#6a2a2a'));
-  smile.rotation.z = Math.PI; at(smile, 0, .125, .192, head);
-  if (o.bigSmile) at(box(.1, .028, .012, '#ffffff'), 0, .105, .194, head);
-  if (o.blush) for (const sx of [-1, 1]) at(box(.06, .035, .012, '#f2a0a0'), sx * .145, .15, .188, head);
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(o.bigSmile ? .07 : .05, .013, 6, 12, Math.PI), soft('#6a2a2a'));
+  smile.rotation.z = Math.PI; smile.rotation.x = .25; at(smile, 0, cy - .075, .21, head);
+  if (o.bigSmile) { const t = at(sph(.06, '#ffffff', { roughness: .4 }), 0, cy - .098, .192, head); t.scale.set(1, .38, .45); }
+  if (o.blush) for (const sx of [-1, 1]) { const b = at(sph(.04, '#f2a0a0'), sx * .145, cy - .05, .165, head); b.scale.set(1, .6, .4); }
+  if (o.mustache) { const m = at(cap(.02, .12, o.mustache), 0, cy - .06, .225, head); m.rotation.z = Math.PI / 2; }
+  if (o.glasses) for (const sx of [-1, 1]) at(mesh(new THREE.TorusGeometry(.05, .01, 6, 14), '#22252c'), sx * .088, cy + .02, .22, head);
 
-  if (o.stubble) { // barba curta por fazer: sombra no queixo, no bigode e na lateral do rosto
-    at(box(.26, .06, .02, o.stubble), 0, .045, .186, head);
-    at(box(.17, .022, .02, o.stubble), 0, .152, .192, head);
-    for (const sx of [-1, 1]) {
-      at(box(.05, .1, .02, o.stubble), sx * .15, .075, .186, head);
-      at(box(.02, .15, .3, o.stubble), sx * .207, .085, .02, head);
-    }
-  }
-  if (o.mustache) at(box(.18, .04, .03, o.mustache, .012), 0, .15, .195, head);
-  if (o.glasses) {
-    for (const sx of [-1, 1]) at(box(.11, .1, .02, '#22252c', .02, { transparent: true, opacity: .55 }), sx * .09, .22, .2, head);
-    at(box(.07, .02, .02, '#22252c'), 0, .235, .2, head);
-  }
-
-  // cabelo
+  // cabelo: uma calota por cima da cabeça, inclinada para trás para aparecer a testa
   const st = o.hairStyle || 'short';
   if (st !== 'bald') {
-    at(box(.45, .12, .37, hair, .05), 0, .385, -.03, head);               // topo
-    at(box(.45, .3, .1, hair, .04), 0, .27, -.165, head);                  // nuca
-    for (const sx of [-1, 1]) at(box(.04, .13, .26, hair, .015), sx * .205, .315, -.03, head);
+    const top = mesh(new THREE.SphereGeometry(R * 1.07, 20, 12, 0, Math.PI * 2, 0, Math.PI * (st === 'short' ? .43 : .47)), hair);
+    top.scale.set(1, 1, .97); top.rotation.x = st === 'short' ? -.5 : -.32; at(top, 0, cy + .005, -.005, head);
+    if (st === 'short') { const q = at(sph(.1, hair), .02, cy + .2, .08, head); q.scale.set(1.5, .55, 1); }           // topete discreto
+    else {
+      const len = st === 'long' ? .5 : .28;                                                                        // cabelo caindo atrás e dos lados
+      const back = at(cap(.2, len, hair), 0, cy - len / 2 + .02, -.09, head); back.scale.set(1.14, 1, .62);
+      const fr = at(sph(.12, hair), 0, cy + .15, .13, head); fr.scale.set(1.7, .5, .8);                             // franja
+    }
   }
-  if (st === 'short') at(box(.34, .06, .16, hair, .03), .02, .44, .02, head); // topete discreto
-  if (st === 'bob' || st === 'long' || st === 'ponytail') {
-    const len = st === 'long' ? .62 : st === 'bob' ? .4 : .3;
-    at(box(.46, len, .1, hair, .04), 0, .42 - len / 2, -.175, head);
-    if (st !== 'ponytail') for (const sx of [-1, 1]) at(box(.06, len - .08, .26, hair, .025), sx * .215, .4 - (len - .08) / 2, -.04, head);
-    at(box(.4, .06, .05, hair, .02), 0, .345, .175, head); // franjinha
-  }
-  if (st === 'ponytail') { const tail = at(box(.12, .34, .12, hair, .05), 0, .2, -.27, head); tail.rotation.x = .35; }
 
   root.scale.setScalar(o.scale || 1);
 
@@ -109,7 +105,7 @@ export function createPerson(o = {}) {
 }
 
 export const LOOKS = {
-  angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#a67c63', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true },
+  angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#c0947a', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true },
   // família (visual genérico de propósito). Alturas: pai > Angelo > irmã > Tata > mãe
   mom: { skin: '#f3d3bd', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#f3d3bd', shoes: '#8a4b3a', blush: true, scale: .86 },
   dad: { skin: '#cf9a72', hair: '#4a3526', eyes: '#4f9a52', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
