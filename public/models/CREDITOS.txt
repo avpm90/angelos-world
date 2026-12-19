@@ -2,6 +2,3 @@ Modelos 3D de terceiros usados no site (todos com licença CC0, domínio públic
 - forest/: KayKit Forest Nature Pack 1.0 (FREE), de Kay Lousberg · kaylousberg.com
 - city/:   KayKit City Builder Bits 1.0 (FREE), de Kay Lousberg · kaylousberg.com
 Só foram copiadas as peças usadas. Personagens, prédios e pontos turísticos continuam feitos em código.
-- medieval/:   KayKit Medieval Hexagon Pack 1.0 (FREE), de Kay Lousberg (castelo da escola, serraria, cerca, carrinho de mão)
-- resource/:   KayKit Resource Bits 1.0 (FREE), de Kay Lousberg (pilhas de toras e tábuas, pallets)
-- restaurant/: KayKit Restaurant Bits 1.0 (FREE), de Kay Lousberg (mesas, cadeiras, forno, caixote de tomates, cardápio)

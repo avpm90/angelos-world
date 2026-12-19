@@ -2,8 +2,7 @@
 import * as THREE from 'three';
 import { LOOKS } from '../person.js';
 import { npc } from '../barueri/index.js';
-import { buildMoto } from './build.js';
-import { buildAirport, buildPlane, buildPizzaria } from '../world/places.js';
+import { buildAirport, buildPlane, buildPizzaria, buildMoto } from './build.js';
 import { buildHeart } from '../barueri/build.js';
 import { walkable } from '../world/map.js';
 import { angleLerp, clamp } from '../util.js';
@@ -19,8 +18,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
   const air = { update(dt, t) {
     const d = dist(player, airport.gatePos);
     airport.beacon.material.emissiveIntensity = Math.sin(t * 5) > .3 ? 1.6 : .15;
-    airport.sock.rotation.y = Math.sin(t * 1.7) * .35; airport.sock.rotation.z = Math.sin(t * 2.3) * .08;
-    airport.lights.forEach((l, i) => { l.material.emissiveIntensity = (Math.floor(t * 3) + i) % 4 === 0 ? 1.8 : .35; });
+    airport.sock.rotation.y = Math.sin(t * 1.7) * .35;
     // os voos ficam em src/islands/index.js
     if (d > 4) gateSaid = false;
   } };
