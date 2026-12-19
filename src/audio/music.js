@@ -70,17 +70,19 @@ let timer = null, step = 0, next = 0, cur = 'main', want = 'main';
 // no lugar da versão em chiptune daquela trilha.
 const files = {};
 (async () => { for (const name of ['samba', 'main']) for (const ext of ['mp3', 'ogg', 'm4a', 'mp4', 'wav']) { try { const r = await fetch(`./sounds/${name}.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { const el = new Audio(`./sounds/${name}.${ext}`); el.loop = true; el.volume = 0; files[name] = el; if (timer && want === name) useFile(name); break; } } catch { /* sem arquivo */ } } })();
-let fadeT = null;
+let fadeT = null, ducked = false;
 function useFile(name) {
   const el = files[name], bus = audio.music;
   for (const k in files) if (files[k] !== el) files[k].pause();
-  if (bus) bus.gain.setTargetAtTime(el ? 0 : .15, audio.ctx.currentTime, .25);          // abaixa o chiptune enquanto o arquivo toca
+  if (bus) bus.gain.setTargetAtTime(el || ducked ? 0 : .15, audio.ctx.currentTime, .25);          // abaixa o chiptune enquanto o arquivo toca
   clearInterval(fadeT);
-  if (el) { el.play().catch(() => {}); fadeT = setInterval(() => { el.volume = audio.muted ? 0 : Math.min(.4, el.volume + .03); }, 60); }
+  if (el) { el.play().catch(() => {}); fadeT = setInterval(() => { el.volume = audio.muted || ducked ? 0 : Math.min(.4, el.volume + .03); }, 60); }
 }
 
 export const music = {
   get track() { return cur; },
+  // silencia a trilha do jogo enquanto a playlist do Angelo toca (os efeitos continuam)
+  duck(on) { ducked = on; if (audio.ctx) useFile(want); },
   // para conferir: qual arquivo está tocando (ou null se for o chiptune)
   get file() { for (const k in files) if (!files[k].paused) return `${k} t=${files[k].currentTime.toFixed(1)} vol=${files[k].volume.toFixed(2)}`; return null; },
   // troca de trilha na virada do compasso, para não cortar no meio

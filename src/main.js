@@ -106,6 +106,17 @@ addEventListener('keydown', e => {
 });
 function toggleMute() { if (!audio.ctx) return; muteBtn.textContent = audio.toggle() ? '♪ OFF' : '♪ ON'; }
 muteBtn.addEventListener('click', toggleMute);
+// botão do fone: o bonequinho coloca o fone e abre a playlist do Angelo (o Spotify só é carregado no clique)
+const PLAYLIST = '5EMtBK5otZfl8Aaav79oyR';
+const phonesBtn = document.getElementById('phones'), plBox = document.getElementById('playlist'), plFrame = document.getElementById('plFrame');
+document.getElementById('plOpen').href = `https://open.spotify.com/playlist/${PLAYLIST}`;
+function togglePhones(on = !plBox.classList.contains('on')) {
+  plBox.classList.toggle('on', on); phonesBtn.classList.toggle('on', on); phonesBtn.blur();
+  player.person.headphones(on); music.duck(on); if (on) sfx.pop();
+  plFrame.innerHTML = on ? `<iframe title="Angelo's playlist on Spotify" src="https://open.spotify.com/embed/playlist/${PLAYLIST}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>` : '';
+}
+phonesBtn.addEventListener('click', () => togglePhones());
+document.getElementById('plClose').addEventListener('click', () => togglePhones(false));
 const runBtn = document.getElementById('run');
 function toggleRun() { player.runLock = !player.runLock; runBtn.textContent = player.runLock ? 'RUN ON' : 'RUN OFF'; runBtn.classList.toggle('on', player.runLock); runBtn.blur(); }
 runBtn.addEventListener('click', toggleRun);

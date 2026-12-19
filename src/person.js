@@ -78,6 +78,11 @@ export function createPerson(o = {}) {
   if (o.mustache) { const m = at(cap(.02, .12, o.mustache), 0, cy - .06, .225, head); m.rotation.z = Math.PI / 2; }
   if (o.glasses) for (const sx of [-1, 1]) at(mesh(new THREE.TorusGeometry(.05, .01, 6, 14), '#22252c'), sx * .088, cy + .02, .22, head);
 
+  // fone de ouvido (aparece quando a playlist está tocando)
+  const phones = new THREE.Group(); phones.visible = false; head.add(phones);
+  { const band = mesh(new THREE.TorusGeometry(R * 1.12, .026, 8, 20, Math.PI), '#22252c'); band.position.set(0, cy, -.01); phones.add(band);
+    for (const sx of [-1, 1]) { const cup = at(sph(.085, '#22252c'), sx * R * 1.08, cy - .01, -.01, phones); cup.scale.set(.6, 1.1, 1.1); const dot = at(sph(.045, '#f2b134'), sx * R * 1.15, cy - .01, -.01, phones); dot.scale.set(.5, 1, 1); } }
+
   // cabelo: uma calota por cima da cabeça, inclinada para trás para aparecer a testa
   const st = o.hairStyle || 'short';
   if (st !== 'bald') {
@@ -100,7 +105,8 @@ export function createPerson(o = {}) {
 
   const baseSkin = new THREE.Color(skin), red = new THREE.Color('#e8604a'), tone = new THREE.Color(skin), shirtColor = new THREE.Color(shirt), pantsColor = new THREE.Color(o.pants || '#3f5d86');
   const P = {
-    camera, burn: 0, beach: false,
+    camera, burn: 0, beach: false, listening: false,
+    headphones(on) { P.listening = on; phones.visible = on; },
     outfit(name) {
       for (const m of winter) m.visible = name === 'europe';
       P.beach = name === 'beach'; for (const m of swim) m.visible = P.beach; if (skirt) skirt.visible = !P.beach;
@@ -135,7 +141,8 @@ export function createPerson(o = {}) {
         arms[i].rotation.x = damp(arms[i].rotation.x, ax[i], 14, dt);
         arms[i].rotation.z = damp(arms[i].rotation.z, az[i], 14, dt);
       }
-      head.rotation.x = damp(head.rotation.x, hx, 10, dt);
+      head.rotation.x = damp(head.rotation.x, hx + (P.listening ? Math.sin(P.t * 7.5) * .09 : 0), 10, dt);
+      head.rotation.z = damp(head.rotation.z, P.listening ? Math.sin(P.t * 3.75) * .1 : 0, 10, dt);   // balança a cabeça no ritmo
       camera.visible = P.pose === 'photo';
 
       P.blink -= dt;
