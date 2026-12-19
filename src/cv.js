@@ -9,12 +9,12 @@ export function setupCV({ onOpen, onClose } = {}) {
   const root = document.createElement('div'); root.id = 'cv';
   root.innerHTML = `
     <canvas></canvas>
-    <div class="cvbar">
-      <button id="cvMatrix" title="Matrix mode">MATRIX</button>
-      <a href="./Angelo-Martins-CV.pdf" download>PDF</a>
-      <button id="cvClose" title="Back to the world (Esc)">✕ CLOSE</button>
-    </div>
     <article class="cvpage">
+      <div class="cvbar">
+        <button id="cvMatrix" title="Matrix mode">MATRIX</button>
+        <a href="./Angelo-Martins-CV.pdf" download>PDF</a>
+        <button id="cvClose" title="Back to the world (Esc)">✕ CLOSE</button>
+      </div>
       <header class="hd">
         <h1 class="nm">${esc(CV.name)}</h1><div class="rl">${esc(CV.role)}</div>
         <div class="ct"><span>${esc(CV.location)}</span>${CV.github ? `<a href="https://${esc(CV.github)}" target="_blank" rel="noopener">${esc(CV.github)}</a>` : ''}${CV.mail ? '<button id="cvMail">Email me</button>' : ''}</div>
@@ -65,10 +65,7 @@ export function setupCV({ onOpen, onClose } = {}) {
     root.classList.toggle('matrix', on); root.querySelector('#cvMatrix').classList.toggle('on', on);
     cancelAnimationFrame(raf); if (on) { resize(); raf = requestAnimationFrame(rain); }
   };
-  // liga/desliga ao apertar o botão (pointerdown), sem depender do clique completo; a tecla M também troca
-  const mb = root.querySelector('#cvMatrix'); let pressed = false;
-  mb.addEventListener('pointerdown', e => { if (e.button !== 0) return; pressed = true; e.preventDefault(); e.stopPropagation(); setMatrix(!root.classList.contains('matrix')); });
-  mb.addEventListener('click', e => { e.stopPropagation(); if (pressed) { pressed = false; return; } setMatrix(!root.classList.contains('matrix')); });
+  root.querySelector('#cvMatrix').onclick = () => setMatrix(!root.classList.contains('matrix'));
   addEventListener('resize', () => { if (root.classList.contains('matrix')) resize(); });
 
   const api = {
@@ -78,6 +75,6 @@ export function setupCV({ onOpen, onClose } = {}) {
     setMatrix,
   };
   root.querySelector('#cvClose').onclick = api.hide;
-  addEventListener('keydown', e => { if (e.code === 'Escape' && api.open) api.hide(); else if (e.code === 'KeyM' && api.open) setMatrix(!root.classList.contains('matrix')); });
+  addEventListener('keydown', e => { if (e.code === 'Escape' && api.open) api.hide(); });
   return api;
 }
