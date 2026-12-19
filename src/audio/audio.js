@@ -54,6 +54,18 @@ export const sfx = {
   pop() { if (!on()) return; tone(sfxBus, { f: 300, to: 900, t: ctx.currentTime, d: .09, type: 'sine', v: .12 }); },
   clop() { if (!on()) return; const t = ctx.currentTime; tone(sfxBus, { f: 520, to: 260, t, d: .06, type: 'triangle', v: .22 }); noise(sfxBus, { t, d: .04, v: .1, f: 1800, q: 2 }); },
   bump() { if (!on()) return; const t = ctx.currentTime; tone(sfxBus, { f: 180, to: 70, t, d: .14, type: 'triangle', v: .4 }); noise(sfxBus, { t, d: .07, v: .18, f: 700, q: .8 }); tone(sfxBus, { f: 500, to: 1100, t: t + .08, d: .16, duty: .25, v: .08 }); },
+  meep() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .13]) tone(sfxBus, { f: 880, t: t + k, d: .08, duty: .25, v: .09 }); },
+  // motorzinho da motoca: devolve um controle para ajustar volume/tom e parar
+  engine() {
+    if (!on()) return { set() {}, stop() {} };
+    const o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = 95; l.type = 'square'; l.frequency.value = 27; lg.gain.value = 18; l.connect(lg).connect(o.frequency);
+    f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0; o.connect(f).connect(g).connect(sfxBus); o.start(); l.start();
+    return {
+      set(vol, speed) { g.gain.setTargetAtTime(vol * .16, ctx.currentTime, .05); o.frequency.setTargetAtTime(80 + speed * 9, ctx.currentTime, .08); },
+      stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .08); o.stop(ctx.currentTime + .4); l.stop(ctx.currentTime + .4); },
+    };
+  },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
   saw(d = 2.4) {

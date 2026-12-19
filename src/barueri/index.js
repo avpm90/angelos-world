@@ -9,7 +9,7 @@ import { sfx } from '../audio/audio.js';
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
 // bonequinho que anda em linha reta até um ponto
-function npc(scene, look, x, z) {
+export function npc(scene, look, x, z) {
   const person = createPerson(look);
   scene.add(person.root);
   const n = {
