@@ -49,6 +49,23 @@ export function setupBarueri({ scene, ui, player }) {
     { n: npc(scene, LOOKS.sister, spots[2].x, spots[2].z), bye: 'Bye bye!', hug: [0, -.44], exit: [{ x: 48, z: 72.6 }], car: true },                                    // SUV para o aeroporto (mora nos EUA)
   ];
   const suv = buildSUV(); suv.visible = false; scene.add(suv);
+  // mala de viagem da irmã, com adesivo da bandeira dos EUA: ela puxa até o carro e a mala vai no bagageiro
+  const bag = () => {
+    const b = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(.3, .44, .18), mat('#e45d8f')); body.position.y = .3; body.castShadow = true; b.add(body);
+    for (const y of [.18, .42]) { const st = new THREE.Mesh(new THREE.BoxGeometry(.31, .03, .19), mat('#b93f6e')); st.position.y = y; b.add(st); }
+    for (const x of [-.09, .09]) { const h = new THREE.Mesh(new THREE.BoxGeometry(.02, .3, .02), mat('#4a5261')); h.position.set(x, .66, -.06); b.add(h); const w = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .04, 10), mat('#22252c')); w.rotation.z = Math.PI / 2; w.position.set(x * 1.3, .045, 0); b.add(w); }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(.22, .03, .03), mat('#4a5261')); top.position.set(0, .81, -.06); b.add(top);
+    // adesivo: listras vermelhas e brancas com o cantinho azul
+    const flag = new THREE.Group(); flag.position.set(0, .31, .092);
+    for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(.2, .026, .006), mat(i % 2 ? '#ffffff' : '#c8102e')); l.position.y = .052 - i * .026; flag.add(l); }
+    const canton = new THREE.Mesh(new THREE.BoxGeometry(.085, .078, .008), mat('#1f3f8a')); canton.position.set(-.058, .026, .001); flag.add(canton);
+    for (const [x, y] of [[-.08, .045], [-.04, .045], [-.06, .022], [-.08, .003], [-.04, .003]]) { const st = new THREE.Mesh(new THREE.BoxGeometry(.012, .012, .01), mat('#ffffff')); st.position.set(x, y, .002); flag.add(st); }
+    b.add(flag);
+    return b;
+  };
+  const sis = fam[2], pull = bag(); pull.position.set(.3, 0, -.32); pull.rotation.set(-.3, .2, 0); pull.visible = false; sis.n.person.root.add(pull);
+  const rack = bag(); rack.rotation.set(Math.PI / 2, 0, Math.PI / 2); rack.position.set(0, 1.2, -.42); rack.visible = false; suv.add(rack);
   const suvOut = [{ x: 59.5, z: 73.55 }, { x: 59.5, z: 54 }];
   let cs = 'off', ct = 0, cv = 0, cleg = 0;
   const suvTop = new THREE.Vector3();
@@ -85,6 +102,7 @@ export function setupBarueri({ scene, ui, player }) {
         if (dist(player, hugAt) > 3.2) {
           fs = 'bye'; ft = 0; sfx.bye();
           for (const m of fam) { m.n.person.pose = 'wave'; m.said = false; }
+          pull.visible = true; rack.visible = false; sfx.pop();
         }
       } else if (fs === 'bye') {
         fam.forEach((m, i) => {
@@ -101,7 +119,7 @@ export function setupBarueri({ scene, ui, player }) {
           else if (m.n.scale > 0) { if (m.n.scale === 1) sfx.pop(); m.n.scale = Math.max(0, m.n.scale - dt * 5); gone = false; }
         }
         // SUV: chega, a irmã entra, buzina, "Bye bye!" e segue para o aeroporto
-        const sis = fam[2], drive = (tx, tz, max) => {
+        const drive = (tx, tz, max) => {
           const dx = tx - suv.position.x, dz = tz - suv.position.z, d = Math.hypot(dx, dz);
           cv += (Math.min(max, Math.max(1.2, d * 2.2)) - cv) * Math.min(1, dt * 3);
           const s = Math.min(d, cv * dt); if (d > 0) { suv.position.x += dx / d * s; suv.position.z += dz / d * s; suv.rotation.y = angleLerp(suv.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 6)); }
@@ -110,7 +128,7 @@ export function setupBarueri({ scene, ui, player }) {
         };
         ct += dt;
         if (cs === 'in' && drive(sis.exit[0].x, 73.55, 6)) cs = 'wait';
-        else if (cs === 'wait' && sis.n.scale === 0) { cs = 'board'; ct = 0; sfx.honk(); ui.bubble('Bye bye!', () => suvTop, { hold: 1.6, speed: 0 }); }
+        else if (cs === 'wait' && sis.n.scale === 0) { cs = 'board'; ct = 0; sfx.honk(); rack.visible = true; ui.bubble('Bye bye! Off to the USA!', () => suvTop, { hold: 2.2, speed: 0 }); }
         else if (cs === 'board' && ct > 1.2) { cs = 'out'; cleg = 0; cv = 0; }
         else if (cs === 'out' && drive(suvOut[cleg].x, suvOut[cleg].z, 7) && ++cleg >= suvOut.length) { cs = 'off'; suv.visible = false; }
         suvTop.set(suv.position.x, 1.25, suv.position.z);
@@ -129,7 +147,7 @@ export function setupBarueri({ scene, ui, player }) {
         if (gone && cs === 'off') { fs = 'gone'; ft = 0; }
       } else if (fs === 'gone') {
         // voltam para a frente de casa quando o bonequinho já está longe
-        if (dist(player, famCenter) > 15) { fam.forEach((m, i) => { m.n.x = spots[i].x; m.n.z = spots[i].z; m.n.scale = 1; m.n.heading = 0; }); fs = 'idle'; }
+        if (dist(player, famCenter) > 15) { fam.forEach((m, i) => { m.n.x = spots[i].x; m.n.z = spots[i].z; m.n.scale = 1; m.n.heading = 0; }); pull.visible = false; fs = 'idle'; }
       }
       for (const m of fam) m.n.update(dt);
 

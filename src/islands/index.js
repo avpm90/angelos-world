@@ -129,7 +129,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
 
   // "croissant" gravado pelo Angelo: se existir public/sounds/croissant.(mp3|m4a|ogg|wav|webm), toca ele em vez da voz do navegador
   let croissant = null;
-  (async () => { for (const ext of ['mp3', 'm4a', 'ogg', 'wav', 'webm']) { try { const r = await fetch(`./sounds/croissant.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { croissant = new Audio(`./sounds/croissant.${ext}`); croissant.preload = 'auto'; break; } } catch { /* sem arquivo */ } } })();
+  (async () => { for (const ext of ['mp3', 'mp4', 'm4a', 'ogg', 'wav', 'webm']) { try { const r = await fetch(`./sounds/croissant.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { croissant = new Audio(`./sounds/croissant.${ext}`); croissant.preload = 'auto'; break; } } catch { /* sem arquivo */ } } })();
 
   /* ================= Europa ================= */
   const marks = [
