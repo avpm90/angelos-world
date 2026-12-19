@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { W, H, grid, tile, topOf, isBuilding, places } from './map.js';
 import { rng, mat, box } from '../util.js';
+import { scatter } from './models.js';
+
+const FOREST = './models/forest/';
 
 const BASE = {
   grass: '#8fc96b', trees: '#74b05a', road: '#858b96', runway: '#5f636c',
@@ -32,13 +35,14 @@ export function buildTerrain(scene) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (grid[y][x] !== 'water') land.push([x, y, grid[y][x]]);
 
   /* ---- tiles ---- */
+  const hillTops = [];
   const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#ffffff', { roughness: 1 }), land.length);
   tiles.receiveShadow = true;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const earth = [];
   land.forEach(([x, y, t], i) => {
     let top = topOf(t);
-    if (t === 'hill') top = Math.min(hills.get(y * W + x) || 1, 4) * 0.42 + r() * 0.08;
+    if (t === 'hill') { top = Math.min(hills.get(y * W + x) || 1, 4) * 0.42 + r() * 0.08; hillTops.push([x, y, top]); }
     const bottom = -0.22, h = top - bottom;
     m4.compose(p.set(x + .5, bottom + h / 2, y + .5), q, s.set(1, h, 1));
     tiles.setMatrixAt(i, m4);
@@ -81,6 +85,16 @@ export function buildTerrain(scene) {
     (r() < .3 ? pine : round).push({ x: x + .5 + (r() - .5) * .45, z: y + .5 + (r() - .5) * .45, s: .8 + r() * .55, tone: r() });
   }
   const trees = addTrees(scene, round, pine);
+  // morros (o do Cristo): pedras e algumas árvores em cima, sem tampar a estátua nem o mirante
+  const hr = rng(23), rocks = [[], [], []], hillTrees = [];
+  for (const [x, y, top] of hillTops) {
+    if (x >= 75 && x <= 80 && y <= 44) continue;
+    const k = hr();
+    if (k < .2) rocks[Math.floor(hr() * 3)].push({ x: x + .2 + hr() * .6, y: top - .04, z: y + .2 + hr() * .6, ry: hr() * 6.3, s: .7 + hr() * .9 });
+    else if (k > .8) hillTrees.push({ x: x + .5 + (hr() - .5) * .4, y: top, z: y + .5 + (hr() - .5) * .4, s: .75 + hr() * .4, tone: hr() });
+  }
+  ['Rock_1_A', 'Rock_2_A', 'Rock_3_A'].forEach((n, i) => scatter(scene, `${FOREST}${n}_Color1.gltf`, rocks[i]));
+  forest(scene, hillTrees);
 
   /* ---- matinho, flores e arbustos na grama ---- */
   const tufts = [], flowers = [], bushes = [];
@@ -95,6 +109,7 @@ export function buildTerrain(scene) {
   const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(.07, .2, 6), mat('#6fb14f'), tufts.length);
   tufts.forEach(([x, z, k], i) => { m4.compose(p.set(x, .09 * k, z), q, s.set(k, k, k)); tuft.setMatrixAt(i, m4); });
   scene.add(tuft);
+  scatter(scene, `${FOREST}Grass_1_A_Color1.gltf`, tufts.map(([x, z, k]) => ({ x, z, ry: x * 9 + z * 5, s: .42 * k })), { shadow: false, tint: '#c4cfbd' }).then(m => { if (m.length) tuft.visible = false; }).catch(() => {});
   const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(.055, 8, 6), mat('#ffffff'), flowers.length);
   const fc = ['#ffffff', '#ffd95a', '#ff8fb1', '#c9a2ff'];
   flowers.forEach(([x, z, k], i) => { m4.compose(p.set(x, .1, z), q, s.set(1, 1, 1)); fl.setMatrixAt(i, m4); fl.setColorAt(i, c.set(fc[k])); });
@@ -105,6 +120,8 @@ export function buildTerrain(scene) {
   bushes.forEach(([x, z, k], i) => { m4.compose(p.set(x, .16 * k, z), q.setFromEuler(new THREE.Euler(0, x * 7, 0)), s.set(k, k * .8, k)); bush.setMatrixAt(i, m4); });
   q.identity();
   scene.add(bush);
+  const bb = [[], [], []]; bushes.forEach(([x, z, k], i) => bb[i % 3].push({ x, z, ry: x * 7, s: k * [.85, .6, .7][i % 3] }));
+  Promise.all(['Bush_2_A', 'Bush_3_A', 'Bush_4_A'].map((n, i) => scatter(scene, `${FOREST}${n}_Color1.gltf`, bb[i], { tint: '#c4cfbd' }))).then(() => { bush.visible = false; }).catch(() => {});
 
   /* ---- mar ---- */
   const seaGeo = new THREE.PlaneGeometry(W + 160, H + 160, 96, 92);
@@ -145,7 +162,16 @@ function addTrees(scene, round, pine) {
   });
   for (const m of [crown, cone]) { m.castShadow = true; m.receiveShadow = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); }
   scene.add(trunk);
+  // quando os modelos do KayKit carregam, eles entram no lugar das árvores feitas em código
+  forest(scene, all).then(ok => { if (ok) for (const m of [trunk, crown, cone]) m.visible = false; });
   return { update() {} };
+}
+
+// espalha as quatro árvores do KayKit Forest nos pontos dados ({ x, y?, z, s, tone })
+async function forest(scene, list) {
+  const kinds = [[], [], [], []], H = [.34, .31, .4, .27];   // escala para cada modelo ficar com a altura das árvores antigas
+  list.forEach((t, i) => { const k = Math.floor(t.tone * 4) % 4; kinds[k].push({ x: t.x, y: (t.y || 0) + .08 * t.s, z: t.z, ry: t.tone * 40 + i, s: t.s * H[k] }); });
+  try { await Promise.all(kinds.map((spots, k) => scatter(scene, `${FOREST}Tree_${k + 1}_A_Color1.gltf`, spots, { tint: '#a9b8a2' }))); return true; } catch { return false; }
 }
 
 // prédios fora de Barueri: bloquinhos simples de maquete (ainda sem detalhe)

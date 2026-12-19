@@ -3,6 +3,7 @@ import './style.css';
 import * as THREE from 'three';
 import { place, findPath, nearestWalkable, walkable } from './world/map.js';
 import { buildTerrain, buildPlaceholders } from './world/terrain.js';
+import { buildStreet } from './world/street.js';
 import { createPerson, LOOKS } from './person.js';
 import { Player } from './player.js';
 import { UI } from './ui.js';
@@ -47,6 +48,7 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-24, 22, 15);
 
 const terrain = buildTerrain(scene);
+buildStreet(scene);
 buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Seeds HQ', 'Christ the Redeemer', ...ISLAND_PLACES]));
 
 const start = place('Start');

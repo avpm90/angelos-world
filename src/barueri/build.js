@@ -138,13 +138,7 @@ export function buildSchool(scene) {
 
 export function buildProps(scene) {
   const g = new THREE.Group(); scene.add(g);
-  // postes de luz
-  for (const [x, z] of [[42.6, 69.8], [50.45, 69.8], [60.5, 69.8], [63.2, 69.8], [44.5, 75.25], [54.5, 75.25]]) {
-    at(box(.14, .1, .14, '#3a3f4a'), x, .05, z, g);
-    at(box(.07, 1.7, .07, '#3a3f4a'), x, .85, z, g);
-    at(box(.07, .07, .4, '#3a3f4a'), x, 1.7, z + (z < 72 ? .16 : -.16), g);
-    at(box(.2, .12, .2, '#ffe9a8', .03, { emissive: '#ffd36b', emissiveIntensity: .7 }), x, 1.62, z + (z < 72 ? .34 : -.34), g);
-  }
+  // os postes de luz agora são modelos do KayKit (src/world/street.js)
   // ponto de ônibus (o ônibus para o Rio ainda vem)
   const bx = 65, bz = 69.75;
   for (const dx of [-.9, .9]) at(box(.07, 1.3, .07, '#4a5261'), bx + dx, .65, bz, g);
