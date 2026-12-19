@@ -158,7 +158,7 @@ export const LOOKS = {
   angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#c0947a', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true, coat: '#2f3a4f', scarf: '#c9483a', swim: '#2f6fa8' },
   // família (visual genérico de propósito). Alturas: pai > Angelo > irmã > Tata > mãe
   mom: { skin: '#f3d3bd', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#f3d3bd', shoes: '#8a4b3a', blush: true, scale: .86 },
-  dad: { skin: '#cf9a72', hair: '#4a3526', eyes: '#4f9a52', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
+  dad: { skin: '#d8a884', hair: '#4a3526', eyes: '#4f9a52', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
   sister: { skin: '#e9c1a3', hair: '#ecc866', hairStyle: 'long', shirt: '#5fb3a8', pants: '#5a7fb0', shoes: '#f4f4f4', blush: true, scale: .95 },
   tata: { skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, coat: '#b9895a', scarf: '#f3efe4', swim: '#7b1f3a', bikini: true, shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
   student: { skin: '#e0b08c', hair: '#2e2420', hairStyle: 'short', shirt: '#ffffff', pants: '#2f4f8a', shoes: '#d94f4f', backpack: '#e0503f', blush: true, scale: .68 },

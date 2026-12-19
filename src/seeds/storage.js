@@ -83,7 +83,7 @@ export function setupStorage({ scene, ui, player }) {
       items.forEach((it, i) => {
         if (state === 'closed') return;
         const start = .5 + i * .16;
-        if (it.k < 0 && st > start) { it.k = 0; it.grp.visible = true; sfx.pop(); addObstacle(it.x, it.z, .3); }
+        if (it.k < 0 && st > start) { it.k = 0; it.grp.visible = true; sfx.pop(); }
         if (it.k >= 0 && it.k < 1) it.k = Math.min(1, it.k + dt / .55);
         if (it.k >= 0) {
           const e = 1 - (1 - it.k) ** 3;

@@ -21,7 +21,7 @@ export function buildStreet(scene) {
   put(scene, 'firehydrant', [[56.7, 72.7], [17.6, 51.7], [39.4, 51.7], [72.4, 52.7]], 2.2, .2);
   put(scene, 'trash_A', [[16.4, 55.6], [45.3, 76.7], [86.4, 50.3], [39.4, 49.4], [26.4, 49.4]], 2.6, .2);
   put(scene, 'dumpster', [[15.7, 58.4, H], [57.6, 66.2, 0], [50.6, 58.2, H]], 2.3);
-  put(scene, 'trafficlight_A', [[57.5, 51.75, H], [60.35, 72.85, -H], [57.5, 54.4, Math.PI]], 2.2, .18);
+  put(scene, 'trafficlight_A', [[57.5, 51.75, H], [60.35, 72.85, -H]], 2.2, .18);
   // carros estacionados em vagas na grama (ninguém passa por ali)
   const pads = new THREE.Group(); scene.add(pads);
   const pad = (x, z, w, d) => { const m = at(box(w, .05, d, '#d9cfbb', .02), x, .026, z, pads); m.castShadow = false; };

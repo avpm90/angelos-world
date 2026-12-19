@@ -200,13 +200,13 @@ export function setupBarueri({ scene, ui, player }) {
   };
 
   /* ================= Escola de inglês: aluninho "The book is on the table" ================= */
-  const kid = npc(scene, LOOKS.student, 49, 77.5); kid.scale = 0; kid.heading = Math.PI;
+  const kid = npc(scene, LOOKS.student, 36.5, 73.5); kid.scale = 0; kid.heading = Math.PI / 2;
   const book = new THREE.Mesh(new THREE.BoxGeometry(.16, .2, .05), mat('#3b82c4')); book.position.set(0, -.3, .06); kid.person.arms[1].add(book);
   let ss = 'idle', st = 0, bubble = null;
-  const schoolFront = { x: 49, z: 76.2 }, kidSpot = { x: 49, z: 76.0 };
+  const schoolFront = { x: 38.4, z: 73.5 }, kidSpot = { x: 37.7, z: 73.9 };   // Oxford no fim da rua (portão para o leste)
   const english = {
     get state() { return ss; },
-    trigger() { if (ss !== 'idle') return; ss = 'out'; st = 0; kid.x = 49; kid.z = 77.15; kid.scale = .05; sfx.pop(); },
+    trigger() { if (ss !== 'idle') return; ss = 'out'; st = 0; kid.x = 36.6; kid.z = 73.5; kid.scale = .05; sfx.pop(); },
     update(dt) {
       st += dt;
       if (ss === 'idle' && player.enabled && dist(player, schoolFront) < 1.7) english.trigger();
@@ -223,7 +223,7 @@ export function setupBarueri({ scene, ui, player }) {
         kid.face(dist(player, kid) < 4 ? Math.atan2(player.x - kid.x, player.z - kid.z) : 0, dt, 8);
         if (!ui.items.includes(bubble)) { ss = 'back'; st = 0; kid.person.pose = 'none'; }
       } else if (ss === 'back') {
-        if (kid.moveTo(49, 77.15, 2.6, dt)) { kid.scale = Math.max(0, kid.scale - dt * 5); if (kid.scale === 0) { ss = 'cool'; st = 0; } }
+        if (kid.moveTo(36.6, 73.5, 2.6, dt)) { kid.scale = Math.max(0, kid.scale - dt * 5); if (kid.scale === 0) { ss = 'cool'; st = 0; } }
       } else if (ss === 'cool' && st > 4 && dist(player, schoolFront) > 3) ss = 'idle';
       kid.update(dt);
     },
@@ -242,7 +242,7 @@ export function setupBarueri({ scene, ui, player }) {
     ...fam.map(m => ({ group: m.n.person.root, to: famCenter })),
     { group: home.group, to: { x: 45.6, z: 70.6 } },
     { group: mill.group, to: { x: 52.6, z: 71.6 }, onClick: () => lumber.trigger() },   // o cavalinho só sai se clicar na madeireira
-    { group: school.group, to: { x: 49.9, z: 76.1 } },
+    { group: school.group, to: { x: 38.6, z: 73.5 } },
   ];
 
   return {

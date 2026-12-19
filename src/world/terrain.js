@@ -143,6 +143,9 @@ export function buildTerrain(scene) {
 }
 
 function addTrees(scene, round, pine) {
+  // clareira em volta dos prédios (o castelo do Oxford fica no meio da mata, no fim da rua)
+  const free = t => !places.some(p => p.kind === 'building' && t.x > p.x - 1.3 && t.x < p.x + p.w + 1.3 && t.z > p.y - 1.3 && t.z < p.y + p.h + 1.3);
+  round = round.filter(free); pine = pine.filter(free);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const greens = ['#3f8a45', '#4c9a4d', '#5aa856', '#357a3f'];
   const all = [...round, ...pine];

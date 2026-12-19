@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { box, at, mat, sign } from '../util.js';
 import { addObstacle } from '../world/map.js';
-import { loadModel } from '../world/models.js';
+import { loadModel, scatter } from '../world/models.js';
 
 function gable(g, { x0, x1, cz, hd, wallH, rh, wall, roof, over = .28 }) {
   const sh = new THREE.Shape(); sh.moveTo(-hd, 0); sh.lineTo(hd, 0); sh.lineTo(0, rh); sh.closePath();
@@ -63,70 +63,42 @@ export function buildHome(scene) {
 }
 
 export function buildMill(scene) {
+  // WoodPecker: galpão novo (modelo do Blender, public/models/woodpecker.glb) no mesmo lugar, com a mesma serra girando
+  // e a mesma placa do site; o resto da mecânica (clique, cavalinho, som) não muda.
   const g = new THREE.Group(); scene.add(g);
-  const wood = '#b9824c', dark = '#8a5a32', x0 = 51.3, x1 = 56.7, zf = 69.3, zb = 65.4, wallH = 1.7, cx = 54;
-  const th = .14, dw = 1.5, dh = 1.2;
-  at(box(x1 - x0, wallH, th, wood), cx, wallH / 2, zb + th / 2, g);                         // fundo
-  for (const x of [x0 + th / 2, x1 - th / 2]) at(box(th, wallH, zf - zb, wood), x, wallH / 2, (zf + zb) / 2, g); // laterais
-  const side = (x1 - x0 - dw) / 2;
-  for (const s of [-1, 1]) at(box(side, wallH, th, wood), cx + s * (dw / 2 + side / 2), wallH / 2, zf - th / 2, g);
-  at(box(dw, wallH - dh, th, wood), cx, dh + (wallH - dh) / 2, zf - th / 2, g);            // em cima do portão
-  at(box(x1 - x0 - .2, .05, zf - zb - .2, '#5d4630'), cx, .03, (zf + zb) / 2, g);            // piso
-  at(box(x1 - x0 - .3, wallH - .1, zf - zb - .5, '#2b2019'), cx, wallH / 2, (zf + zb) / 2 - .1, g).castShadow = false; // interior escuro
-  // tábuas da fachada
-  for (let x = x0 + .3; x < x1; x += .45) if (Math.abs(x - cx) > dw / 2 + .08) at(box(.04, wallH - .1, .03, dark), x, wallH / 2, zf + .01, g);
-  for (const s of [-1, 1]) at(box(.12, dh + .1, .08, dark), cx + s * (dw / 2 + .04), (dh + .1) / 2, zf + .02, g);
-  at(box(dw + .32, .12, .1, dark), cx, dh + .06, zf + .02, g);
-  gable(g, { x0, x1, cz: (zf + zb) / 2, hd: (zf - zb) / 2, wallH, rh: .9, wall: wood, roof: '#6f7f8e', over: .22 });
+  const zf = 69.3, cx = 54;
+  // a serra: grupo fixo virado de lado + pivô que gira em rotation.x (como a lâmina antiga)
+  const holder = new THREE.Group(); holder.rotation.y = Math.PI / 2; g.add(holder);
+  const blade = new THREE.Group(); holder.add(blade);
+  loadModel('./models/woodpecker.glb', { scale: .9 }).then(m => {
+    m.position.set(cx, 0, 68.25); g.add(m); m.updateMatrixWorld(true);
+    const hide = /^(placaPoste|placaFundo|placaTexto|picaPau|bico)/;
+    const parts = []; m.traverse(o => { if (o.isMesh && hide.test(o.name)) o.visible = false; if (o.isMesh && /^(serra|dente|eixo)/.test(o.name)) parts.push(o); });
+    const c = new THREE.Box3(); parts.forEach(p => c.expandByObject(p)); const ctr = c.getCenter(new THREE.Vector3());
+    holder.position.copy(g.worldToLocal(ctr.clone())); holder.updateMatrixWorld(true);
+    parts.forEach(p => blade.attach(p));
+  });
+  // pilha de toras, de tabuas e o carrinho do modelo sao pesados (o bonequinho nao atravessa)
+  addObstacle(51.5, 69.6, .95); addObstacle(57, 69.7, .8); addObstacle(56, 70.5, .45);
   const sg = sign('WoodPecker', { w: 2.3, h: .42, bg: '#3b2a1c', fg: '#ffe9b8', border: '#ffe9b8' });
   sg.rotation.x = -.5; at(sg, cx, 1.66, zf + .32, g);
   at(box(2.4, .06, .5, '#3b2a1c'), cx, 1.64, zf + .29, g).rotation.x = -.5 + Math.PI / 2;
-  // serra circular lá dentro
-  at(box(1.0, .5, .6, '#6b6f78'), cx - .1, .25, zf - .75, g);
-  const blade = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .03, 24), mat('#dfe5ea', { roughness: .35, metalness: .5 }));
-  blade.rotation.z = Math.PI / 2; blade.rotation.y = Math.PI / 2; at(blade, cx - .1, .56, zf - .75, g);
-  // pilha de toras (lado direito) e de tábuas (lado esquerdo)
-  const logGeo = new THREE.CylinderGeometry(.17, .17, 1.3, 16);
-  [[0, 0], [.36, 0], [.72, 0], [.18, 1], [.54, 1], [.36, 2]].forEach(([dx, row]) => {
-    const l = new THREE.Mesh(logGeo, mat('#9a6b3f')); l.rotation.x = Math.PI / 2; l.castShadow = true;
-    at(l, 57.35 + dx, .17 + row * .3, 68.9, g);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1.32, 16), mat('#e2b987')); cap.rotation.x = Math.PI / 2; at(cap, 57.35 + dx, .17 + row * .3, 68.9, g);
-  });
-  for (let i = 0; i < 5; i++) at(box(.7, .07, 1.5, i % 2 ? '#e2b987' : '#d6a872'), 50.55 + (i % 2) * .04, .04 + i * .075, 67.6, g);
-  // toco com machado
-  const stump = new THREE.Mesh(new THREE.CylinderGeometry(.2, .24, .3, 14), mat('#9a6b3f')); stump.castShadow = true; at(stump, 58.6, .15, 69.5, g);
-  const axe = new THREE.Group(); at(box(.04, .5, .04, '#6b4a30'), 0, .25, 0, axe); at(box(.18, .12, .04, '#c9d1d8'), .07, .47, 0, axe);
-  axe.rotation.z = -.5; at(axe, 58.55, .28, 69.5, g);
-
-  return { group: g, blade, door: new THREE.Vector3(cx, 0, zf), labelPos: new THREE.Vector3(cx, 3.0, 67.4) };
+  return { group: g, blade, door: new THREE.Vector3(cx, 0, zf), labelPos: new THREE.Vector3(cx, 3.6, 67.4) };
 }
 
 export function buildSchool(scene) {
-  // Oxford Institute: castelinho preto (modelo do Blender, public/models/oxford.glb) no mesmo lugar e tamanho do prédio antigo.
-  // A porta do castelo fica virada para a rua (norte), como a porta da escola antiga; a placa continua no alto, virada para a câmera.
+  // Oxford Institute: castelinho preto (public/models/oxford.glb) no FIM DA RUA de Barueri (ponta oeste), com o portão
+  // virado para a rua, de frente para quem vem andando. No lugar antigo da escola ficam só árvores e arbustos.
   const g = new THREE.Group(); scene.add(g);
-  const x0 = 46.3, x1 = 51.7, zf = 77.3, zb = 80.75, wallH = 1.5, cx = 49;
-  const mats = [];
-  loadModel('./models/oxford.glb', { scale: .62 }).then(m => {
-    m.rotation.y = Math.PI; m.position.set(cx, 0, 78.4);
-    g.add(m);
-    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
-  });
-  // placa no alto, virada para a câmera (igual à antiga)
-  const sg = sign('OXFORD INSTITUTE', { w: 3.5, h: .62, bg: '#1d1d24', fg: '#e0b13a', border: '#e0b13a', font: 'bold 46px Arial, sans-serif' });
-  at(sg, cx, 3.05, 79.75, g);
-  at(box(3.62, .74, .08, '#2c2c36'), cx, 3.05, 79.7, g);
-  for (const dx of [-1.4, 1.4]) at(box(.08, .9, .08, '#2c2c36'), cx + dx, 2.4, 79.68, g);
-  g.traverse(o => { if (o.isMesh) { o.material.transparent = true; mats.push(o.material); } });
-  let op = 1;
+  const cx = 35.9, cz = 73.5;
+  loadModel('./models/oxford.glb', { scale: .62 }).then(m => { m.rotation.y = Math.PI / 2; m.position.set(cx, 0, cz); g.add(m); });
+  const F = './models/forest/';
+  scatter(scene, F + 'Tree_1_A_Color1.gltf', [{ x: 47.4, z: 78.6, s: 1.0, ry: .4 }, { x: 50.8, z: 79.8, s: .9, ry: 1.3 }], { tint: '#a9b8a2' }).catch(() => {});
+  scatter(scene, F + 'Tree_2_A_Color1.gltf', [{ x: 49.2, z: 80.2, s: .85, ry: 2.2 }], { tint: '#a9b8a2' }).catch(() => {});
+  scatter(scene, F + 'Bush_2_A_Color1.gltf', [{ x: 48.6, z: 77.8, s: .9 }, { x: 51.2, z: 78.0, s: .8, ry: 1 }], { tint: '#c4cfbd' }).catch(() => {});
   return {
-    group: g, door: new THREE.Vector3(cx, 0, zf), labelPos: new THREE.Vector3(cx, 4.2, 79),
-    update(dt, t, player) {
-      // prédio fica translúcido quando o bonequinho passa atrás dele (calçada da frente), como antes
-      const hide = player.x > x0 - .6 && player.x < x1 + .6 && player.z > zf - 1.9 && player.z < zf + .2;
-      op += ((hide ? .3 : 1) - op) * Math.min(1, dt * 8);
-      for (const mm of mats) mm.opacity = op;
-    },
+    group: g, door: new THREE.Vector3(cx + .5, 0, cz), labelPos: new THREE.Vector3(cx - .3, 5.2, cz),
+    update() {},
   };
 }
 
