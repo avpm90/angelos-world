@@ -15,10 +15,20 @@ for (const p of places) if (p.kind === 'building')
     if (x >= 0 && y >= 0 && x < W && y < H) solid[y * W + x] = 1;
 
 export const blockTile = (tx, ty) => { solid[ty * W + tx] = 1; };
+// Objetos "pesados" (postes, bancos, pilhas de madeira, mesas...): círculos que o bonequinho não atravessa.
+const obstacles = [], obTile = new Uint8Array(W * H);
+export function addObstacle(x, z, r) {
+  obstacles.push({ x, z, r });
+  for (let ty = Math.floor(z - r - 1); ty <= Math.floor(z + r + 1); ty++) for (let tx = Math.floor(x - r - 1); tx <= Math.floor(x + r + 1); tx++)
+    if (tx >= 0 && ty >= 0 && tx < W && ty < H && Math.hypot(tx + .5 - x, ty + .5 - z) < r + .22) obTile[ty * W + tx] = 1;
+}
+export function hitObstacle(x, z, pr = .2) { for (const o of obstacles) { const dx = x - o.x, dz = z - o.z, rr = o.r + pr; if (dx * dx + dz * dz < rr * rr) return o; } return null; }
 export const tile = (tx, ty) => (tx < 0 || ty < 0 || tx >= W || ty >= H) ? 'water' : grid[ty][tx];
 export const isBuilding = (tx, ty) => tx >= 0 && ty >= 0 && tx < W && ty < H && solid[ty * W + tx] === 1;
 export const walkTile = (tx, ty) => tx >= 0 && ty >= 0 && tx < W && ty < H && WALK.has(grid[ty][tx]) && !solid[ty * W + tx];
 export const walkable = (x, z) => walkTile(Math.floor(x), Math.floor(z));
+// para traçar caminho: ladrilho andável e sem objeto pesado em cima
+export const pathTile = (tx, ty) => walkTile(tx, ty) && !obTile[ty * W + tx];
 export const topOf = t => TOP[t] ?? 0;
 export const groundY = (x, z) => topOf(tile(Math.floor(x), Math.floor(z)));
 export const place = name => places.find(p => p.name === name);
@@ -28,7 +38,7 @@ export function nearestWalkable(x, z, maxR = 5) {
   let best = null, bd = Infinity;
   for (let dy = -maxR; dy <= maxR; dy++) for (let dx = -maxR; dx <= maxR; dx++) {
     const tx = cx + dx, ty = cy + dy;
-    if (!walkTile(tx, ty)) continue;
+    if (!pathTile(tx, ty)) continue;
     const d = (tx + .5 - x) ** 2 + (ty + .5 - z) ** 2;
     if (d < bd) { bd = d; best = { tx, ty }; }
   }
@@ -55,8 +65,8 @@ export function findPath(sx, sz, tx, tz) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       if (!dx && !dy) continue;
       const nx = x + dx, ny = y + dy;
-      if (!walkTile(nx, ny)) continue;
-      if (dx && dy && (!walkTile(x + dx, y) || !walkTile(x, y + dy))) continue;
+      if (!pathTile(nx, ny) && (ny * W + nx) !== goal) continue;
+      if (dx && dy && (!pathTile(x + dx, y) || !pathTile(x, y + dy))) continue;
       const c = cost[n] + (dx && dy ? 1.414 : 1), m = id(nx, ny);
       if (c < cost[m]) { cost[m] = c; from[m] = n; push(m, c + hf(nx, ny)); }
     }

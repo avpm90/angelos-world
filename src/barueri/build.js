@@ -1,6 +1,7 @@
 // Modelos de Barueri: casa, madeireira, escola de inglês, ponto de ônibus e enfeites. Tudo em código.
 import * as THREE from 'three';
 import { box, at, mat, sign } from '../util.js';
+import { addObstacle } from '../world/map.js';
 
 function gable(g, { x0, x1, cz, hd, wallH, rh, wall, roof, over = .28 }) {
   const sh = new THREE.Shape(); sh.moveTo(-hd, 0); sh.lineTo(hd, 0); sh.lineTo(0, rh); sh.closePath();
@@ -150,6 +151,7 @@ export function buildProps(scene) {
   const bs = sign('BUS', { w: .6, h: .36, bg: '#3b82c4', fg: '#ffffff', font: 'bold 150px Arial, sans-serif' });
   at(box(.66, .42, .05, '#ffffff'), bx - 1.35, 1.72, bz, g); at(bs, bx - 1.35, 1.72, bz + .03, g);
   // banco de praça perto da escola
+  addObstacle(52.5, 75.25, .34); addObstacle(53.3, 75.25, .34);
   at(box(1.2, .07, .34, '#8a5a36'), 52.9, .42, 75.3, g); at(box(1.2, .3, .06, '#8a5a36'), 52.9, .62, 75.14, g);
   for (const dx of [-.5, .5]) at(box(.06, .36, .3, '#4a5261'), 52.9 + dx, .25, 75.3, g);
   return { busPos: new THREE.Vector3(bx, 0, 71.5), busLabel: new THREE.Vector3(bx, 2.3, bz) };

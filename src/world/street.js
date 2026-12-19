@@ -5,7 +5,7 @@ import { scatter } from './models.js';
 import { box, at } from '../util.js';
 
 const CITY = './models/city/', H = Math.PI / 2;
-const put = (scene, name, spots, s) => scatter(scene, `${CITY}${name}.gltf`, spots.map(([x, z, ry = 0, k = 1]) => ({ x, z, ry, s: s * k }))).catch(() => {});
+const put = (scene, name, spots, s, solid = 0) => scatter(scene, `${CITY}${name}.gltf`, spots.map(([x, z, ry = 0, k = 1]) => ({ x, z, ry, s: s * k })), { solid }).catch(() => {});
 
 export function buildStreet(scene) {
   // postes: o braço do modelo aponta para -x; ry = +90° vira para o sul, -90° para o norte
@@ -16,12 +16,12 @@ export function buildStreet(scene) {
     [72.6, 49.7, H], [78.9, 49.7, H], [85.6, 49.7, H], [74, 55.3, -H], [84, 55.3, -H],                                   // Rio
     [24, 13.9, -H], [36.5, 13.9, -H], [46, 13.9, -H], [58.5, 13.9, -H], [75, 13.9, -H],                                  // Europa
     [27.5, 28.7, H], [50, 28.7, H], [70, 28.7, H],                                                                         // Nordeste
-  ], 1.95);
-  put(scene, 'bench', [[40.4, 49.35, 0], [52.6, 49.35, 0], [74.5, 50.3, 0], [84, 50.3, 0], [22.6, 49.4, 0], [30, 13.6, Math.PI], [56, 13.6, Math.PI]], 3);
-  put(scene, 'firehydrant', [[56.7, 72.7], [17.6, 51.7], [39.4, 51.7], [72.4, 52.7]], 2.2);
-  put(scene, 'trash_A', [[16.4, 55.6], [45.3, 76.7], [86.4, 50.3], [39.4, 49.4], [26.4, 49.4]], 2.6);
+  ], 1.95, .16);
+  put(scene, 'bench', [[40.4, 49.35, 0], [52.6, 49.35, 0], [74.5, 50.3, 0], [84, 50.3, 0], [22.6, 49.4, 0], [30, 13.6, Math.PI], [56, 13.6, Math.PI]], 3, .5);
+  put(scene, 'firehydrant', [[56.7, 72.7], [17.6, 51.7], [39.4, 51.7], [72.4, 52.7]], 2.2, .2);
+  put(scene, 'trash_A', [[16.4, 55.6], [45.3, 76.7], [86.4, 50.3], [39.4, 49.4], [26.4, 49.4]], 2.6, .2);
   put(scene, 'dumpster', [[15.7, 58.4, H], [57.6, 66.2, 0], [50.6, 58.2, H]], 2.3);
-  put(scene, 'trafficlight_A', [[57.5, 51.75, H], [60.35, 72.85, -H], [57.5, 54.4, Math.PI]], 2.2);
+  put(scene, 'trafficlight_A', [[57.5, 51.75, H], [60.35, 72.85, -H], [57.5, 54.4, Math.PI]], 2.2, .18);
   // carros estacionados em vagas na grama (ninguém passa por ali)
   const pads = new THREE.Group(); scene.add(pads);
   const pad = (x, z, w, d) => { const m = at(box(w, .05, d, '#d9cfbb', .02), x, .026, z, pads); m.castShadow = false; };

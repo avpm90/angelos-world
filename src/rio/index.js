@@ -2,6 +2,7 @@
 // Ver roteiro-animacoes.md.
 import * as THREE from 'three';
 import { box, at, mat, sign, angleLerp, clamp } from '../util.js';
+import { addObstacle, walkTile } from '../world/map.js';
 import { npc } from '../barueri/index.js';
 import { sfx } from '../audio/audio.js';
 
@@ -40,6 +41,7 @@ export function palm(g, x, z, s = 1) {
   for (let i = 0; i < 7; i++) { const leaf = new THREE.Group(); const l = at(box(.9, .04, .26, '#3f9a4a', .02), .5, 0, 0, leaf); l.rotation.z = -.45; leaf.rotation.y = i * Math.PI * 2 / 7; at(leaf, .34, 2.0, 0, p); }
   for (const [a, b] of [[.26, .08], [.38, -.06]]) at(ball(.08, '#7a5233'), a, 1.9, b, p);
   p.scale.setScalar(s); p.rotation.y = x * 3; at(p, x, 0, z, g);
+  if (walkTile(Math.floor(x), Math.floor(z))) addObstacle(x, z, .16);
 }
 
 export function umbrella(x, z, color) {
@@ -47,7 +49,7 @@ export function umbrella(x, z, color) {
   at(cyl(.025, .025, 1.3, '#f4f4f4', 6), 0, .65, 0, u);
   const top = new THREE.Mesh(new THREE.ConeGeometry(.75, .32, 10), mat(color)); top.castShadow = true; at(top, 0, 1.38, 0, u);
   at(box(.55, .03, 1.0, '#ffffff', .01), .55, .03, .1, u); at(box(.55, .035, .22, color, .01), .55, .035, .1, u);
-  u.rotation.z = .08; u.position.set(x, -.03, z);
+  u.rotation.z = .08; u.position.set(x, -.03, z); addObstacle(x, z, .12); addObstacle(x + .55, z + .1, .3);
   return u;
 }
 

@@ -1,6 +1,7 @@
 // Modelos prontos (KayKit, CC0) carregados de public/models. Tudo vira InstancedMesh: uma chamada de desenho por tipo de peça.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { addObstacle } from './map.js';
 
 const loader = new GLTFLoader(), cache = new Map();
 // devolve as partes do modelo já com a posição de cada nó embutida na geometria
@@ -14,8 +15,9 @@ function parts(url) {
 }
 
 /** Espalha um modelo em vários lugares. spots: [{ x, y?, z, ry?, s? }]. Devolve uma promessa com os meshes criados. */
-export async function scatter(scene, url, spots, { shadow = true, tint = null } = {}) {
+export async function scatter(scene, url, spots, { shadow = true, tint = null, solid = 0 } = {}) {
   if (!spots.length) return [];
+  if (solid) for (const o of spots) addObstacle(o.x, o.z, solid * (o.r ?? 1));      // solid: raio da colisão de cada peça
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), e = new THREE.Euler();
   const made = [];
   for (const { geo, mat } of await parts(url)) {
@@ -26,4 +28,11 @@ export async function scatter(scene, url, spots, { shadow = true, tint = null } 
     scene.add(im); made.push(im);
   }
   return made;
+}
+
+/** Carrega um modelo inteiro (prédio), mantendo as partes separadas para poder animar. */
+export async function loadModel(url, { scale = 1, tint = null } = {}) {
+  const g = (await loader.loadAsync(url)).scene; g.scale.setScalar(scale);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (tint) { o.material = o.material.clone(); o.material.color.set(tint); } } });
+  return g;
 }

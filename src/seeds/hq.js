@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { box, at, mat, sign } from '../util.js';
 import { sfx } from '../audio/audio.js';
+import { addObstacle } from '../world/map.js';
 import { SHOTS } from './shots.js';
 
 // cores da marca Seeds: laranja-amarelado, marrom, verde e grafite, sobre creme
@@ -69,7 +70,7 @@ export function setupSeedsHQ({ scene, player }) {
         if (!f.landed) {
           f.vy -= 14 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.m.rotation.x += f.rx * dt; f.m.rotation.z += f.rz * dt;
           const floor = f.keep ? .32 : .1;
-          if (f.y < floor) { f.y = floor; if (f.b < 2 && Math.abs(f.vy) > 2) { f.vy = -f.vy * .38; f.vx *= .4; f.vz *= .4; f.b++; sfx.clop(); } else { f.landed = true; if (f.keep) { f.x = f.home.x; f.z = f.home.z; } } }
+          if (f.y < floor) { f.y = floor; if (f.b < 2 && Math.abs(f.vy) > 2) { f.vy = -f.vy * .38; f.vx *= .4; f.vz *= .4; f.b++; sfx.clop(); } else { f.landed = true; if (f.keep) { f.x = f.home.x; f.z = f.home.z; addObstacle(f.x, f.z, .22); } } }
           f.m.position.set(f.x, f.y, f.z);
         } else if (f.keep) {
           // os livros de projeto ficam em pé na praça; o mais perto sobe, cresce e gira

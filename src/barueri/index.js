@@ -1,7 +1,8 @@
 // Barueri (hometown): o que acontece em cada lugar. Ver roteiro-animacoes.md.
 import * as THREE from 'three';
 import { createPerson, LOOKS } from '../person.js';
-import { buildHome, buildMill, buildSchool, buildProps, buildHorse, buildHeart, buildSUV } from './build.js';
+import { buildHome, buildProps, buildHorse, buildHeart, buildSUV } from './build.js';
+import { buildMill, buildSchool } from '../world/places.js';
 import { groundY, walkable } from '../world/map.js';
 import { angleLerp, mat } from '../util.js';
 import { sfx } from '../audio/audio.js';
@@ -166,7 +167,7 @@ export function setupBarueri({ scene, ui, player }) {
 
   /* ================= Madeireira: serra + cavalinho de madeira andando duro ================= */
   const horse = buildHorse(); horse.visible = false; scene.add(horse);
-  const route = [[54, 69.0], [54, 71.2], [57.6, 71.2], [57.6, 72.4], [51.4, 72.4], [51.4, 71.2], [54, 71.2], [54, 69.0]];
+  const route = [[54, 69.0], [54, 71.6], [57.6, 71.6], [57.6, 72.5], [51.4, 72.5], [51.4, 71.6], [54, 71.6], [54, 69.0]];
   const dust = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .05), mat('#e8c58f')); m.visible = false; scene.add(m); return { m, v: new THREE.Vector3(), life: 0 }; });
   let ms = 'idle', mt = 0, hop = 0, leg = 1, hx = 54, hz = 69, hh = 0, spin = 2, dustT = 0;
   const millFront = { x: 54, z: 70.7 };
@@ -247,6 +248,6 @@ export function setupBarueri({ scene, ui, player }) {
 
   return {
     targets, focus: { x: 49.5, z: 71.5 }, family, lumber, english,
-    update(dt, t, cam) { home.update(dt); family.update(dt, t, cam); lumber.update(dt); english.update(dt); bus.update(); school.update(dt, t, player); },
+    update(dt, t, cam) { home.update(dt); family.update(dt, t, cam); lumber.update(dt); mill.update(); english.update(dt); bus.update(); school.update(dt, t, player); },
   };
 }

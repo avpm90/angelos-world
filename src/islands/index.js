@@ -2,7 +2,7 @@
 // Ver roteiro-animacoes.md.
 import * as THREE from 'three';
 import { box, at, mat, sign, clamp } from '../util.js';
-import { blockTile } from '../world/map.js';
+import { blockTile, addObstacle } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 
@@ -226,7 +226,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
       at(box(.56, .08, 1.25, '#f6f1e4', .04), 0, .3, .12, ch); const back = at(box(.56, .08, .7, '#f6f1e4', .04), 0, .46, -.72, ch); back.rotation.x = .5;
       for (const [x, z] of [[-.22, .6], [.22, .6], [-.22, -.4], [.22, -.4]]) at(box(.05, .3, .05, '#8a5a36'), x, .15, z, ch);
       at(box(.5, .02, 1.2, '#4bb3a8', .01), 0, .345, .12, ch);
-      at(ch, L.x + dx, 0, L.z, pair);
+      at(ch, L.x + dx, 0, L.z, pair); addObstacle(L.x + dx, L.z - .1, .36); addObstacle(L.x + dx, L.z + .45, .3);
     }
     const shade = umbrella(L.x + .58, L.z - .95, '#ffffff'); shade.scale.setScalar(1.25); pair.add(shade); ne.add(pair);
     ui.label('Sun loungers · walk here', new THREE.Vector3(L.x + .58, 2.5, L.z - .5), { range: 9 });
