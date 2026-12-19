@@ -17,6 +17,7 @@ import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
 import { setupCV } from './cv.js';
 import { applyStyle } from './styles.js';
+import { setupFX } from './fx.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -24,23 +25,26 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 if (TOUCH) document.body.classList.add('touch');
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 
-const SKY = '#a6dcf2';
+const SKY = '#bfe2ee';   // céu de fim de tarde: azul mais claro e quente
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 48, 120);
 
 const camera = new THREE.PerspectiveCamera(32, 1, .5, 400);
 
-const hemi = new THREE.HemisphereLight('#dff2ff', '#9bbf7a', 1.55); scene.add(hemi);
+// luz de fim de tarde: sol mais baixo e dourado, sombras compridas e macias, céu devolvendo um azulado nas sombras
+const HEMI = 1.6, SUN = 2.3;
+const hemi = new THREE.HemisphereLight('#e3f0ff', '#c9b892', HEMI); scene.add(hemi);
 const skyClear = new THREE.Color(SKY), skyRain = new THREE.Color('#7f8b9a');
-const sun = new THREE.DirectionalLight('#fff0d0', 2.5);
+const sun = new THREE.DirectionalLight('#ffe3bd', SUN);
 sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
-sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = TOUCH ? 2 : 4; sun.shadow.blurSamples = 16;
 scene.add(sun, sun.target);
-const SUN_DIR = new THREE.Vector3(-14, 30, 16);
+const SUN_DIR = new THREE.Vector3(-24, 22, 15);
 
 const terrain = buildTerrain(scene);
 buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Seeds HQ', 'Christ the Redeemer', ...ISLAND_PLACES]));
@@ -161,7 +165,10 @@ function toggleRun() { player.runLock = !player.runLock; runBtn.textContent = pl
 runBtn.addEventListener('click', toggleRun);
 
 // estilos visuais de teste: ?style=facet | toon | pixel (sem parâmetro = o estilo oficial, arredondado)
-const draw = applyStyle(new URLSearchParams(location.search).get('style'), { renderer, scene, camera, canvas });
+const styleName = new URLSearchParams(location.search).get('style');
+// efeitos de luz (brilho e maquete) só no computador e no estilo oficial; ?fx=0 desliga para comparar
+const fx = !styleName && !TOUCH && new URLSearchParams(location.search).get('fx') !== '0' ? setupFX({ renderer, scene, camera }) : null;
+const draw = fx ? fx.render : applyStyle(styleName, { renderer, scene, camera, canvas });
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
@@ -178,7 +185,7 @@ function step(dt) {
   rio.update(dt, t);
   islands.update(dt, t);
   // tempo: fecha quando chove no Cristo
-  sun.intensity = 2.5 - rio.rain * 1.9; hemi.intensity = 1.55 - rio.rain * .55;
+  sun.intensity = SUN - rio.rain * 2.4; hemi.intensity = HEMI - rio.rain * .35;
   scene.background.copy(skyClear).lerp(skyRain, rio.rain); scene.fog.color.copy(scene.background);
   const rg = regionOf(player.x, player.z); if (regionEl.textContent !== rg) regionEl.textContent = rg;
   music.setTrack(rg === 'Rio de Janeiro' && !player.riding ? 'samba' : 'main');   // no Rio toca um sambinha
