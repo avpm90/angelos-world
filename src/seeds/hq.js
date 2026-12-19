@@ -12,8 +12,6 @@ const BOOKS = [
   { title: 'Learning platform', shots: 'lms', color: '#3b82c4', text: 'A virtual learning environment for partner schools, designed for students who often only have a phone. In progress.', tags: ['Product design', 'Research', 'Prototype'] },
   { title: 'Lesson studio', shots: 'studio', color: '#8e6bd8', text: 'A tool that turns raw content into interactive lesson pages students answer on their phone, with automatic correction.', tags: ['Python', 'JavaScript', 'HTML & CSS'] },
   { title: 'Automated book layout', shots: 'layout', color: '#e07a3f', text: 'Tools that turn written content into print-ready book pages in Adobe InDesign, automatically.', tags: ['Adobe InDesign', 'Scripting', 'Automation'] },
-  { title: 'People & hiring', shots: 'people', color: '#e45d8f', text: 'Leading a 12-person in-house team (designers, pedagogical and social media) plus a freelance network of up to 30 people, including interviews and hiring.', tags: ['Leadership', 'Recruiting', 'Training'] },
-  { title: 'Content quality', shots: 'quality', color: '#f2b134', text: 'Managing the pedagogical team and the quality of every piece of educational content, from the first draft to the printed book.', tags: ['Operations', 'Process', 'Quality'] },
 ];
 
 function bookMesh(color) {
@@ -52,7 +50,7 @@ export function setupSeedsHQ({ scene, player }) {
   /* ---------- chuva de livros ---------- */
   const card = document.getElementById('card');
   const fall = [];   // { m, x,y,z, vx,vy,vz, rx,rz, keep, home:{x,z}, book, life }
-  BOOKS.forEach((bk, i) => { const m = bookMesh(bk.color); m.visible = false; scene.add(m); fall.push({ m, keep: true, book: bk, home: { x: 41.2 + i * 2.1, z: 50.6 + (i % 2) * .5 }, delay: .25 + i * .22, on: false, landed: false, lift: 0 }); });
+  BOOKS.forEach((bk, i) => { const m = bookMesh(bk.color); m.visible = false; scene.add(m); fall.push({ m, keep: true, book: bk, home: { x: 42.4 + i * 2.75, z: 50.6 + (i % 2) * .5 }, delay: .25 + i * .22, on: false, landed: false, lift: 0 }); });
   const deco = ['#c9483a', '#4b9fd5', '#5cba6a', '#ffd95a', '#a99bff', '#ff7a59', '#6cb9c6'];
   for (let i = 0; i < 22; i++) { const m = bookMesh(deco[i % 7]); m.visible = false; scene.add(m); fall.push({ m, keep: false, home: { x: 39.6 + Math.random() * 14.8, z: 49.3 + Math.random() * 2.4 }, delay: Math.random() * 1.9, on: false, landed: false, life: 3.4 + Math.random() * 2 }); }
   let state = 'idle', st = 0, current = null;

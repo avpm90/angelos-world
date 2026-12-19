@@ -164,17 +164,4 @@ Object.assign(SHOTS, {
       row(rep(2, p => col([b('100%', '16px', p ? '#bfe3f5' : '#ffd9a8'), b('60%', '4px', SINK), ...rep(4, i => b(`${90 - i * 9}%`, '2.5px', '#aab2bb')), b('22px', '10px', p ? '#ffd9a8' : '#d9c9ff', 'margin-top:auto')], 'flex:1;background:#fff;padding:5px;gap:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)')), 'flex:1;gap:1px;align-items:stretch'),
     ]), 'From plain text to a finished spread'),
   ],
-  people: [
-    shot('wide', SBG, col([
-      row([b('14px', '14px', SG, 'border-radius:50%')], 'justify-content:center'),
-      row(rep(3, i => col([b('1px', '6px', '#aab2bb', 'margin:0 auto'), t(['DESIGN', 'PEDAGOGY', 'SOCIAL'][i], '#6b7480', 5, 'text-align:center'), row(rep([8, 3, 1][i], () => b('7px', '7px', ['#e07a3f', '#3b82c4', '#e45d8f'][i], 'border-radius:50%')), 'flex-wrap:wrap;justify-content:center;gap:2px')], 'flex:1;gap:2px')), 'align-items:flex-start'),
-      row([t('+ freelance network', '#6b7480', 5), ...rep(12, () => b('4px', '4px', '#c9d1d8', 'border-radius:50%'))], 'margin-top:auto;gap:2px'),
-    ]), 'In-house team and freelancers'),
-  ],
-  quality: [
-    shot('wide', SBG, col([
-      row(['WRITE', 'REVIEW', 'LAYOUT', 'PRINT'].map((s, i) => col([b('14px', '14px', i < 3 ? SG : '#c9d1d8', 'border-radius:50%'), t(s, '#6b7480', 5)], 'flex:1;align-items:center;gap:2px')), 'gap:0'),
-      ...rep(3, i => row([t(i < 2 ? '✓' : '○', i < 2 ? SG : '#aab2bb', 8), b(`${70 - i * 14}px`, '3px', '#6b7480')], 'background:#fff;padding:4px;border-radius:4px')),
-    ]), 'Every book passes the same checks'),
-  ],
 });
