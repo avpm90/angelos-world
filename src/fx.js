@@ -26,15 +26,33 @@ const Miniature = {
     }`,
 };
 
+// Estilo novo: sombras puxadas para o roxo-azulado e luz quente nas partes claras (como o mundo de teste do motor novo)
+const Style = {
+  uniforms: { tDiffuse: { value: null }, shadowTint: { value: new THREE.Color('#6a52ff') }, shadowAmt: { value: .42 }, warm: { value: .5 }, sat: { value: 1.12 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec3 shadowTint; uniform float shadowAmt, warm, sat; varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(.299, .587, .114));
+      float sh = smoothstep(.62, .12, l);                                   // quanto mais escuro, mais roxo
+      c = mix(c, c * shadowTint * 1.9 + shadowTint * .04, sh * shadowAmt);
+      c = mix(c, c * vec3(1.07, 1.0, .9), smoothstep(.45, .95, l) * warm); // claros mais quentes
+      float l2 = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l2), c, sat);
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+
 export function setupFX({ renderer, scene, camera }) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .12, .7, .95); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .22, .6, .9); composer.addPass(bloom);
+  const style = new ShaderPass(Style); composer.addPass(style);
   const mini = new ShaderPass(Miniature); composer.addPass(mini);
   composer.addPass(new OutputPass());
   const fit = () => { const s = renderer.getDrawingBufferSize(new THREE.Vector2()); composer.setSize(innerWidth, innerHeight); mini.uniforms.res.value.set(s.x, s.y); mini.uniforms.amount.value = 4 * renderer.getPixelRatio(); };
   fit(); addEventListener('resize', fit);
-  return { render: () => composer.render(), mini, bloom };
+  return { render: () => composer.render(), mini, bloom, style };
 }

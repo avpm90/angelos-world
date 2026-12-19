@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { box, at, mat, sign } from '../util.js';
 import { addObstacle } from '../world/map.js';
+import { loadModel } from '../world/models.js';
 
 function gable(g, { x0, x1, cz, hd, wallH, rh, wall, roof, over = .28 }) {
   const sh = new THREE.Shape(); sh.moveTo(-hd, 0); sh.lineTo(hd, 0); sh.lineTo(0, rh); sh.closePath();
@@ -101,38 +102,30 @@ export function buildMill(scene) {
 }
 
 export function buildSchool(scene) {
+  // Oxford Institute: castelinho preto (modelo do Blender, public/models/oxford.glb) no mesmo lugar e tamanho do prédio antigo.
+  // A porta do castelo fica virada para a rua (norte), como a porta da escola antiga; a placa continua no alto, virada para a câmera.
   const g = new THREE.Group(); scene.add(g);
   const x0 = 46.3, x1 = 51.7, zf = 77.3, zb = 80.75, wallH = 1.5, cx = 49;
-  at(box(x1 - x0, wallH + .2, zb - zf, '#d7745a', .14), cx, wallH / 2 - .1, (zf + zb) / 2, g);
-  at(box(x1 - x0 + .06, .2, zb - zf + .06, '#a9523f'), cx, .1, (zf + zb) / 2, g);
-  at(box(x1 - x0 + .2, .16, zb - zf + .2, '#f4efe6'), cx, wallH + .08, (zf + zb) / 2, g);          // beiral branco
-  at(box(x1 - x0 - .3, .1, zb - zf - .3, '#9aa3ad'), cx, wallH + .17, (zf + zb) / 2, g);           // laje
-  // frente (norte, virada para a rua): porta e janelas
-  at(box(.8, 1.1, .06, '#ffffff'), cx, .55, zf - .01, g);
-  at(box(.66, 1.02, .08, '#2f5fa8', .02), cx, .52, zf - .02, g);
-  at(box(1.1, .07, .34, '#cfc5b0'), cx, .035, zf - .2, g);
-  for (const dx of [-1.6, 1.6]) windowAt(g, cx + dx, .88, zf - .01, .9, .55, -1);
-  // fundo (sul, o lado que a câmera vê): janelas das salas
-  for (const dx of [-1.7, 0, 1.7]) windowAt(g, cx + dx, .88, zb + .01, .9, .55, 1);
-  // placa no telhado, virada para a câmera
-  const sg = sign('OXFORD INSTITUTE', { w: 3.5, h: .62, bg: '#2f5fa8', fg: '#ffffff', border: '#ffd95a', font: 'bold 46px Arial, sans-serif' });
-  at(sg, cx, wallH + .78, 78.42, g);
-  at(box(3.62, .74, .08, '#1f3f73'), cx, wallH + .78, 78.37, g);
-  for (const dx of [-1.4, 1.4]) at(box(.08, .5, .08, '#6b7480'), cx + dx, wallH + .4, 78.35, g);
-  // mastro com bandeirinha
-  at(box(.05, 1.5, .05, '#dcdcdc'), 51.3, wallH + .9, 80.3, g);
-  const flag = at(box(.5, .3, .02, '#ffd95a'), 51.58, wallH + 1.45, 80.3, g);
-
-  const mats = []; g.traverse(o => { if (o.isMesh) { o.material.transparent = true; mats.push(o.material); } });
+  const mats = [];
+  loadModel('./models/oxford.glb', { scale: .62 }).then(m => {
+    m.rotation.y = Math.PI; m.position.set(cx, 0, 78.4);
+    g.add(m);
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
+  });
+  // placa no alto, virada para a câmera (igual à antiga)
+  const sg = sign('OXFORD INSTITUTE', { w: 3.5, h: .62, bg: '#1d1d24', fg: '#e0b13a', border: '#e0b13a', font: 'bold 46px Arial, sans-serif' });
+  at(sg, cx, 3.05, 79.75, g);
+  at(box(3.62, .74, .08, '#2c2c36'), cx, 3.05, 79.7, g);
+  for (const dx of [-1.4, 1.4]) at(box(.08, .9, .08, '#2c2c36'), cx + dx, 2.4, 79.68, g);
+  g.traverse(o => { if (o.isMesh) { o.material.transparent = true; mats.push(o.material); } });
   let op = 1;
   return {
-    group: g, door: new THREE.Vector3(cx, 0, zf), labelPos: new THREE.Vector3(cx, 3.1, 79),
+    group: g, door: new THREE.Vector3(cx, 0, zf), labelPos: new THREE.Vector3(cx, 4.2, 79),
     update(dt, t, player) {
-      flag.rotation.y = Math.sin(t * 3) * .25;
-      // prédio fica translúcido quando o bonequinho passa atrás dele (calçada da frente)
+      // prédio fica translúcido quando o bonequinho passa atrás dele (calçada da frente), como antes
       const hide = player.x > x0 - .6 && player.x < x1 + .6 && player.z > zf - 1.9 && player.z < zf + .2;
       op += ((hide ? .3 : 1) - op) * Math.min(1, dt * 8);
-      for (const m of mats) m.opacity = op;
+      for (const mm of mats) mm.opacity = op;
     },
   };
 }

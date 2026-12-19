@@ -38,9 +38,9 @@ const camera = new THREE.PerspectiveCamera(32, 1, .5, 400);
 
 // luz de fim de tarde: sol mais baixo e dourado, sombras compridas e macias, céu devolvendo um azulado nas sombras
 const HEMI = 1.6, SUN = 2.3;
-const hemi = new THREE.HemisphereLight('#e3f0ff', '#c9b892', HEMI); scene.add(hemi);
+const hemi = new THREE.HemisphereLight('#dce8ff', '#9a86d8', HEMI); scene.add(hemi);
 const skyClear = new THREE.Color(SKY), skyRain = new THREE.Color('#7f8b9a');
-const sun = new THREE.DirectionalLight('#ffe3bd', SUN);
+const sun = new THREE.DirectionalLight('#ffd6bd', SUN);
 sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = TOUCH ? 2 : 4; sun.shadow.blurSamples = 16;
