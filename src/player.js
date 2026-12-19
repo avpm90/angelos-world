@@ -11,7 +11,7 @@ export class Player {
   constructor(person, x, z) {
     this.person = person; this.obj = person.root; this.x = x; this.z = z; this.y = groundY(x, z);
     this.heading = 0; this.keys = new Set(); this.path = null; this.locked = 0; this.enabled = false; this.moving = 0; this.stepT = 0;
-    this.moved = false;
+    this.moved = false; this.air = 0; this.spin = 0; this.kx = 0; this.kz = 0; this.hop = 1;
     addEventListener('keydown', e => { if (DIR[e.code]) { this.keys.add(e.code); e.preventDefault(); } if (e.code.startsWith('Shift')) this.run = true; });
     addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code.startsWith('Shift')) this.run = false; });
     addEventListener('blur', () => this.keys.clear());
@@ -19,7 +19,11 @@ export class Player {
   }
   lock(t) { this.locked = t; this.path = null; }
   goTo(path) { if (path && path.length) this.path = path; }
-  sync() { this.obj.position.set(this.x, this.y, this.z); this.obj.rotation.y = this.heading; }
+  sync() { this.obj.position.set(this.x, this.y + this.air, this.z); this.obj.rotation.y = this.heading + this.spin; }
+  // tranco: joga o bonequinho para o lado com um pulinho
+  knock(vx, vz) { this.kx = vx; this.kz = vz; this.hop = 0; this.lock(.55); }
+  // empurrão sem tranco (encostou em algo parado)
+  push(dx, dz) { if (free(this.x + dx, this.z)) this.x += dx; if (free(this.x, this.z + dz)) this.z += dz; }
 
   update(dt) {
     let ix = 0, iz = 0, speed = this.run ? 6.2 : 4.2;
@@ -32,6 +36,11 @@ export class Player {
         if (d < .12) { this.path.shift(); if (!this.path.length) this.path = null; }
         else { ix = dx / d; iz = dz / d; speed = Math.min(speed, d / dt); }
       }
+    }
+    if (this.hop < 1) {
+      this.hop = Math.min(1, this.hop + dt / .5);
+      this.push(this.kx * dt, this.kz * dt); this.kx *= Math.exp(-4 * dt); this.kz *= Math.exp(-4 * dt);
+      this.air = Math.sin(this.hop * Math.PI) * .45; this.spin = this.hop < 1 ? this.hop * Math.PI * 2 : 0;
     }
     const len = Math.hypot(ix, iz);
     let going = 0;

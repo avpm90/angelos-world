@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { createPerson, LOOKS } from '../person.js';
 import { buildHome, buildMill, buildSchool, buildProps, buildHorse, buildHeart, buildSUV } from './build.js';
-import { groundY } from '../world/map.js';
+import { groundY, walkable } from '../world/map.js';
 import { angleLerp, mat } from '../util.js';
 import { sfx } from '../audio/audio.js';
 
@@ -117,6 +117,18 @@ export function setupBarueri({ scene, ui, player }) {
         else if (cs === 'board' && ct > 1.2) { cs = 'out'; cleg = 0; cv = 0; }
         else if (cs === 'out' && drive(suvOut[cleg].x, suvOut[cleg].z, 7) && ++cleg >= suvOut.length) { cs = 'off'; suv.visible = false; }
         suvTop.set(suv.position.x, 1.25, suv.position.z);
+        // o SUV tem peso: parado, não deixa atravessar; andando, dá um tranco no bonequinho
+        if (suv.visible) {
+          const a = suv.rotation.y, fx = Math.sin(a), fz = Math.cos(a), rx = player.x - suv.position.x, rz = player.z - suv.position.z;
+          const lz = rx * fx + rz * fz, lx = rx * fz - rz * fx, hw = .78, hl = 1.3;
+          if (Math.abs(lx) < hw && Math.abs(lz) < hl) {
+            let side = lx >= 0 ? 1 : -1;
+            if (!walkable(player.x + fz * side * 1.3, player.z - fx * side * 1.3)) side = -side;   // joga para o lado que tem chão
+            const moving = (cs === 'in' || cs === 'out') && cv > 1.5;
+            if (moving && player.hop >= 1) { sfx.bump(); if (cs === 'in') sfx.honk(); player.knock(fx * cv * .5 + fz * side * 6.5, fz * cv * .5 - fx * side * 6.5); cv *= .35; }
+            else if (!moving) { const out = hw - Math.abs(lx) + .02; player.push(fz * side * out, -fx * side * out); player.path = null; }
+          }
+        }
         if (gone && cs === 'off') { fs = 'gone'; ft = 0; }
       } else if (fs === 'gone') {
         // voltam para a frente de casa quando o bonequinho já está longe
