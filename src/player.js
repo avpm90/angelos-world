@@ -1,0 +1,52 @@
+// Controle do bonequinho: WASD/setas ou clique, com colisão pelo grid do mapa.
+import { walkable, groundY } from './world/map.js';
+import { angleLerp, damp } from './util.js';
+import { sfx } from './audio/audio.js';
+
+const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+const R = .22;
+const free = (x, z) => walkable(x - R, z - R) && walkable(x + R, z - R) && walkable(x - R, z + R) && walkable(x + R, z + R);
+
+export class Player {
+  constructor(person, x, z) {
+    this.person = person; this.obj = person.root; this.x = x; this.z = z; this.y = groundY(x, z);
+    this.heading = 0; this.keys = new Set(); this.path = null; this.locked = 0; this.enabled = false; this.moving = 0; this.stepT = 0;
+    this.moved = false;
+    addEventListener('keydown', e => { if (DIR[e.code]) { this.keys.add(e.code); e.preventDefault(); } if (e.code.startsWith('Shift')) this.run = true; });
+    addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code.startsWith('Shift')) this.run = false; });
+    addEventListener('blur', () => this.keys.clear());
+    this.sync();
+  }
+  lock(t) { this.locked = t; this.path = null; }
+  goTo(path) { if (path && path.length) this.path = path; }
+  sync() { this.obj.position.set(this.x, this.y, this.z); this.obj.rotation.y = this.heading; }
+
+  update(dt) {
+    let ix = 0, iz = 0, speed = this.run ? 6.2 : 4.2;
+    if (this.locked > 0) this.locked -= dt;
+    else if (this.enabled) {
+      for (const k of this.keys) { ix += DIR[k][0]; iz += DIR[k][1]; }
+      if (ix || iz) this.path = null;
+      else if (this.path) {
+        const n = this.path[0], dx = n.x - this.x, dz = n.z - this.z, d = Math.hypot(dx, dz);
+        if (d < .12) { this.path.shift(); if (!this.path.length) this.path = null; }
+        else { ix = dx / d; iz = dz / d; speed = Math.min(speed, d / dt); }
+      }
+    }
+    const len = Math.hypot(ix, iz);
+    let going = 0;
+    if (len > 0) {
+      const sx = ix / len * speed * dt, sz = iz / len * speed * dt, ox = this.x, oz = this.z;
+      if (free(this.x + sx, this.z)) this.x += sx;
+      if (free(this.x, this.z + sz)) this.z += sz;
+      if (Math.hypot(this.x - ox, this.z - oz) > speed * dt * .2) { going = speed / 4.2; this.moved = true; }
+      else if (this.path) this.path = null; // travou: desiste do caminho
+      this.heading = angleLerp(this.heading, Math.atan2(ix, iz), 1 - Math.exp(-14 * dt));
+    }
+    this.moving = going;
+    if (going) { this.stepT -= dt * going; if (this.stepT <= 0) { this.stepT = .26; sfx.step(); } }
+    this.y = damp(this.y, groundY(this.x, this.z), 16, dt);
+    this.person.update(dt, going);
+    this.sync();
+  }
+}

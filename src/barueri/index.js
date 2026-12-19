@@ -1,0 +1,206 @@
+// Barueri (hometown): o que acontece em cada lugar. Ver roteiro-animacoes.md.
+import * as THREE from 'three';
+import { createPerson, LOOKS } from '../person.js';
+import { buildHome, buildMill, buildSchool, buildProps, buildHorse, buildHeart } from './build.js';
+import { groundY } from '../world/map.js';
+import { angleLerp, mat } from '../util.js';
+import { sfx } from '../audio/audio.js';
+
+const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+
+// bonequinho que anda em linha reta até um ponto
+function npc(scene, look, x, z) {
+  const person = createPerson(look);
+  scene.add(person.root);
+  const n = {
+    person, x, z, heading: 0, going: 0, scale: 1,
+    moveTo(tx, tz, speed, dt) {
+      const dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
+      if (d < .04) return true;
+      const s = Math.min(d, speed * dt); n.x += dx / d * s; n.z += dz / d * s;
+      n.face(Math.atan2(dx, dz), dt); n.going = speed / 4.2;
+      return false;
+    },
+    face(a, dt, k = 12) { n.heading = angleLerp(n.heading, a, 1 - Math.exp(-k * dt)); },
+    faceTo(p, dt) { n.face(Math.atan2(p.x - n.x, p.z - n.z), dt); },
+    headPos: new THREE.Vector3(),
+    update(dt) {
+      person.root.visible = n.scale > .02;
+      person.root.position.set(n.x, groundY(n.x, n.z), n.z);
+      person.root.rotation.y = n.heading;
+      person.root.scale.setScalar((look.scale || 1) * Math.max(n.scale, .001));
+      person.update(dt, n.going); n.going = 0;
+      n.headPos.set(n.x, groundY(n.x, n.z) + 1.18 * (look.scale || 1), n.z);
+    },
+  };
+  return n;
+}
+
+export function setupBarueri({ scene, ui, player }) {
+  const home = buildHome(scene), mill = buildMill(scene), school = buildSchool(scene), props = buildProps(scene);
+  ui.label('Home', home.labelPos);
+  ui.label('Lumber Mill', mill.labelPos);
+  ui.label('English School', school.labelPos);
+  ui.label('Bus Stop · to Rio', props.busLabel, { range: 8 });
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+  /* ================= Família: abraço de quatro + coração; depois "bye bye" ================= */
+  const spots = [{ x: 47.45, z: 70.6 }, { x: 48.4, z: 70.5 }, { x: 49.35, z: 70.6 }];
+  const fam = [
+    { n: npc(scene, LOOKS.mom, spots[0].x, spots[0].z), bye: 'Bye bye!', hug: [-.43, .04], exit: [{ x: 43.5, z: 71.6 }, { x: 40.5, z: 73.6 }, { x: 38.6, z: 73.6 }] },
+    { n: npc(scene, LOOKS.dad, spots[1].x, spots[1].z), bye: 'Bye bye!', hug: [.43, .04], exit: [{ x: 57.5, z: 71.6 }, { x: 62.5, z: 71.6 }] },
+    { n: npc(scene, LOOKS.sister, spots[2].x, spots[2].z), bye: 'Bye bye!', hug: [0, -.44], exit: [{ x: 46.4, z: 70.35 }, { x: 45.6, z: 70.2 }, { x: 45.6, z: 69.7 }] },
+  ];
+  const famCenter = { x: 48.4, z: 70.55 };
+  const heart = buildHeart(); heart.visible = false; scene.add(heart);
+  const minis = Array.from({ length: 7 }, () => { const m = buildHeart(); m.visible = false; scene.add(m); return { m, vx: 0, vy: 0, vz: 0 }; });
+  // coraçãozinho de convite em cima da família
+  const invite = buildHeart(); invite.scale.setScalar(.22); scene.add(invite);
+  let fs = 'idle', ft = 0, hugAt = null, heartOn = false, hs = 0;
+  const family = {
+    get state() { return fs; },
+    update(dt, t, cam) {
+      ft += dt;
+      invite.visible = fs === 'idle';
+      invite.position.set(famCenter.x, 1.75 + Math.sin(t * 3) * .08, famCenter.z); invite.rotation.y = t * 2;
+
+      if (fs === 'idle') {
+        for (const m of fam) { m.n.person.pose = 'none'; if (dist(player, famCenter) < 6) m.n.faceTo(player, dt); else m.n.face(0, dt, 4); }
+        if (player.enabled && dist(player, famCenter) < 1.75) { fs = 'hug'; ft = 0; hugAt = { x: player.x, z: player.z }; heartOn = false; player.lock(3.2); }
+      } else if (fs === 'hug') {
+        player.heading = angleLerp(player.heading, 0, Math.min(1, dt * 10));
+        let all = true;
+        for (const m of fam) {
+          if (m.n.moveTo(hugAt.x + m.hug[0], hugAt.z + m.hug[1], 3.4, dt)) { m.n.faceTo(hugAt, dt); m.n.person.pose = 'hug'; } else all = false;
+        }
+        if (all && !heartOn) {
+          heartOn = true; hs = ft; player.person.pose = 'hug'; player.lock(2.3); sfx.heart();
+          for (const h of minis) { h.m.visible = true; h.m.position.set(hugAt.x, 1.4, hugAt.z); h.vx = (Math.random() - .5) * 2.2; h.vz = (Math.random() - .5) * 1.2; h.vy = 1.6 + Math.random() * 1.4; }
+        }
+        if (heartOn && ft - hs > 2.2) { fs = 'together'; ft = 0; player.person.pose = 'none'; player.locked = 0; for (const m of fam) m.n.person.pose = 'none'; }
+      } else if (fs === 'together') {
+        // soltam o abraço e abrem um pouco a roda
+        for (const m of fam) { if (m.n.moveTo(hugAt.x + m.hug[0] * 2.3, hugAt.z + m.hug[1] * 2.3, 1.6, dt)) m.n.faceTo(player, dt); }
+        if (dist(player, hugAt) > 3.2) {
+          fs = 'bye'; ft = 0; sfx.bye();
+          for (const m of fam) { m.n.person.pose = 'wave'; m.said = false; }
+        }
+      } else if (fs === 'bye') {
+        fam.forEach((m, i) => {
+          m.n.faceTo(player, dt);
+          if (!m.said && ft > i * .26) { m.said = true; ui.bubble(m.bye, () => m.n.headPos, { hold: 1.5, speed: 0, lift: [0, 0, 26][i] }); }
+        });
+        if (ft > 2.1) { fs = 'leaving'; ft = 0; for (const m of fam) { m.n.person.pose = 'none'; m.step = 0; } }
+      } else if (fs === 'leaving') {
+        let gone = true;
+        for (const m of fam) {
+          if (m.step < m.exit.length) { if (m.n.moveTo(m.exit[m.step].x, m.exit[m.step].z, 1.9, dt)) m.step++; gone = false; }
+          else if (m.n.scale > 0) { if (m.n.scale === 1) sfx.pop(); m.n.scale = Math.max(0, m.n.scale - dt * 5); gone = false; }
+        }
+        if (gone) { fs = 'gone'; ft = 0; }
+      } else if (fs === 'gone') {
+        // voltam para a frente de casa quando o bonequinho já está longe
+        if (dist(player, famCenter) > 15) { fam.forEach((m, i) => { m.n.x = spots[i].x; m.n.z = spots[i].z; m.n.scale = 1; m.n.heading = 0; }); fs = 'idle'; }
+      }
+      for (const m of fam) m.n.update(dt);
+
+      // coração grande e coraçõezinhos
+      if (heartOn && fs === 'hug') {
+        const k = ft - hs, pop = Math.min(1, k * 4), s = (.38 + Math.sin(k * 9) * .03) * (pop + Math.sin(pop * Math.PI) * .35);
+        heart.visible = true; heart.scale.setScalar(s); heart.position.set(hugAt.x, 1.75 + k * .22, hugAt.z); heart.quaternion.copy(cam.quaternion);
+      } else if (heart.visible) { heart.scale.multiplyScalar(Math.max(0, 1 - dt * 7)); heart.position.y += dt * 1.2; if (heart.scale.x < .02) heart.visible = false; }
+      for (const h of minis) if (h.m.visible) {
+        h.vy -= dt * 2.2; h.m.position.x += h.vx * dt; h.m.position.y += h.vy * dt; h.m.position.z += h.vz * dt;
+        h.m.quaternion.copy(cam.quaternion); h.m.scale.setScalar(Math.max(0, .12 * Math.min(1, h.m.position.y)));
+        if (h.m.position.y < .1) h.m.visible = false;
+      }
+    },
+  };
+
+  /* ================= Madeireira: serra + cavalinho de madeira andando duro ================= */
+  const horse = buildHorse(); horse.visible = false; scene.add(horse);
+  const route = [[54, 69.0], [54, 71.2], [57.6, 71.2], [57.6, 72.4], [51.4, 72.4], [51.4, 71.2], [54, 71.2], [54, 69.0]];
+  const dust = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .05), mat('#e8c58f')); m.visible = false; scene.add(m); return { m, v: new THREE.Vector3(), life: 0 }; });
+  let ms = 'idle', mt = 0, hop = 0, leg = 1, hx = 54, hz = 69, hh = 0, spin = 2, dustT = 0;
+  const millFront = { x: 54, z: 70.7 };
+  const lumber = {
+    get state() { return ms; },
+    trigger() { if (ms !== 'idle') return; ms = 'saw'; mt = 0; sfx.saw(2.4); },
+    update(dt) {
+      mt += dt;
+      spin += ((ms === 'saw' ? 38 : 2) - spin) * Math.min(1, dt * 3); mill.blade.rotation.x += spin * dt;
+      if (ms === 'idle' && player.enabled && dist(player, millFront) < 1.5) lumber.trigger();
+      if (ms === 'saw') {
+        dustT -= dt;
+        if (dustT < 0 && mt > .5 && mt < 2.1) {
+          dustT = .05; const d = dust.find(d => !d.m.visible);
+          if (d) { d.m.visible = true; d.life = .7; d.m.position.set(54 + (Math.random() - .5) * .5, .55, 68.7); d.v.set((Math.random() - .5) * 1.5, 1.5 + Math.random() * 1.5, 1 + Math.random() * 2); }
+        }
+        if (mt > 2.3) { ms = 'horse'; leg = 1; hop = 0; hx = route[0][0]; hz = route[0][1]; hh = 0; horse.visible = true; }
+      } else if (ms === 'horse') {
+        // anda em pulinhos duros, como criança brincando com o brinquedo
+        const [tx, tz] = route[leg], dx = tx - hx, dz = tz - hz, d = Math.hypot(dx, dz), want = Math.atan2(dx, dz);
+        const turning = Math.abs(angDiff(want, hh)) > .05;
+        hop += dt / .27;
+        if (hop >= 1) { hop = 0; sfx.clop(); if (turning) { hh = angleLerp(hh, want, .5); if (Math.abs(angDiff(want, hh)) < .1) hh = want; } }
+        const k = Math.min(hop / .6, 1), air = k < 1;
+        if (!turning && air && d > 0) { const s = Math.min(d, 1.9 * dt); hx += dx / d * s; hz += dz / d * s; }
+        if (d < .05 && !turning) { leg++; if (leg >= route.length) { ms = 'cool'; mt = 0; horse.visible = false; sfx.pop(); } }
+        horse.position.set(hx, groundY(hx, hz) + (air ? Math.sin(k * Math.PI) * .16 : 0), hz);
+        horse.rotation.set(air ? Math.sin(k * Math.PI * 2) * -.22 : 0, hh, 0, 'YXZ');
+      } else if (ms === 'cool' && mt > 5 && dist(player, millFront) > 3) ms = 'idle';
+      for (const d of dust) if (d.m.visible) { d.life -= dt; d.v.y -= dt * 6; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += dt * 9; if (d.life < 0 || d.m.position.y < .05) d.m.visible = false; }
+    },
+  };
+
+  /* ================= Escola de inglês: aluninho "The book is on the table" ================= */
+  const kid = npc(scene, LOOKS.student, 49, 77.5); kid.scale = 0; kid.heading = Math.PI;
+  const book = new THREE.Mesh(new THREE.BoxGeometry(.16, .2, .05), mat('#3b82c4')); book.position.set(0, -.3, .06); kid.person.arms[1].add(book);
+  let ss = 'idle', st = 0, bubble = null;
+  const schoolFront = { x: 49, z: 76.2 }, kidSpot = { x: 49, z: 76.0 };
+  const english = {
+    get state() { return ss; },
+    trigger() { if (ss !== 'idle') return; ss = 'out'; st = 0; kid.x = 49; kid.z = 77.15; kid.scale = .05; sfx.pop(); },
+    update(dt) {
+      st += dt;
+      if (ss === 'idle' && player.enabled && dist(player, schoolFront) < 1.7) english.trigger();
+      if (ss === 'out') {
+        kid.scale = Math.min(1, kid.scale + dt * 5);
+        // para ao lado do bonequinho, sem ficar em cima dele
+        const close = Math.abs(player.x - kidSpot.x) < .6 && Math.abs(player.z - kidSpot.z) < .7;
+        const tx = close ? kidSpot.x + (player.x >= kidSpot.x ? -.75 : .75) : kidSpot.x;
+        if (kid.moveTo(tx, kidSpot.z, 2.6, dt)) {
+          ss = 'talk'; st = 0; kid.person.pose = 'talk';
+          bubble = ui.bubble('The book is on the table', () => kid.headPos, { hold: 2.6, speed: 17, onChar: () => sfx.blip(1050) });
+        }
+      } else if (ss === 'talk') {
+        kid.face(dist(player, kid) < 4 ? Math.atan2(player.x - kid.x, player.z - kid.z) : 0, dt, 8);
+        if (!ui.items.includes(bubble)) { ss = 'back'; st = 0; kid.person.pose = 'none'; }
+      } else if (ss === 'back') {
+        if (kid.moveTo(49, 77.15, 2.6, dt)) { kid.scale = Math.max(0, kid.scale - dt * 5); if (kid.scale === 0) { ss = 'cool'; st = 0; } }
+      } else if (ss === 'cool' && st > 4 && dist(player, schoolFront) > 3) ss = 'idle';
+      kid.update(dt);
+    },
+  };
+
+  /* ================= Ponto de ônibus (o Rio ainda vem) ================= */
+  let busSaid = false;
+  const bus = { update() {
+    const d = dist(player, props.busPos);
+    if (d < 1.6 && !busSaid && player.enabled) { busSaid = true; ui.bubble('Bus to Rio: coming soon!', () => props.busLabel, { hold: 2.4, speed: 30, onChar: () => sfx.blip(700) }); }
+    if (d > 4) busSaid = false;
+  } };
+
+  // onde o bonequinho vai parar quando clicam num lugar
+  const targets = [
+    ...fam.map(m => ({ group: m.n.person.root, to: famCenter })),
+    { group: home.group, to: { x: 45.6, z: 70.6 } },
+    { group: mill.group, to: { x: 54, z: 70.7 } },
+    { group: school.group, to: { x: 49.9, z: 76.1 } },
+  ];
+
+  return {
+    targets, focus: { x: 49.5, z: 71.5 }, family, lumber, english,
+    update(dt, t, cam) { home.update(dt); family.update(dt, t, cam); lumber.update(dt); english.update(dt); bus.update(); school.update(dt, t, player); },
+  };
+}

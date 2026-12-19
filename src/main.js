@@ -1,0 +1,109 @@
+import '@fontsource/press-start-2p';
+import './style.css';
+import * as THREE from 'three';
+import { place, findPath, nearestWalkable, walkable } from './world/map.js';
+import { buildTerrain, buildPlaceholders } from './world/terrain.js';
+import { createPerson, LOOKS } from './person.js';
+import { Player } from './player.js';
+import { UI } from './ui.js';
+import { setupBarueri } from './barueri/index.js';
+import { initAudio, audio, sfx } from './audio/audio.js';
+import { music } from './audio/music.js';
+import { clamp, damp, lerp } from './util.js';
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const SKY = '#a6dcf2';
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 48, 120);
+
+const camera = new THREE.PerspectiveCamera(32, 1, .5, 400);
+
+scene.add(new THREE.HemisphereLight('#dff2ff', '#9bbf7a', 1.55));
+const sun = new THREE.DirectionalLight('#fff0d0', 2.5);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun, sun.target);
+const SUN_DIR = new THREE.Vector3(-14, 30, 16);
+
+const terrain = buildTerrain(scene);
+buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School']));
+
+const start = place('Start');
+const player = new Player(createPerson(LOOKS.angelo), start.x + .5, start.y + .5);
+scene.add(player.obj);
+
+const ui = new UI(camera);
+const barueri = setupBarueri({ scene, ui, player });
+
+/* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
+const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+addEventListener('wheel', e => { cam.zoom = clamp(cam.zoom * (1 + Math.sign(e.deltaY) * .08), 9, 44); }, { passive: true });
+
+/* ---------- clique para andar ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || !player.enabled) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  let to = null;
+  for (const t of barueri.targets) if (ray.intersectObject(t.group, true).length) { to = t.to; break; }
+  if (!to && ray.ray.intersectPlane(ground, hit)) to = { x: hit.x, z: hit.z };
+  if (!to) return;
+  if (!walkable(to.x, to.z)) { const n = nearestWalkable(to.x, to.z, 6); if (!n) return; to = { x: n.tx + .5, z: n.ty + .5 }; }
+  const path = findPath(player.x, player.z, to.x, to.z);
+  if (path) { player.goTo(path); sfx.blip(990); }
+});
+
+/* ---------- Press Start ---------- */
+const title = document.getElementById('title'), hud = document.getElementById('hud'), hint = document.getElementById('hint'), muteBtn = document.getElementById('mute');
+let started = false;
+function begin() {
+  if (started) return; started = true;
+  initAudio(); sfx.start(); setTimeout(() => music.start(), 450);
+  title.classList.add('off'); hud.hidden = false; hint.hidden = false;
+  ui.enabled = true; player.enabled = true;
+}
+title.addEventListener('click', begin);
+addEventListener('keydown', e => {
+  if (!started && (e.code === 'Enter' || e.code === 'Space')) begin();
+  else if (e.code === 'KeyM') toggleMute();
+});
+function toggleMute() { if (!audio.ctx) return; muteBtn.textContent = audio.toggle() ? '♪ OFF' : '♪ ON'; }
+muteBtn.addEventListener('click', toggleMute);
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
+let t = 0;
+function frame() { step(Math.min(clock.getDelta(), .05)); requestAnimationFrame(frame); }
+function step(dt) {
+  t += dt;
+  player.update(dt);
+  barueri.update(dt, t, camera);
+  terrain.update(t);
+  if (player.moved && !hint.classList.contains('off')) hint.classList.add('off');
+
+  // antes do start a câmera passeia em volta de Barueri; depois desce até o bonequinho
+  cam.blend = damp(cam.blend, started ? 1 : 0, 2.2, dt);
+  cam.tx = damp(cam.tx, player.x, 5, dt); cam.tz = damp(cam.tz, player.z - .6, 5, dt);
+  const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend), el = lerp(.72, cam.el, cam.blend);
+  look.set(lerp(barueri.focus.x, cam.tx, cam.blend), .5, lerp(barueri.focus.z, cam.tz, cam.blend));
+  off.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(zoom);
+  camera.position.copy(look).add(off); camera.lookAt(look);
+
+  sun.target.position.copy(look); sun.position.copy(look).add(SUN_DIR);
+  ui.update(dt, player);
+  renderer.render(scene, camera);
+}
+frame();
+
+if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
