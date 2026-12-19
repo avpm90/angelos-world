@@ -119,3 +119,9 @@ body.touch #playlist iframe, #playlist.compact iframe { height:80px; }
   #playlist.min { width:auto; }
 }
 #playlist .ph span, #playlist .ph a { white-space:nowrap; }
+
+/* barrinha recolhida da playlist: pequena, encostada no canto de baixo à direita no celular */
+body.touch #playlist.min { left:auto; right:calc(12px + env(safe-area-inset-right)); translate:none; bottom:calc(30px + env(safe-area-inset-bottom)); }
+body.touch #playlist.min .ph span { display:none; }
+body.touch #playlist.min .ph::before { content:'\266B  playing'; font-family:var(--pix); font-size:7px; color:#1db954; }
+#playlist.min #plFrame { width:0; height:0; overflow:hidden; }
