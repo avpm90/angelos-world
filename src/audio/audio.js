@@ -74,6 +74,7 @@ export const sfx = {
     s.connect(f).connect(g).connect(sfxBus); s.start();
     return { set(k) { g.gain.setTargetAtTime(k * .22, ctx.currentTime, .15); }, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .1); s.stop(ctx.currentTime + .6); } };
   },
+  shutter() { if (!on()) return; const t = ctx.currentTime; noise(sfxBus, { t, d: .03, v: .3, f: 5000, q: 1 }); noise(sfxBus, { t: t + .09, d: .05, v: .25, f: 2500, q: 1 }); tone(sfxBus, { f: 1800, t, d: .02, type: 'square', v: .05 }); },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
   saw(d = 2.4) {

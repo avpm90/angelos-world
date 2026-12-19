@@ -34,7 +34,7 @@ function shelter(g, bx, bz) {
   at(sign('BUS', { w: .6, h: .36, bg: '#3b82c4', fg: '#ffffff', font: 'bold 150px Arial, sans-serif' }), bx - 1.35, 1.72, bz + .03, g);
 }
 
-function palm(g, x, z, s = 1) {
+export function palm(g, x, z, s = 1) {
   const p = new THREE.Group();
   for (let i = 0; i < 5; i++) { const seg = at(cyl(.07 - i * .006, .085 - i * .006, .42, '#a9825a', 8), Math.sin(i * .35) * .12 * i * .5, .2 + i * .38, 0, p); seg.rotation.z = -i * .06; }
   for (let i = 0; i < 7; i++) { const leaf = new THREE.Group(); const l = at(box(.9, .04, .26, '#3f9a4a', .02), .5, 0, 0, leaf); l.rotation.z = -.45; leaf.rotation.y = i * Math.PI * 2 / 7; at(leaf, .34, 2.0, 0, p); }
@@ -42,7 +42,7 @@ function palm(g, x, z, s = 1) {
   p.scale.setScalar(s); p.rotation.y = x * 3; at(p, x, 0, z, g);
 }
 
-function umbrella(x, z, color) {
+export function umbrella(x, z, color) {
   const u = new THREE.Group();
   at(cyl(.025, .025, 1.3, '#f4f4f4', 6), 0, .65, 0, u);
   const top = new THREE.Mesh(new THREE.ConeGeometry(.75, .32, 10), mat(color)); top.castShadow = true; at(top, 0, 1.38, 0, u);

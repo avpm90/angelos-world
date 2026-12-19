@@ -29,6 +29,11 @@ export class Player {
     // dentro do ônibus: some e vai junto
     if (this.riding) { this.obj.visible = false; this.path = null; this.moving = 0; this.y = groundY(this.x, this.z); this.sync(); return; }
     this.obj.visible = true;
+    // deitado na espreguiçadeira: levanta ao apertar uma tecla de andar ou clicar em algum lugar
+    if (this.lying) {
+      if (this.keys.size || this.path) { this.lying = null; this.obj.rotation.x = 0; }
+      else { this.x = this.lying.x; this.z = this.lying.z; this.heading = 0; this.moving = 0; this.person.update(dt, 0); this.obj.position.set(this.x, this.y + .34, this.z); this.obj.rotation.set(-1.25, 0, 0); return; }
+    }
     let ix = 0, iz = 0, speed = this.run ? 6.2 : 4.2;
     if (this.locked > 0) this.locked -= dt;
     else if (this.enabled) {

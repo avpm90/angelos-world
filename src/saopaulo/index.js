@@ -19,11 +19,9 @@ export function setupSaoPaulo({ scene, ui, player }) {
   let gateSaid = false, propSpin = 3;
   const air = { update(dt, t) {
     const d = dist(player, airport.gatePos);
-    propSpin += ((d < 3 ? 30 : 3) - propSpin) * Math.min(1, dt * 2); plane.userData.prop.rotation.z += propSpin * dt;
-    plane.position.y = Math.sin(t * 2.2) * .012;
     airport.beacon.material.emissiveIntensity = Math.sin(t * 5) > .3 ? 1.6 : .15;
     airport.sock.rotation.y = Math.sin(t * 1.7) * .35;
-    if (d < 1.5 && !gateSaid && player.enabled) { gateSaid = true; ui.bubble('Flights to Europe & Northeast: coming soon!', () => airport.gateLabel, { hold: 2.6, speed: 30, onChar: () => sfx.blip(700) }); }
+    // os voos ficam em src/islands/index.js
     if (d > 4) gateSaid = false;
   } };
 
@@ -34,7 +32,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
   const heart = buildHeart(); heart.visible = false; scene.add(heart);
   let ts = 'wait', tt = 0;
   const girl = {
-    get state() { return ts; },
+    get state() { return ts; }, npc: tata,
     update(dt, t, cam) {
       tt += dt;
       invite.visible = ts === 'wait';
@@ -45,6 +43,8 @@ export function setupSaoPaulo({ scene, ui, player }) {
         if (player.enabled && dist(player, tata) < 1.3) { ts = 'with'; tt = 0; sfx.heart(); heart.visible = true; }
       } else if (ts === 'with') {
         // anda ao lado dele, de mãos dadas (e entra no ônibus junto)
+        if (player.lying) { tata.x = player.lying.x + 1.15; tata.z = player.lying.z; tata.heading = 0; tata.tilt = -1.25; tata.lift = .34; tata.person.pose = 'none'; tata.update(dt); return; }
+        tata.tilt = 0; tata.lift = 0;
         if (player.riding) { tata.scale = 0; tata.x = player.x; tata.z = player.z; tata.update(dt); return; }
         if (tata.scale < 1) { tata.scale = 1; tata.x = player.x + .5; tata.z = player.z; }
         const h = player.heading; let side = 1;
@@ -116,7 +116,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
     { group: plane, to: { x: 17, z: 50.5 } },
   ];
   return {
-    targets, girl, delivery,
+    targets, girl, delivery, plane,
     update(dt, t, cam) { air.update(dt, t); girl.update(dt, t, cam); delivery.update(dt); pizza.update(dt, t, player); },
   };
 }

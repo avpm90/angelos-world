@@ -13,7 +13,7 @@ const cap = (r, len, color, o) => mesh(new THREE.CapsuleGeometry(r, len, 5, 14),
  */
 export function createPerson(o = {}) {
   const skin = o.skin || '#e3b590', hair = o.hair || '#3a2a20', shirt = o.shirt || '#f6f5f0';
-  const root = new THREE.Group();
+  const root = new THREE.Group(), skinParts = [], winter = [];
   const body = new THREE.Group(); root.add(body);
 
   // pernas
@@ -32,8 +32,8 @@ export function createPerson(o = {}) {
   const arms = [-1, 1].map(sx => {
     const pivot = at(new THREE.Group(), sx * .235, .6, 0, body);
     at(cap(.062, .05, shirt), 0, -.05, 0, pivot);
-    at(cap(.048, .14, skin), 0, -.17, 0, pivot);
-    at(sph(.058, skin), 0, -.3, 0, pivot);
+    skinParts.push(at(cap(.048, .14, skin), 0, -.17, 0, pivot), at(sph(.058, skin), 0, -.3, 0, pivot));
+    if (o.coat) { const sl = at(cap(.066, .2, o.coat), 0, -.13, 0, pivot); sl.visible = false; winter.push(sl); }
     return pivot;
   });
 
@@ -42,7 +42,15 @@ export function createPerson(o = {}) {
   // cabeça
   const R = .235, cy = .21;
   const head = at(new THREE.Group(), 0, .63, 0, body);
-  const skull = at(sph(R, skin), 0, cy, 0, head); skull.scale.set(1, .96, .95);
+  const skull = at(sph(R, skin), 0, cy, 0, head); skull.scale.set(1, .96, .95); skinParts.push(skull);
+  if (o.coat) { // roupa de frio da Europa: sobretudo, cachecol e óculos escuros (escondidos até precisar)
+    const c = at(cap(.19, .3, o.coat), 0, .4, 0, body); c.scale.set(1.13, 1, .88);
+    const sc = at(mesh(new THREE.TorusGeometry(.13, .05, 8, 16), o.scarf || '#c9483a'), 0, .64, 0, body); sc.rotation.x = Math.PI / 2;
+    const gl = new THREE.Group();
+    for (const sx of [-1, 1]) { const l = at(sph(.052, '#14161c', { roughness: .25 }), sx * .088, cy + .02, .2, gl); l.scale.set(1.1, .85, .45); }
+    at(mesh(new THREE.BoxGeometry(.1, .018, .02), '#14161c'), 0, cy + .035, .215, gl); head.add(gl);
+    for (const m of [c, sc, gl]) { m.visible = false; winter.push(m); }
+  }
   const eyes = [-1, 1].map(sx => { const e = at(sph(.03, o.eyes || '#3a2417', { roughness: .3 }), sx * .088, cy + .02, .203, head); e.scale.set(1, 1.25, .5); return e; });
   for (const sx of [-1, 1]) { const b = at(cap(.012, .055, hair), sx * .088, cy + .09, .198, head); b.rotation.z = Math.PI / 2 + sx * .12; }
   at(sph(.032, new THREE.Color(skin).offsetHSL(0, .02, -.045).getStyle()), 0, cy - .035, .222, head);
@@ -81,7 +89,10 @@ export function createPerson(o = {}) {
 
   root.scale.setScalar(o.scale || 1);
 
+  const baseSkin = new THREE.Color(skin), red = new THREE.Color('#e8604a');
   const P = {
+    outfit(name) { for (const m of winter) m.visible = name === 'europe'; },
+    sunburn(k) { for (const m of skinParts) m.material.color.copy(baseSkin).lerp(red, k); },
     root, head, arms, legs, body, phase: Math.random() * 6, pose: 'none', t: Math.random() * 10, blink: 2 + Math.random() * 3,
     /** speed: 0 parado, 1 andando, >1 correndo */
     update(dt, speed = 0) {
@@ -115,11 +126,11 @@ export function createPerson(o = {}) {
 }
 
 export const LOOKS = {
-  angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#c0947a', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true },
+  angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#c0947a', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true, coat: '#2f3a4f', scarf: '#c9483a' },
   // família (visual genérico de propósito). Alturas: pai > Angelo > irmã > Tata > mãe
   mom: { skin: '#f3d3bd', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#f3d3bd', shoes: '#8a4b3a', blush: true, scale: .86 },
   dad: { skin: '#cf9a72', hair: '#4a3526', eyes: '#4f9a52', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
   sister: { skin: '#e9c1a3', hair: '#ecc866', hairStyle: 'long', shirt: '#5fb3a8', pants: '#5a7fb0', shoes: '#f4f4f4', blush: true, scale: .95 },
-  tata: { skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
+  tata: { skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, coat: '#b9895a', scarf: '#f3efe4', shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
   student: { skin: '#e0b08c', hair: '#2e2420', hairStyle: 'short', shirt: '#ffffff', pants: '#2f4f8a', shoes: '#d94f4f', backpack: '#e0503f', blush: true, scale: .68 },
 };

@@ -44,6 +44,17 @@ html, body { margin:0; height:100%; overflow:hidden; background:#9fd8ef; font-fa
 #card .tags { display:flex; flex-wrap:wrap; gap:6px; }
 #card .tags span { font-family:var(--pix); font-size:8px; background:var(--ink); color:var(--cream); padding:6px 7px 5px; border-radius:5px; }
 
+/* escolha de destino no portão e flash da foto */
+#choice { position:fixed; left:50%; top:50%; translate:-50% calc(-50% - 150px); display:none; flex-direction:column; gap:10px; background:var(--cream); border:4px solid var(--ink);
+  border-radius:12px; box-shadow:0 6px 0 rgba(29,36,51,.35); padding:16px 18px; }
+#choice.on { display:flex; }
+#choice h2 { margin:0 0 4px; font-family:var(--pix); font-size:12px; font-weight:400; color:var(--ink); text-align:center; }
+#choice button { font-family:var(--pix); font-size:11px; color:var(--ink); background:#fff; border:3px solid var(--ink); border-radius:8px; padding:12px 14px 10px; cursor:pointer; box-shadow:0 3px 0 rgba(29,36,51,.3); }
+#choice button:hover { background:var(--sun); }
+#flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; }
+#flash.on { animation:flash .55s ease-out; }
+@keyframes flash { 0% { opacity:.95; } 100% { opacity:0; } }
+
 #title { position:fixed; inset:0; display:grid; place-items:center; background:radial-gradient(ellipse at center, rgba(29,36,51,.15), rgba(29,36,51,.62));
   transition:opacity .6s; cursor:pointer; }
 #title.off { opacity:0; pointer-events:none; }

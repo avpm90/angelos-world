@@ -10,6 +10,7 @@ import { setupBarueri } from './barueri/index.js';
 import { setupSaoPaulo } from './saopaulo/index.js';
 import { setupStorage } from './seeds/storage.js';
 import { setupRio } from './rio/index.js';
+import { setupIslands, ISLAND_PLACES } from './islands/index.js';
 import { initAudio, audio, sfx } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
@@ -36,7 +37,7 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-14, 30, 16);
 
 const terrain = buildTerrain(scene);
-buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Christ the Redeemer']));
+buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Christ the Redeemer', ...ISLAND_PLACES]));
 
 const start = place('Start');
 const player = new Player(createPerson(LOOKS.angelo), start.x + .5, start.y + .5);
@@ -47,9 +48,10 @@ const barueri = setupBarueri({ scene, ui, player });
 const saopaulo = setupSaoPaulo({ scene, ui, player });
 const storage = setupStorage({ scene, ui, player });
 const rio = setupRio({ scene, ui, player });
+const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: saopaulo.girl.npc });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets];
 const regionEl = document.getElementById('region');
-const regionOf = (x, z) => z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
+const regionOf = (x, z) => z < 19 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -66,6 +68,7 @@ canvas.addEventListener('pointerup', e => {
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   if (ray.intersectObject(player.obj, true).length && rio.beach.click()) return;
+  if (islands.europe.click(ray)) return;
   let to = null;
   for (const t of targets) if (ray.intersectObject(t.group, true).length) { to = t.to; break; }
   if (!to && ray.ray.intersectPlane(ground, hit)) to = { x: hit.x, z: hit.z };
@@ -94,7 +97,7 @@ muteBtn.addEventListener('click', toggleMute);
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
-let t = 0;
+let t = 0, camLift = 0;
 function frame() { step(Math.min(clock.getDelta(), .05)); requestAnimationFrame(frame); }
 function step(dt) {
   t += dt;
@@ -103,6 +106,7 @@ function step(dt) {
   saopaulo.update(dt, t, camera);
   storage.update(dt, t);
   rio.update(dt, t);
+  islands.update(dt, t);
   // tempo: fecha quando chove no Cristo
   sun.intensity = 2.5 - rio.rain * 1.9; hemi.intensity = 1.55 - rio.rain * .55;
   scene.background.copy(skyClear).lerp(skyRain, rio.rain); scene.fog.color.copy(scene.background);
@@ -116,6 +120,7 @@ function step(dt) {
   const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend), el = lerp(.72, cam.el, cam.blend);
   look.set(lerp(barueri.focus.x, cam.tx, cam.blend), .5, lerp(barueri.focus.z, cam.tz, cam.blend));
   off.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(zoom);
+  camLift = damp(camLift, islands.flight.state === 'fly' ? saopaulo.plane.position.y : 0, 4, dt); look.y += camLift;   // no voo, a câmera sobe junto com o avião
   camera.position.copy(look).add(off); camera.lookAt(look);
 
   sun.target.position.copy(look); sun.position.copy(look).add(SUN_DIR);
@@ -124,4 +129,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, rio, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, rio, islands, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };

@@ -14,6 +14,7 @@ for (const p of places) if (p.kind === 'building')
   for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++)
     if (x >= 0 && y >= 0 && x < W && y < H) solid[y * W + x] = 1;
 
+export const blockTile = (tx, ty) => { solid[ty * W + tx] = 1; };
 export const tile = (tx, ty) => (tx < 0 || ty < 0 || tx >= W || ty >= H) ? 'water' : grid[ty][tx];
 export const isBuilding = (tx, ty) => tx >= 0 && ty >= 0 && tx < W && ty < H && solid[ty * W + tx] === 1;
 export const walkTile = (tx, ty) => tx >= 0 && ty >= 0 && tx < W && ty < H && WALK.has(grid[ty][tx]) && !solid[ty * W + tx];
