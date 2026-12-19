@@ -106,3 +106,16 @@ body.touch #mute, body.touch #run, body.touch #cvBtn, body.touch #phones { font-
 }
 @media (max-width: 520px) { #hud { flex-direction:column; align-items:stretch; } #hud .btns { justify-content:flex-start; } }
 @media (max-width: 520px) { #card { top:calc(152px + env(safe-area-inset-top)); max-height:38vh; } }
+
+/* playlist: no celular fica baixinha (só a faixa tocando) e dá para minimizar em qualquer tela */
+#playlist.min iframe { height:0 !important; }
+#playlist.min .ph a { display:none; }
+#playlist .ph button { font-size:13px; padding:4px 7px; }
+body.touch #playlist iframe, #playlist.compact iframe { height:80px; }
+@media (max-width: 899px) {
+  #playlist iframe { height:80px; }
+  #playlist { width:min(300px, calc(100vw - 20px)); border-radius:12px; }
+  #playlist .ph { padding:4px 4px 3px 9px; font-size:7px; } #playlist .ph a { font-size:11px; }
+  #playlist.min { width:auto; }
+}
+#playlist .ph span, #playlist .ph a { white-space:nowrap; }

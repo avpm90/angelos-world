@@ -150,6 +150,9 @@ function togglePhones(on = !plBox.classList.contains('on')) {
 }
 phonesBtn.addEventListener('click', () => togglePhones());
 document.getElementById('plClose').addEventListener('click', () => togglePhones(false));
+// minimizar: some o quadro do Spotify mas a música continua tocando
+const plMin = document.getElementById('plMin');
+plMin.addEventListener('click', () => { const m = plBox.classList.toggle('min'); plMin.textContent = m ? '▴' : '▾'; });
 const runBtn = document.getElementById('run');
 function toggleRun() { player.runLock = !player.runLock; runBtn.textContent = player.runLock ? 'RUN ON' : 'RUN OFF'; runBtn.classList.toggle('on', player.runLock); runBtn.blur(); }
 runBtn.addEventListener('click', toggleRun);
