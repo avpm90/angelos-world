@@ -33,7 +33,6 @@ export function setupSaoPaulo({ scene, ui, player }) {
   const invite = buildHeart(); invite.scale.setScalar(.22); scene.add(invite);
   const heart = buildHeart(); heart.visible = false; scene.add(heart);
   let ts = 'wait', tt = 0;
-  const inSP = () => player.x < 30 && player.z > 39 && player.z < 61;
   const girl = {
     get state() { return ts; },
     update(dt, t, cam) {
@@ -56,7 +55,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
         tata.going = player.moving || (d > .15 ? 1 : 0);
         tata.person.pose = girl.side > 0 ? 'holdL' : 'holdR';
         if (player.person.pose === 'none' || player.person.pose.startsWith('hold')) player.person.pose = girl.side > 0 ? 'holdR' : 'holdL';
-        if (!inSP()) { ts = 'bye'; tt = 0; player.person.pose = 'none'; tata.person.pose = 'wave'; sfx.bye(); ui.bubble('See you at the airport!', () => tata.headPos, { hold: 1.8, speed: 30, onChar: () => sfx.blip(1200) }); }
+        // ela segue junto pelo mapa todo (decisão do Angelo)
       } else if (ts === 'bye') {
         tata.faceTo(player, dt);
         if (tt > 2.6) { tata.scale = Math.max(0, tata.scale - dt * 5); if (tata.scale === 0) { ts = 'back'; sfx.pop(); } }
