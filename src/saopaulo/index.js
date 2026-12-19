@@ -43,7 +43,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
         if (player.enabled && dist(player, tata) < 1.3) { ts = 'with'; tt = 0; sfx.heart(); heart.visible = true; }
       } else if (ts === 'with') {
         // anda ao lado dele, de mãos dadas (e entra no ônibus junto)
-        if (player.lying) { tata.x = player.lying.x + 1.15; tata.z = player.lying.z; tata.heading = 0; tata.tilt = -1.25; tata.lift = .34; tata.person.pose = 'none'; tata.update(dt); return; }
+        if (player.lying) { tata.x = player.lying.x + 1.15; tata.z = player.lying.z; tata.heading = 0; tata.tilt = -1.25; tata.lift = .34; tata.person.pose = 'none'; if (player.person.pose.startsWith('hold')) player.person.pose = 'none'; tata.update(dt); return; }
         tata.tilt = 0; tata.lift = 0;
         if (player.riding) { tata.scale = 0; tata.x = player.x; tata.z = player.z; tata.update(dt); return; }
         if (tata.scale < 1) { tata.scale = 1; tata.x = player.x + .5; tata.z = player.z; }
@@ -113,7 +113,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
     { group: tata.person.root, to: spot },
     { group: airport.group, to: { x: 9, z: 49.6 } },
     { group: pizza.group, to: { x: 10.6, z: 55.3 } },
-    { group: plane, to: { x: 17, z: 50.5 } },
+    { group: plane, to: { x: 9, z: 49.6 } },
   ];
   return {
     targets, girl, delivery, plane,

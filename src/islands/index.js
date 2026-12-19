@@ -101,6 +101,8 @@ function palace(scene) {
     const gd = new THREE.Group();
     at(cyl(.11, .13, .4, '#22252c', 10), 0, .2, 0, gd); const body = at(ball(.17, '#c9302c'), 0, .55, 0, gd); body.scale.set(1, 1.25, .85);
     at(ball(.12, '#e3b590'), 0, .86, 0, gd); const hat = at(ball(.14, '#15171c'), 0, 1.04, 0, gd); hat.scale.set(1, 1.6, 1);
+    const sw = new THREE.Group(); at(box(.05, 1.5, .03, '#dfe5ea', .01, { metalness: .6, roughness: .3 }), 0, .85, 0, sw); at(box(.22, .05, .06, '#f2b134', .02), 0, .12, 0, sw); at(box(.05, .16, .05, '#3a2a20', .02), 0, .02, 0, sw);
+    at(sw, -sx * .2, .5, .12, gd); (g.userData.swords ||= []).push({ sw, sx });
     at(gd, sx * 1.35, 0, 2.75, g);
   }
   g.userData.flag = flag;
@@ -112,54 +114,111 @@ export const ISLAND_PLACES = SKIP;
 
 export function setupIslands({ scene, ui, player, plane, tata }) {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  miniAirport(scene, 14, 3, 6, 5, 'AIRPORT'); miniAirport(scene, 20, 24, 6, 4, 'AIRPORT');
+  const euAir = miniAirport(scene, 14, 3, 6, 5, 'AIRPORT'), neAir = miniAirport(scene, 20, 24, 6, 4, 'AIRPORT');
+  // portas dos fundos/lado e caminho calçado até o avião (ninguém anda na grama)
+  const extra = new THREE.Group(); scene.add(extra);
+  at(box(.9, 1.0, .1, '#2f5fa8', .04), 9, .5, 44.36, extra); at(box(1.4, .06, 1.5, '#d9cfbb', .02), 9.6, .03, 43.6, extra);
+  for (const [x, z] of [[19.72, 5.6], [25.72, 26.1]]) { at(box(.1, 1.0, .9, '#2f5fa8', .04), x, .5, z, extra); at(box(5.2, .06, 1.5, '#d9cfbb', .02), x + 2.5, .03, z, extra); at(box(3.6, .05, 3.2, '#c9c0ad', .02), x + 3.3, .025, z, extra); }
+
+  // fala com sotaque, usando as vozes do próprio navegador (se não tiver a voz, fica só o balão)
+  const say = (text, lang) => { try {
+    if (!window.speechSynthesis || document.getElementById('mute').textContent.includes('OFF')) return;
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = .9; u.pitch = 1.1;
+    const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang.toLowerCase())) || speechSynthesis.getVoices().find(v => v.lang.slice(0, 2) === lang.slice(0, 2));
+    if (v) u.voice = v; speechSynthesis.speak(u);
+  } catch { /* sem voz */ } };
 
   /* ================= Europa ================= */
   const marks = [
-    { g: colosseum(scene), name: 'Colosseum · Rome', at: [30, 4.2, 7.5] },
-    { g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [41, 8.6, 6.8] },
-    { g: guell(scene), name: 'Park Güell · Barcelona', at: [52, 4.6, 7.4] },
-    { g: palace(scene), name: 'Buckingham Palace · London', at: [67, 5.2, 7.1] },
+    { key: 'colosseum', g: colosseum(scene), name: 'Colosseum · Rome', at: [30, 4.2, 7.5] },
+    { key: 'eiffel', g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [41, 8.6, 6.8] },
+    { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [52, 4.6, 7.4] },
+    { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [67, 5.2, 7.1] },
   ];
-  for (const m of marks) ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
-  // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)
   for (const m of marks) {
+    ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
+    // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)
     const bb = new THREE.Box3().setFromObject(m.g), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     m.hit = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshBasicMaterial({ visible: false })); m.hit.position.copy(c); scene.add(m.hit);
+    m.pos = new THREE.Vector3(m.at[0], 2.4, m.at[2]);
   }
   const flashEl = document.getElementById('flash');
-  let cool = 0;
+  const burst = new THREE.Mesh(new THREE.SphereGeometry(.5, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthTest: false })); burst.visible = false; burst.renderOrder = 9; scene.add(burst);
+  const camPos = new THREE.Vector3(), headPos = new THREE.Vector3();
+  // salamandra de azulejo que sai passeando
+  const liz = new THREE.Group(), tiles = ['#e45d8f', '#4b9fd5', '#ffd95a', '#5cba6a', '#ff7a59', '#ffffff', '#8e6bd8'], segs = [];
+  for (let i = 0; i < 9; i++) { const s = at(ball(i === 0 ? .15 : .14 - Math.abs(i - 3) * .012, tiles[i % 7]), 0, .13, -i * .17, liz); segs.push(s); }
+  for (const sx of [-1, 1]) { at(ball(.04, '#1d2433'), sx * .08, .22, .08, liz); for (const z of [-.25, -.85]) at(ball(.06, '#ffd95a'), sx * .19, .06, z, liz); }
+  liz.scale.setScalar(1.5); liz.visible = false; scene.add(liz);
+  const lizRoute = [[53.6, 9.2], [53.6, 11.5], [44, 11.5], [44, 12.5], [59, 12.5], [59, 11.5], [53.6, 11.5], [53.6, 9.2]];
+  let lizLeg = 0, lizT = 0;
+  const swords = marks[3].g.userData.swords;
+  let photo = null, gate = 0, cool = 0;
   const europe = {
-    marks,
+    marks, get photo() { return photo; },
     in: () => player.z < 19,
-    // clicou num ponto turístico: flash e barulho de foto
+    // clicou num ponto turístico: levanta a câmera, flash e barulho de foto; depois cada lugar faz a sua graça
     click(ray) {
-      if (!europe.in() || cool > 0 || player.riding) return false;
-      if (!marks.some(m => ray.intersectObject(m.hit).length)) return false;
-      cool = .9; sfx.shutter(); player.person.pose = 'talk';
-      flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
+      if (!europe.in() || cool > 0 || player.riding || photo) return false;
+      const m = marks.find(m => ray.intersectObject(m.hit).length); if (!m) return false;
+      photo = { m, t: 0, shot: false, fx: false }; cool = 2.2; player.lock(1.5);
       return true;
     },
     update(dt, t) {
-      if (cool > 0) { cool -= dt; if (cool <= 0 && player.person.pose === 'talk') player.person.pose = 'none'; }
+      if (cool > 0) cool -= dt;
+      if (photo) {
+        photo.t += dt; player.person.pose = 'photo';
+        player.heading = Math.atan2(photo.m.at[0] - player.x, photo.m.at[2] - player.z);
+        if (!photo.shot && photo.t > .45) {
+          photo.shot = true; sfx.shutter();
+          player.person.camera.getWorldPosition(camPos); burst.position.copy(camPos); burst.visible = true; burst.material.opacity = 1; burst.scale.setScalar(.2);
+          flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
+        }
+        if (!photo.fx && photo.t > .95) {
+          photo.fx = true; const k = photo.m.key;
+          if (k === 'colosseum') sfx.swords();
+          if (k === 'eiffel') { say('Croissant !', 'fr-FR'); ui.bubble('Croissant !', () => photo ? photo.m.pos : marks[1].pos, { hold: 1.8, speed: 14, onChar: () => sfx.blip(520) }); }
+          if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
+          if (k === 'palace') { gate = 4.2; sfx.swords(); say('No, no!', 'en-GB'); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
+        }
+        if (photo.t > 1.5) {
+          if (photo.m.key === 'palace') ui.bubble('The book is on the table', () => headPos.set(player.x, player.y + 1.25, player.z), { hold: 2.2, speed: 17, onChar: () => sfx.blip(620) });
+          player.person.pose = 'none'; photo = null;
+        }
+      }
+      if (burst.visible) { burst.scale.multiplyScalar(1 + dt * 22); burst.material.opacity -= dt * 5; if (burst.material.opacity <= 0) burst.visible = false; }
+      // guardas cruzam as espadas na frente do portão
+      if (gate > 0) gate -= dt;
+      for (const { sw, sx } of swords) sw.rotation.z += ((gate > 0 ? sx * .92 : 0) - sw.rotation.z) * Math.min(1, dt * 9);
+      // salamandra andando
+      if (liz.visible) {
+        lizT += dt; const [tx, tz] = lizRoute[lizLeg], dx = tx - liz.position.x, dz = tz - liz.position.z, d = Math.hypot(dx, dz), s = Math.min(d, 2.6 * dt);
+        if (d > 0) { liz.position.x += dx / d * s; liz.position.z += dz / d * s; const want = Math.atan2(dx, dz); liz.rotation.y += Math.atan2(Math.sin(want - liz.rotation.y), Math.cos(want - liz.rotation.y)) * Math.min(1, dt * 8); }
+        segs.forEach((sg, i) => { sg.position.x = Math.sin(lizT * 9 - i * .7) * .05 * Math.min(i, 3); });
+        if (d < .06 && ++lizLeg >= lizRoute.length) { liz.visible = false; sfx.pop(); }
+      }
       marks[3].g.userData.flag.rotation.y = Math.sin(t * 3) * .25;
     },
   };
 
   /* ================= Nordeste ================= */
   const ne = new THREE.Group(); scene.add(ne);
-  for (const [x, z, s] of [[30, 30.7, 1], [33.2, 31.4, .9], [49.5, 31.2, 1.05], [52.5, 30.8, .95], [57, 31.3, 1], [64.5, 31.5, 1.1], [69.5, 30.9, .9], [74, 31.4, 1], [77.2, 31, .95]]) palm(ne, x, z, s);
-  for (const [x, z, c] of [[43, 31.8, '#4b9fd5'], [56, 33.2, '#e45d8f'], [66.5, 33, '#ffd95a'], [72, 32.4, '#ff7a59']]) ne.add(umbrella(x, z, c));
-  // espreguiçadeiras de Maragogi (com um guarda-sol no meio)
-  const L = { x: 35.4, z: 32.4 };
-  for (const dx of [0, 1.15]) {
-    const ch = new THREE.Group();
-    at(box(.56, .08, 1.25, '#f6f1e4', .04), 0, .3, .12, ch); const back = at(box(.56, .08, .7, '#f6f1e4', .04), 0, .46, -.72, ch); back.rotation.x = .5;
-    for (const [x, z] of [[-.22, .6], [.22, .6], [-.22, -.4], [.22, -.4]]) at(box(.05, .3, .05, '#8a5a36'), x, .15, z, ch);
-    at(box(.5, .02, 1.2, '#4bb3a8', .01), 0, .345, .12, ch);
-    at(ch, L.x + dx, 0, L.z, ne);
-  }
-  const shade = umbrella(L.x + .58, L.z - .95, '#ffffff'); shade.scale.setScalar(1.25); ne.add(shade);
+  for (const [x, z, s] of [[30, 30.7, 1], [33.2, 31.4, .9], [49.5, 31.2, 1.05], [52.5, 30.8, .95], [57, 31.3, 1], [69.5, 30.9, .9], [74, 31.4, 1], [77.2, 31, .95]]) palm(ne, x, z, s);
+  for (const [x, z, c] of [[43, 31.8, '#4b9fd5'], [56, 33.2, '#e45d8f'], [72, 32.4, '#ff7a59']]) ne.add(umbrella(x, z, c));
+  // espreguiçadeiras: um par em Maragogi e um par na Praia dos Carneiros
+  const loungers = [{ x: 35.4, z: 32.4 }, { x: 65.2, z: 32.9 }].map(L => {
+    const pair = new THREE.Group();
+    for (const dx of [0, 1.15]) {
+      const ch = new THREE.Group();
+      at(box(.56, .08, 1.25, '#f6f1e4', .04), 0, .3, .12, ch); const back = at(box(.56, .08, .7, '#f6f1e4', .04), 0, .46, -.72, ch); back.rotation.x = .5;
+      for (const [x, z] of [[-.22, .6], [.22, .6], [-.22, -.4], [.22, -.4]]) at(box(.05, .3, .05, '#8a5a36'), x, .15, z, ch);
+      at(box(.5, .02, 1.2, '#4bb3a8', .01), 0, .345, .12, ch);
+      at(ch, L.x + dx, 0, L.z, pair);
+    }
+    const shade = umbrella(L.x + .58, L.z - .95, '#ffffff'); shade.scale.setScalar(1.25); pair.add(shade); ne.add(pair);
+    ui.label('Sun loungers · walk here', new THREE.Vector3(L.x + .58, 2.5, L.z - .5), { range: 9 });
+    return { ...L, pair, spot: { x: L.x, z: L.z + 1.05 }, armed: true };
+  });
   // capelinha branca da Praia dos Carneiros
   const chapel = new THREE.Group();
   at(box(1.5, 1.3, 1.7, '#fbfaf5', .08), 0, .65, 0, chapel);
@@ -172,85 +231,109 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   const boat = new THREE.Group(); at(box(.6, .16, 1.6, '#c99a62', .07), 0, .05, 0, boat); at(cyl(.03, .03, 1.5, '#7a5233', 6), 0, .8, .1, boat);
   const sail = new THREE.Shape(); sail.moveTo(0, 0); sail.lineTo(0, 1.3); sail.lineTo(.95, 0); sail.closePath();
   const sm = new THREE.Mesh(new THREE.ShapeGeometry(sail), mat('#ffffff', { side: THREE.DoubleSide })); sm.position.set(.03, .22, .1); sm.rotation.y = -Math.PI / 2; boat.add(sm); scene.add(boat);
-  ui.label('Maragogi', new THREE.Vector3(41, 2, 32.5), { range: 10 });
+  ui.label('Maragogi', new THREE.Vector3(41, 2, 33.5), { range: 10 });
   ui.label('Praia dos Carneiros', new THREE.Vector3(61, 3.4, 32), { range: 10 });
 
-  let burn = 0, lieT = 0, leftLounger = true;
+  let burn = 0;
   const beach = {
-    in: () => player.z > 21 && player.z < 37,
+    in: () => player.z > 21 && player.z < 37, loungers,
     update(dt, t) {
       boat.position.set(52 + Math.sin(t * .12) * 14, -.32 + Math.sin(t * 1.5) * .04, 36.6 + Math.cos(t * .2) * .5); boat.rotation.z = Math.sin(t * 1.5) * .05; boat.rotation.y = Math.cos(t * .12) > 0 ? Math.PI / 2 : -Math.PI / 2;
-      // parou do lado da espreguiçadeira: deita (a Tata deita na outra)
-      const d = Math.hypot(player.x - L.x, player.z - (L.z + .9));
-      if (d > 1.8) leftLounger = true;
-      lieT = (!player.lying && leftLounger && d < .8 && !player.moving && player.enabled) ? lieT + dt : 0;
-      if (lieT > .5) { player.lying = { x: L.x, z: L.z + .15 }; player.path = null; leftLounger = false; sfx.pop(); }
+      // chegou do lado da espreguiçadeira: deita na hora (a Tata deita na outra)
+      for (const L of loungers) {
+        const d = dist(player, L.spot);
+        if (d > 2) L.armed = true;
+        if (L.armed && !player.lying && d < .85 && player.enabled && !player.riding) { L.armed = false; player.lying = { x: L.x, z: L.z + .15, ready: false }; player.path = null; sfx.pop(); }
+      }
       // no Nordeste vai ficando vermelhinho de sol: devagar andando, bem mais deitado
-      const target = !beach.in() || player.riding ? 0 : player.lying ? .85 : .3;
-      burn += (target - burn) * Math.min(1, dt * (target > burn ? .16 : .25));
+      const target = !beach.in() || player.riding ? 0 : player.lying ? .9 : .3;
+      burn += (target - burn) * Math.min(1, dt * (target > burn ? (player.lying ? .3 : .12) : .25));
       player.person.sunburn(burn); tata.person.sunburn(burn);
     },
   };
 
-  /* ================= Voos: escolher o destino no portão ================= */
+  /* ================= Voos: clicar no aeroporto, escolher o destino, entrar pela frente e sair por trás ================= */
   const PORTS = {
-    sp: { name: 'São Paulo', gate: { x: 17, z: 50.5 }, park: [19.5, 42], rot: -Math.PI / 2 },
-    eu: { name: 'Europe', gate: { x: 17, z: 9.5 }, park: [22.6, 5.6], rot: 0 },
-    ne: { name: 'Northeast', gate: { x: 23, z: 28.5 }, park: [28.8, 26.1], rot: 0 },
+    sp: { name: 'São Paulo', door: { x: 9, z: 49.6 }, inn: { x: 9, z: 48.9 }, back: { x: 9, z: 44.1 }, board: { x: 10.4, z: 43.1 }, park: [11.6, 42.1], rot: -Math.PI / 2 },
+    eu: { name: 'Europe', door: { x: 17, z: 8.5 }, inn: { x: 17, z: 7.8 }, back: { x: 20.0, z: 5.6 }, board: { x: 21.6, z: 5.6 }, park: [23.1, 5.6], rot: 0 },
+    ne: { name: 'Northeast', door: { x: 23, z: 28.5 }, inn: { x: 23, z: 27.8 }, back: { x: 26.0, z: 26.1 }, board: { x: 27.6, z: 26.1 }, park: [29.1, 26.1], rot: 0 },
   };
-  ui.label('Gate · wait here to fly', new THREE.Vector3(17, 2.2, 9.5), { range: 7 });
-  ui.label('Gate · wait here to fly', new THREE.Vector3(23, 2.2, 28.5), { range: 7 });
+  plane.position.set(PORTS.sp.park[0], 0, PORTS.sp.park[1]); plane.rotation.set(0, PORTS.sp.rot, 0);
+  for (const k of ['sp', 'eu', 'ne']) ui.label('Airport · stop at the door to fly', new THREE.Vector3(PORTS[k].door.x, 2.4, PORTS[k].door.z - .8), { range: 6 });
   const choice = document.getElementById('choice');
-  let here = 'sp', fs = 'idle', ft = 0, armed = true, waitT = 0, from = null, to = null, eng = null, spin = 3;
+  let here = 'sp', fs = 'idle', ft = 0, armed = true, waitT = 0, from = null, to = null, eng = null, spin = 3, walkQ = [];
   const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), C0 = new THREE.Vector3(), C1 = new THREE.Vector3(), pos = new THREE.Vector3(), nxt = new THREE.Vector3();
   const bez = (out, k) => { const u = 1 - k; return out.set(0, 0, 0).addScaledVector(P0, u * u * u).addScaledVector(C0, 3 * u * u * k).addScaledVector(C1, 3 * u * k * k).addScaledVector(P1, k * k * k); };
   const alt = k => Math.sin(Math.PI * k) ** 1.15 * 7.5;
+  // anda sozinho por uma lista de pontos (sem colisão: é caminho de dentro do aeroporto)
+  const autoWalk = dt => {
+    player.lock(.3);
+    if (!walkQ.length) return true;
+    const p = walkQ[0], dx = p.x - player.x, dz = p.z - player.z, d = Math.hypot(dx, dz);
+    if (d < .1) { walkQ.shift(); return !walkQ.length; }
+    const s = Math.min(d, 3.6 * dt); player.x += dx / d * s; player.z += dz / d * s;
+    player.heading += Math.atan2(Math.sin(Math.atan2(dx, dz) - player.heading), Math.cos(Math.atan2(dx, dz) - player.heading)) * Math.min(1, dt * 12); player.walkAnim = 1;
+    return false;
+  };
   const flight = {
     get state() { return fs; }, get here() { return here; },
     go(dest) {
       if (fs !== 'menu' || dest === here || !PORTS[dest]) return;
-      choice.classList.remove('on'); fs = 'fly'; ft = 0; from = PORTS[here]; to = PORTS[dest]; flight.dest = dest;
-      player.riding = true; player.lying = null; sfx.pop(); eng = sfx.engine();
-      P0.set(from.park[0], 0, from.park[1]); P1.set(to.park[0], 0, to.park[1]);
-      C0.copy(P0).add(new THREE.Vector3(Math.sin(from.rot), 0, Math.cos(from.rot)).multiplyScalar(11));
-      C1.copy(P1).sub(new THREE.Vector3(Math.sin(to.rot), 0, Math.cos(to.rot)).multiplyScalar(11));
+      choice.classList.remove('on'); from = PORTS[here]; to = PORTS[dest]; flight.dest = dest; player.lying = null;
+      fs = 'enter'; ft = 0; walkQ = [{ ...from.door }, { ...from.inn }]; sfx.blip(990);
     },
     update(dt, t) {
       ft += dt;
-      const port = PORTS[here], d = dist(player, port.gate);
-      if (d > 3 && fs === 'idle') armed = true;
-      waitT = (fs === 'idle' && armed && d < 1.2 && !player.moving && player.enabled && !player.riding) ? waitT + dt : 0;
-      if (waitT > .5) {
+      const port = PORTS[here], d = dist(player, port.door);
+      if (d > 2.6 && fs === 'idle') armed = true;
+      waitT = (fs === 'idle' && armed && d < 1.1 && !player.moving && player.enabled && !player.riding) ? waitT + dt : 0;
+      if (waitT > .35) {
         fs = 'menu'; armed = false; waitT = 0; sfx.blip(880);
         choice.innerHTML = '<h2>Where to?</h2>';
         Object.entries(PORTS).filter(([k]) => k !== here).forEach(([k, p], i) => { const b = document.createElement('button'); b.textContent = `${i + 1} · ${p.name}`; b.dataset.dest = k; b.onclick = () => flight.go(k); choice.append(b); });
         choice.classList.add('on');
       }
       if (fs === 'menu' && d > 1.8) { fs = 'idle'; choice.classList.remove('on'); }
-      spin += ((fs === 'fly' ? 45 : fs === 'menu' ? 22 : 3) - spin) * Math.min(1, dt * 2.5); plane.userData.prop.rotation.z += spin * dt;
-      if (fs === 'fly') {
-        const T = 7.5, k = clamp((ft - .6) / T, 0, 1), e = k * k * (3 - 2 * k);
+      spin += ((fs === 'fly' || fs === 'toPlane' ? 45 : fs === 'idle' ? 3 : 20) - spin) * Math.min(1, dt * 2.5); plane.userData.prop.rotation.z += spin * dt;
+
+      if (fs === 'enter' && autoWalk(dt)) { fs = 'inside'; ft = 0; player.riding = true; sfx.pop(); }                 // entrou pela porta da frente
+      else if (fs === 'inside' && ft > .7) { fs = 'toPlane'; player.x = from.back.x; player.z = from.back.z; player.riding = false; walkQ = [{ ...from.board }]; sfx.pop(); }   // saiu por trás
+      else if (fs === 'toPlane' && autoWalk(dt)) {
+        fs = 'fly'; ft = 0; player.riding = true; sfx.pop(); eng = sfx.engine();
+        P0.set(from.park[0], 0, from.park[1]); P1.set(to.park[0], 0, to.park[1]);
+        C0.copy(P0).add(new THREE.Vector3(Math.sin(from.rot), 0, Math.cos(from.rot)).multiplyScalar(11));
+        C1.copy(P1).sub(new THREE.Vector3(Math.sin(to.rot), 0, Math.cos(to.rot)).multiplyScalar(11));
+      } else if (fs === 'fly') {
+        const T = 7.5, k = clamp((ft - .5) / T, 0, 1), e = k * k * (3 - 2 * k);
         bez(pos, e); pos.y = alt(e); bez(nxt, Math.min(1, e + .01)); nxt.y = alt(Math.min(1, e + .01));
         plane.position.copy(pos);
         if (e < .995) { const dx = nxt.x - pos.x, dy = nxt.y - pos.y, dz = nxt.z - pos.z, yaw = Math.atan2(dx, dz); const turn = Math.atan2(Math.sin(yaw - plane.rotation.y), Math.cos(yaw - plane.rotation.y)); plane.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * .8, yaw, clamp(-turn * 6, -.5, .5), 'YXZ'); }
         player.x = pos.x; player.z = pos.z;
         if (eng) eng.set(.7, 6 + Math.sin(Math.PI * e) * 8);
         if (k >= 1) {
-          here = flight.dest; fs = 'idle'; armed = false; plane.rotation.set(0, to.rot, 0); plane.position.y = 0;
-          player.x = to.gate.x; player.z = to.gate.z; player.heading = 0; player.riding = false; player.lock(.4); sfx.pop(); if (eng) { eng.stop(); eng = null; }
+          here = flight.dest; plane.rotation.set(0, to.rot, 0); plane.position.y = 0; if (eng) { eng.stop(); eng = null; }
+          fs = 'fromPlane'; player.x = to.board.x; player.z = to.board.z; player.riding = false; walkQ = [{ ...to.back }]; sfx.pop();
         }
-      } else plane.position.y = Math.sin(t * 2.2) * .012;
+      } else if (fs === 'fromPlane' && autoWalk(dt)) { fs = 'inside2'; ft = 0; player.riding = true; sfx.pop(); }
+      else if (fs === 'inside2' && ft > .7) { fs = 'out'; player.x = to.inn.x; player.z = to.inn.z; player.riding = false; walkQ = [{ x: to.door.x, z: to.door.z + .5 }]; sfx.pop(); }
+      else if (fs === 'out' && autoWalk(dt)) { fs = 'idle'; armed = false; player.heading = 0; }
+      if (fs !== 'fly') plane.position.y = Math.sin(t * 2.2) * .012;
     },
   };
   addEventListener('keydown', e => { if (fs !== 'menu') return; const b = choice.querySelectorAll('button')[e.code === 'Digit1' || e.code === 'Numpad1' ? 0 : e.code === 'Digit2' || e.code === 'Numpad2' ? 1 : -1]; if (b) flight.go(b.dataset.dest); });
 
-  return {
-    europe, beach, flight,
+  const api = {
+    europe, beach, flight, look: 'default',
+    targets: [
+      { group: euAir, to: PORTS.eu.door }, { group: neAir, to: PORTS.ne.door },
+      ...loungers.map(L => ({ group: L.pair, to: L.spot })),
+    ],
     update(dt, t) {
       flight.update(dt, t); europe.update(dt, t); beach.update(dt, t);
-      // frio da Europa: sobretudo, cachecol e óculos escuros
-      const look = europe.in() && !player.riding ? 'europe' : 'default';
-      if (look !== this.look) { this.look = look; player.person.outfit(look); tata.person.outfit(look); if (look === 'europe') sfx.pop(); }
+      // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
+      const look = player.lying ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
+      if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }
     },
   };
+  return api;
 }

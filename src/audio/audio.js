@@ -6,7 +6,7 @@ export function initAudio() {
   if (ctx) { ctx.resume(); return ctx; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
-  musicBus = ctx.createGain(); musicBus.gain.value = .32; musicBus.connect(master);
+  musicBus = ctx.createGain(); musicBus.gain.value = .15; musicBus.connect(master);
   sfxBus = ctx.createGain(); sfxBus.gain.value = .6; sfxBus.connect(master);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0);
@@ -75,6 +75,11 @@ export const sfx = {
     return { set(k) { g.gain.setTargetAtTime(k * .22, ctx.currentTime, .15); }, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .1); s.stop(ctx.currentTime + .6); } };
   },
   shutter() { if (!on()) return; const t = ctx.currentTime; noise(sfxBus, { t, d: .03, v: .3, f: 5000, q: 1 }); noise(sfxBus, { t: t + .09, d: .05, v: .25, f: 2500, q: 1 }); tone(sfxBus, { f: 1800, t, d: .02, type: 'square', v: .05 }); },
+  // espadas batendo (Coliseu)
+  swords() {
+    if (!on()) return; const t = ctx.currentTime;
+    for (const k of [0, .22, .37]) { for (const f of [1320, 2090, 2960, 4180]) tone(sfxBus, { f: f * (1 + Math.random() * .03), t: t + k, d: .28, type: 'triangle', v: .07, a: .001 }); noise(sfxBus, { t: t + k, d: .05, v: .22, f: 6000, q: 2 }); }
+  },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
   saw(d = 2.4) {

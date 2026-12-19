@@ -24,16 +24,16 @@ function schedule(i, t) {
   const n = LEAD[bar][s];
   if (n !== '-' && n !== '.') {
     let len = 1; for (let k = s + 1; k < 8 && LEAD[bar][k] === '-'; k++) len++;
-    tone(bus, { f: hz(n), t, d: len * STEP * .92, duty: .25, v: .2, vib: len > 2 ? 4 : 0 });
+    tone(bus, { f: hz(n), t, d: len * STEP * .92, duty: .5, v: .15, vib: len > 2 ? 4 : 0 });
   }
   // baixo: tônica e quinta
   if (s % 2 === 0) tone(bus, { f: hz((s % 4 === 0 ? ch[0] : ch[2]) + '2'), t, d: STEP * 1.5, type: 'triangle', v: .42 });
   // arpejo em semicolcheias
-  for (let k = 0; k < 2; k++) tone(bus, { f: hz(ch[(s * 2 + k) % 3] + '4') * (((s * 2 + k) % 6) > 2 ? 2 : 1), t: t + k * STEP / 2, d: STEP * .42, duty: .125, v: .06 });
+  for (let k = 0; k < 2; k++) tone(bus, { f: hz(ch[(s * 2 + k) % 3] + '4') * (((s * 2 + k) % 6) > 2 ? 2 : 1), t: t + k * STEP / 2, d: STEP * .42, duty: .125, v: .03 });
   // bateria
   if (s === 0 || s === 4 || (s === 3 && bar % 4 === 3)) tone(bus, { f: 150, to: 45, t, d: .11, type: 'sine', v: .5 });
   if (s === 2 || s === 6) noise(bus, { t, d: .09, v: .16, f: 1800, q: .7 });
-  noise(bus, { t, d: .025, v: s % 2 ? .035 : .06, f: 7500, q: 1, type: 'highpass' });
+  noise(bus, { t, d: .025, v: s % 2 ? .015 : .03, f: 7500, q: 1, type: 'highpass' });
 }
 
 export const music = {

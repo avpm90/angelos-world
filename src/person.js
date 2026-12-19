@@ -13,29 +13,38 @@ const cap = (r, len, color, o) => mesh(new THREE.CapsuleGeometry(r, len, 5, 14),
  */
 export function createPerson(o = {}) {
   const skin = o.skin || '#e3b590', hair = o.hair || '#3a2a20', shirt = o.shirt || '#f6f5f0';
-  const root = new THREE.Group(), skinParts = [], winter = [];
+  const root = new THREE.Group(), skinParts = [], winter = [], legMeshes = [], tops = [], swim = [];
   const body = new THREE.Group(); root.add(body);
 
   // pernas
   const legs = [-1, 1].map(sx => {
     const pivot = at(new THREE.Group(), sx * .085, .3, 0, body);
-    at(cap(.07, .13, o.pants || '#3f5d86'), 0, -.12, 0, pivot);
+    legMeshes.push(at(cap(.07, .13, o.pants || '#3f5d86'), 0, -.12, 0, pivot));
     const shoe = at(sph(.085, o.shoes || '#2c2f36'), 0, -.255, .035, pivot); shoe.scale.set(.95, .6, 1.45);
     return pivot;
   });
-  if (o.skirt) at(mesh(new THREE.CylinderGeometry(.15, .25, .22, 16), o.skirt), 0, .31, 0, body);
+  const skirt = o.skirt ? at(mesh(new THREE.CylinderGeometry(.15, .25, .22, 16), o.skirt), 0, .31, 0, body) : null;
 
   // tronco (formato de feijãozinho)
-  const torso = at(cap(.17, .13, shirt), 0, .46, 0, body); torso.scale.set(1.1, 1, .8);
+  const torso = at(cap(.17, .13, shirt), 0, .46, 0, body); torso.scale.set(1.1, 1, .8); tops.push(torso);
+  if (o.swim) { // roupa de banho (escondida até deitar na praia): sunga/short, e a parte de cima do biquíni
+    const tr = at(mesh(new THREE.CylinderGeometry(.185, .19, o.bikini ? .1 : .17, 16), o.swim), 0, o.bikini ? .33 : .31, 0, body); tr.scale.z = .82; swim.push(tr);
+    if (o.bikini) { const tp = at(mesh(new THREE.CylinderGeometry(.192, .192, .09, 16), o.swim), 0, .53, 0, body); tp.scale.z = .82; swim.push(tp); }
+    for (const m of swim) m.visible = false;
+  }
 
   // braços (pivô no ombro)
   const arms = [-1, 1].map(sx => {
     const pivot = at(new THREE.Group(), sx * .235, .6, 0, body);
-    at(cap(.062, .05, shirt), 0, -.05, 0, pivot);
+    tops.push(at(cap(.062, .05, shirt), 0, -.05, 0, pivot));
     skinParts.push(at(cap(.048, .14, skin), 0, -.17, 0, pivot), at(sph(.058, skin), 0, -.3, 0, pivot));
     if (o.coat) { const sl = at(cap(.066, .2, o.coat), 0, -.13, 0, pivot); sl.visible = false; winter.push(sl); }
     return pivot;
   });
+  // câmera fotográfica na mão (aparece na pose 'photo')
+  const camera = new THREE.Group();
+  camera.add(mesh(new THREE.BoxGeometry(.17, .11, .08), '#22252c')); const lens = mesh(new THREE.CylinderGeometry(.04, .045, .07, 12), '#5a6272'); lens.rotation.x = Math.PI / 2; lens.position.z = .07; camera.add(lens);
+  camera.position.set(0, -.36, .05); camera.rotation.x = 1.9; camera.visible = false; arms[1].add(camera);
 
   if (o.backpack) { const b = at(cap(.13, .1, o.backpack), 0, .47, -.19, body); b.scale.set(1.15, 1, .7); }
 
@@ -89,10 +98,21 @@ export function createPerson(o = {}) {
 
   root.scale.setScalar(o.scale || 1);
 
-  const baseSkin = new THREE.Color(skin), red = new THREE.Color('#e8604a');
+  const baseSkin = new THREE.Color(skin), red = new THREE.Color('#e8604a'), tone = new THREE.Color(skin), shirtColor = new THREE.Color(shirt), pantsColor = new THREE.Color(o.pants || '#3f5d86');
   const P = {
-    outfit(name) { for (const m of winter) m.visible = name === 'europe'; },
-    sunburn(k) { for (const m of skinParts) m.material.color.copy(baseSkin).lerp(red, k); },
+    camera, burn: 0, beach: false,
+    outfit(name) {
+      for (const m of winter) m.visible = name === 'europe';
+      P.beach = name === 'beach'; for (const m of swim) m.visible = P.beach; if (skirt) skirt.visible = !P.beach;
+      P.sunburn(P.burn);
+    },
+    // k: 0 normal, 1 bem vermelhinho. De roupa de banho, o tronco e as pernas também são pele.
+    sunburn(k) {
+      P.burn = k; tone.copy(baseSkin).lerp(red, k);
+      for (const m of skinParts) m.material.color.copy(tone);
+      for (const m of tops) m.material.color.copy(P.beach && swim.length ? tone : shirtColor);
+      for (const m of legMeshes) m.material.color.copy(P.beach && swim.length ? tone : pantsColor);
+    },
     root, head, arms, legs, body, phase: Math.random() * 6, pose: 'none', t: Math.random() * 10, blink: 2 + Math.random() * 3,
     /** speed: 0 parado, 1 andando, >1 correndo */
     update(dt, speed = 0) {
@@ -109,12 +129,14 @@ export function createPerson(o = {}) {
       else if (P.pose === 'wave') { az[1] = 2.55 + Math.sin(P.t * 13) * .32; ax[1] = 0; hx = -.05; }
       else if (P.pose === 'holdR') { az[1] = .6; ax[1] = sw * .25; }      // de mãos dadas (braço do lado +x)
       else if (P.pose === 'holdL') { az[0] = -.6; ax[0] = -sw * .25; }
+      else if (P.pose === 'photo') { ax[1] = -1.9; az[1] = -.3; hx = -.08; }   // levanta a câmera na frente do rosto
       else if (P.pose === 'talk') { ax[1] = -1.1 + Math.sin(P.t * 6) * .12; hx = Math.sin(P.t * 9) * .04; }
       for (let i = 0; i < 2; i++) {
         arms[i].rotation.x = damp(arms[i].rotation.x, ax[i], 14, dt);
         arms[i].rotation.z = damp(arms[i].rotation.z, az[i], 14, dt);
       }
       head.rotation.x = damp(head.rotation.x, hx, 10, dt);
+      camera.visible = P.pose === 'photo';
 
       P.blink -= dt;
       const closed = P.blink < .1;
@@ -126,11 +148,11 @@ export function createPerson(o = {}) {
 }
 
 export const LOOKS = {
-  angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#c0947a', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true, coat: '#2f3a4f', scarf: '#c9483a' },
+  angelo: { skin: '#dfae88', hair: '#3b2a20', eyes: '#3a2417', hairStyle: 'short', stubble: '#c0947a', shirt: '#f7f6f1', pants: '#3f5d86', shoes: '#30333b', bigSmile: true, coat: '#2f3a4f', scarf: '#c9483a', swim: '#2f6fa8' },
   // família (visual genérico de propósito). Alturas: pai > Angelo > irmã > Tata > mãe
   mom: { skin: '#f3d3bd', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#f3d3bd', shoes: '#8a4b3a', blush: true, scale: .86 },
   dad: { skin: '#cf9a72', hair: '#4a3526', eyes: '#4f9a52', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
   sister: { skin: '#e9c1a3', hair: '#ecc866', hairStyle: 'long', shirt: '#5fb3a8', pants: '#5a7fb0', shoes: '#f4f4f4', blush: true, scale: .95 },
-  tata: { skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, coat: '#b9895a', scarf: '#f3efe4', shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
+  tata: { skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, coat: '#b9895a', scarf: '#f3efe4', swim: '#7b1f3a', bikini: true, shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
   student: { skin: '#e0b08c', hair: '#2e2420', hairStyle: 'short', shirt: '#ffffff', pants: '#2f4f8a', shoes: '#d94f4f', backpack: '#e0503f', blush: true, scale: .68 },
 };

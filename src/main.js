@@ -49,7 +49,7 @@ const saopaulo = setupSaoPaulo({ scene, ui, player });
 const storage = setupStorage({ scene, ui, player });
 const rio = setupRio({ scene, ui, player });
 const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: saopaulo.girl.npc });
-const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets];
+const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...islands.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => z < 19 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
 
@@ -91,9 +91,13 @@ title.addEventListener('click', begin);
 addEventListener('keydown', e => {
   if (!started && (e.code === 'Enter' || e.code === 'Space')) begin();
   else if (e.code === 'KeyM') toggleMute();
+  else if (e.code === 'KeyR') toggleRun();
 });
 function toggleMute() { if (!audio.ctx) return; muteBtn.textContent = audio.toggle() ? '♪ OFF' : '♪ ON'; }
 muteBtn.addEventListener('click', toggleMute);
+const runBtn = document.getElementById('run');
+function toggleRun() { player.runLock = !player.runLock; runBtn.textContent = player.runLock ? 'RUN ON' : 'RUN OFF'; runBtn.classList.toggle('on', player.runLock); runBtn.blur(); }
+runBtn.addEventListener('click', toggleRun);
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
