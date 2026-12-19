@@ -65,7 +65,10 @@ export function setupCV({ onOpen, onClose } = {}) {
     root.classList.toggle('matrix', on); root.querySelector('#cvMatrix').classList.toggle('on', on);
     cancelAnimationFrame(raf); if (on) { resize(); raf = requestAnimationFrame(rain); }
   };
-  root.querySelector('#cvMatrix').onclick = () => setMatrix(!root.classList.contains('matrix'));
+  // liga/desliga ao apertar o botão (pointerdown), sem depender do clique completo; a tecla M também troca
+  const mb = root.querySelector('#cvMatrix'); let pressed = false;
+  mb.addEventListener('pointerdown', e => { if (e.button !== 0) return; pressed = true; e.preventDefault(); e.stopPropagation(); setMatrix(!root.classList.contains('matrix')); });
+  mb.addEventListener('click', e => { e.stopPropagation(); if (pressed) { pressed = false; return; } setMatrix(!root.classList.contains('matrix')); });
   addEventListener('resize', () => { if (root.classList.contains('matrix')) resize(); });
 
   const api = {
@@ -75,6 +78,6 @@ export function setupCV({ onOpen, onClose } = {}) {
     setMatrix,
   };
   root.querySelector('#cvClose').onclick = api.hide;
-  addEventListener('keydown', e => { if (e.code === 'Escape' && api.open) api.hide(); });
+  addEventListener('keydown', e => { if (e.code === 'Escape' && api.open) api.hide(); else if (e.code === 'KeyM' && api.open) setMatrix(!root.classList.contains('matrix')); });
   return api;
 }
