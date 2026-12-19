@@ -8,6 +8,7 @@ import { Player } from './player.js';
 import { UI } from './ui.js';
 import { setupBarueri } from './barueri/index.js';
 import { setupSaoPaulo } from './saopaulo/index.js';
+import { setupStorage } from './seeds/storage.js';
 import { initAudio, audio, sfx } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
@@ -33,7 +34,7 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-14, 30, 16);
 
 const terrain = buildTerrain(scene);
-buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate']));
+buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit']));
 
 const start = place('Start');
 const player = new Player(createPerson(LOOKS.angelo), start.x + .5, start.y + .5);
@@ -42,7 +43,8 @@ scene.add(player.obj);
 const ui = new UI(camera);
 const barueri = setupBarueri({ scene, ui, player });
 const saopaulo = setupSaoPaulo({ scene, ui, player });
-const targets = [...barueri.targets, ...saopaulo.targets];
+const storage = setupStorage({ scene, ui, player });
+const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
 
@@ -95,6 +97,7 @@ function step(dt) {
   player.update(dt);
   barueri.update(dt, t, camera);
   saopaulo.update(dt, t, camera);
+  storage.update(dt, t);
   const rg = regionOf(player.x, player.z); if (regionEl.textContent !== rg) regionEl.textContent = rg;
   terrain.update(t);
   if (player.moved && !hint.classList.contains('off')) hint.classList.add('off');
@@ -113,4 +116,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
