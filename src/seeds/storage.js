@@ -54,7 +54,7 @@ export function setupStorage({ scene, ui, player }) {
   at(sg, cx, h + .76, 57.72, g); at(box(3.42, .72, .08, '#2f1d5c', .03), cx, h + .76, 57.67, g);
   for (const dx of [-1.3, 1.3]) at(box(.08, .5, .08, '#6b7480'), cx + dx, h + .4, 57.65, g);
 
-  const mats = []; g.traverse(o => { if (o.isMesh) { o.material.transparent = true; mats.push(o.material); } });
+  const mats = [];   // o prédio não fica mais transparente
   let op = 1;
 
   // cada projeto: um caixote com o objeto em cima, espalhados na calçada
@@ -115,7 +115,6 @@ export function setupStorage({ scene, ui, player }) {
 
       const hide = player.x > x0 - 1.6 && player.x < x1 + 1.6 && player.z > zf - 2.6 && player.z < zf + .2;
       op += ((hide ? .28 : 1) - op) * Math.min(1, dt * 8);
-      for (const m of mats) m.opacity = op;
     },
   };
   api.targets = [{ group: g, to: { x: cx, z: 55.5 } }, ...items.map(it => ({ group: it.grp, to: { x: it.x, z: 55.4 } }))];

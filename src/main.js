@@ -176,7 +176,8 @@ const draw = fx ? fx.render : applyStyle(styleName, { renderer, scene, camera, c
 const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
 let t = 0, camLift = 0, cardShift = 0;
 const cardEl = document.getElementById('card');
-function frame() { step(Math.min(clock.getDelta(), .05)); requestAnimationFrame(frame); }
+// com o CV aberto o mundo para de desenhar (deixa o CV e o Matrix leves)
+function frame() { requestAnimationFrame(frame); const dt = Math.min(clock.getDelta(), .05); if (!cv.open) step(dt); }
 function step(dt) {
   t += dt;
   player.update(dt);

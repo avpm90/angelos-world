@@ -67,21 +67,18 @@ export function buildPizzaria(scene) {
   const tomato = new THREE.Object3D();
   const mats = [];
   loadModel('./models/pizzatomate.glb').then(m => {
-    // o tomatão fica onde era o prédio; a placa fica virada para a câmera
+    // o tomatão fica onde era o prédio, com a porta e a placa viradas para a avenida
+    m.rotation.y = Math.PI;
     const tom = () => { const b = new THREE.Box3(); m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && /^(tomate|gomo)/.test(o.name)) b.expandByObject(o); }); return b; };
     const sz = tom().getSize(new THREE.Vector3());
     m.scale.setScalar(5.2 / Math.max(sz.x, sz.z));
     const bb2 = tom(), c = bb2.getCenter(new THREE.Vector3());
     m.position.set(cx - c.x, -bb2.min.y, cz - c.z); g.add(m);
-    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
   });
   let op = 1;
   return {
     group: g, tomato, labelPos: new THREE.Vector3(cx, 4.6, 58), door: new THREE.Vector3(cx - 1.4, 0, zf),
     update(dt, t, player) {
-      const hide = player.x > x0 - .6 && player.x < x1 + .6 && player.z > zf - 2.3 && player.z < zf + .2;
-      op += ((hide ? .3 : 1) - op) * Math.min(1, dt * 8);
-      for (const m of mats) m.opacity = op;
     },
   };
 }
