@@ -53,7 +53,7 @@ export const sfx = {
   bye() { if (!on()) return; const t = ctx.currentTime; tone(sfxBus, { f: 784, t, d: .2, duty: .5, v: .13, vib: 6 }); tone(sfxBus, { f: 587, t: t + .22, d: .34, duty: .5, v: .13, vib: 6 }); },
   pop() { if (!on()) return; tone(sfxBus, { f: 300, to: 900, t: ctx.currentTime, d: .09, type: 'sine', v: .12 }); },
   clop() { if (!on()) return; const t = ctx.currentTime; tone(sfxBus, { f: 520, to: 260, t, d: .06, type: 'triangle', v: .22 }); noise(sfxBus, { t, d: .04, v: .1, f: 1800, q: 2 }); },
-  camera() {},
+  honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
   saw(d = 2.4) {
     if (!on()) return;

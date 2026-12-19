@@ -1,7 +1,7 @@
 // Barueri (hometown): o que acontece em cada lugar. Ver roteiro-animacoes.md.
 import * as THREE from 'three';
 import { createPerson, LOOKS } from '../person.js';
-import { buildHome, buildMill, buildSchool, buildProps, buildHorse, buildHeart } from './build.js';
+import { buildHome, buildMill, buildSchool, buildProps, buildHorse, buildHeart, buildSUV } from './build.js';
 import { groundY } from '../world/map.js';
 import { angleLerp, mat } from '../util.js';
 import { sfx } from '../audio/audio.js';
@@ -39,18 +39,22 @@ function npc(scene, look, x, z) {
 export function setupBarueri({ scene, ui, player }) {
   const home = buildHome(scene), mill = buildMill(scene), school = buildSchool(scene), props = buildProps(scene);
   ui.label('Home', home.labelPos);
-  ui.label('Lumber Mill', mill.labelPos);
-  ui.label('English School', school.labelPos);
+  ui.label('WoodPecker · Lumber Mill', mill.labelPos);
+  ui.label('Oxford Institute · English School', school.labelPos);
   ui.label('Bus Stop · to Rio', props.busLabel, { range: 8 });
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   /* ================= Família: abraço de quatro + coração; depois "bye bye" ================= */
   const spots = [{ x: 47.45, z: 70.6 }, { x: 48.4, z: 70.5 }, { x: 49.35, z: 70.6 }];
   const fam = [
-    { n: npc(scene, LOOKS.mom, spots[0].x, spots[0].z), bye: 'Bye bye!', hug: [-.43, .04], exit: [{ x: 43.5, z: 71.6 }, { x: 40.5, z: 73.6 }, { x: 38.6, z: 73.6 }] },
-    { n: npc(scene, LOOKS.dad, spots[1].x, spots[1].z), bye: 'Bye bye!', hug: [.43, .04], exit: [{ x: 57.5, z: 71.6 }, { x: 62.5, z: 71.6 }] },
-    { n: npc(scene, LOOKS.sister, spots[2].x, spots[2].z), bye: 'Bye bye!', hug: [0, -.44], exit: [{ x: 46.4, z: 70.35 }, { x: 45.6, z: 70.2 }, { x: 45.6, z: 69.7 }] },
+    { n: npc(scene, LOOKS.mom, spots[0].x, spots[0].z), bye: 'Bye bye!', hug: [-.43, .04], exit: [{ x: 46.4, z: 70.35 }, { x: 45.6, z: 70.2 }, { x: 45.6, z: 69.7 }] },   // volta para casa
+    { n: npc(scene, LOOKS.dad, spots[1].x, spots[1].z), bye: 'Bye bye!', hug: [.43, .04], exit: [{ x: 54, z: 70.9 }, { x: 54, z: 69.1 }] },                               // vai para a madeireira
+    { n: npc(scene, LOOKS.sister, spots[2].x, spots[2].z), bye: 'Bye bye!', hug: [0, -.44], exit: [{ x: 48, z: 72.6 }], car: true },                                    // SUV para o aeroporto (mora nos EUA)
   ];
+  const suv = buildSUV(); suv.visible = false; scene.add(suv);
+  const suvOut = [{ x: 59.5, z: 73.55 }, { x: 59.5, z: 54 }];
+  let cs = 'off', ct = 0, cv = 0, cleg = 0;
+  const suvTop = new THREE.Vector3();
   const famCenter = { x: 48.4, z: 70.55 };
   const heart = buildHeart(); heart.visible = false; scene.add(heart);
   const minis = Array.from({ length: 7 }, () => { const m = buildHeart(); m.visible = false; scene.add(m); return { m, vx: 0, vy: 0, vz: 0 }; });
@@ -90,14 +94,30 @@ export function setupBarueri({ scene, ui, player }) {
           m.n.faceTo(player, dt);
           if (!m.said && ft > i * .26) { m.said = true; ui.bubble(m.bye, () => m.n.headPos, { hold: 1.5, speed: 0, lift: [0, 0, 26][i] }); }
         });
-        if (ft > 2.1) { fs = 'leaving'; ft = 0; for (const m of fam) { m.n.person.pose = 'none'; m.step = 0; } }
+        if (ft > 2.1) { fs = 'leaving'; ft = 0; for (const m of fam) { m.n.person.pose = 'none'; m.step = 0; if (m.car) m.exit[0].x = Math.max(44, Math.min(55, m.n.x)); }
+          cs = 'in'; cv = 0; suv.visible = true; suv.position.set(37.5, 0, 73.55); suv.rotation.y = Math.PI / 2; }
       } else if (fs === 'leaving') {
         let gone = true;
         for (const m of fam) {
           if (m.step < m.exit.length) { if (m.n.moveTo(m.exit[m.step].x, m.exit[m.step].z, 1.9, dt)) m.step++; gone = false; }
+          else if (m.car && cs !== 'wait' && m.n.scale === 1) gone = false;   // espera o SUV encostar
           else if (m.n.scale > 0) { if (m.n.scale === 1) sfx.pop(); m.n.scale = Math.max(0, m.n.scale - dt * 5); gone = false; }
         }
-        if (gone) { fs = 'gone'; ft = 0; }
+        // SUV: chega, a irmã entra, buzina, "Bye bye!" e segue para o aeroporto
+        const sis = fam[2], drive = (tx, tz, max) => {
+          const dx = tx - suv.position.x, dz = tz - suv.position.z, d = Math.hypot(dx, dz);
+          cv += (Math.min(max, Math.max(1.2, d * 2.2)) - cv) * Math.min(1, dt * 3);
+          const s = Math.min(d, cv * dt); if (d > 0) { suv.position.x += dx / d * s; suv.position.z += dz / d * s; suv.rotation.y = angleLerp(suv.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 6)); }
+          for (const w of suv.userData.wheels) w.rotation.x += s / .21;
+          return d < .05;
+        };
+        ct += dt;
+        if (cs === 'in' && drive(sis.exit[0].x, 73.55, 6)) cs = 'wait';
+        else if (cs === 'wait' && sis.n.scale === 0) { cs = 'board'; ct = 0; sfx.honk(); ui.bubble('Bye bye!', () => suvTop, { hold: 1.6, speed: 0 }); }
+        else if (cs === 'board' && ct > 1.2) { cs = 'out'; cleg = 0; cv = 0; }
+        else if (cs === 'out' && drive(suvOut[cleg].x, suvOut[cleg].z, 7) && ++cleg >= suvOut.length) { cs = 'off'; suv.visible = false; }
+        suvTop.set(suv.position.x, 1.25, suv.position.z);
+        if (gone && cs === 'off') { fs = 'gone'; ft = 0; }
       } else if (fs === 'gone') {
         // voltam para a frente de casa quando o bonequinho já está longe
         if (dist(player, famCenter) > 15) { fam.forEach((m, i) => { m.n.x = spots[i].x; m.n.z = spots[i].z; m.n.scale = 1; m.n.heading = 0; }); fs = 'idle'; }

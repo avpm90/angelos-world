@@ -92,7 +92,7 @@ export function buildMill(scene) {
   for (const s of [-1, 1]) at(box(.12, dh + .1, .08, dark), cx + s * (dw / 2 + .04), (dh + .1) / 2, zf + .02, g);
   at(box(dw + .32, .12, .1, dark), cx, dh + .06, zf + .02, g);
   gable(g, { x0, x1, cz: (zf + zb) / 2, hd: (zf - zb) / 2, wallH, rh: .9, wall: wood, roof: '#6f7f8e', over: .22 });
-  const sg = sign('LUMBER MILL', { w: 2.3, h: .42, bg: '#3b2a1c', fg: '#ffe9b8', border: '#ffe9b8' });
+  const sg = sign('WoodPecker', { w: 2.3, h: .42, bg: '#3b2a1c', fg: '#ffe9b8', border: '#ffe9b8' });
   sg.rotation.x = -.5; at(sg, cx, 1.66, zf + .32, g);
   at(box(2.4, .06, .5, '#3b2a1c'), cx, 1.64, zf + .29, g).rotation.x = -.5 + Math.PI / 2;
   // serra circular lá dentro
@@ -130,7 +130,7 @@ export function buildSchool(scene) {
   // fundo (sul, o lado que a câmera vê): janelas das salas
   for (const dx of [-1.7, 0, 1.7]) windowAt(g, cx + dx, .88, zb + .01, .9, .55, 1);
   // placa no telhado, virada para a câmera
-  const sg = sign('ENGLISH SCHOOL', { w: 3.5, h: .62, bg: '#2f5fa8', fg: '#ffffff', border: '#ffd95a', font: 'bold 46px Arial, sans-serif' });
+  const sg = sign('OXFORD INSTITUTE', { w: 3.5, h: .62, bg: '#2f5fa8', fg: '#ffffff', border: '#ffd95a', font: 'bold 46px Arial, sans-serif' });
   at(sg, cx, wallH + .78, 78.42, g);
   at(box(3.62, .74, .08, '#1f3f73'), cx, wallH + .78, 78.37, g);
   for (const dx of [-1.4, 1.4]) at(box(.08, .5, .08, '#6b7480'), cx + dx, wallH + .4, 78.35, g);
@@ -190,6 +190,29 @@ export function buildHorse() {
   at(box(.22, .05, .2, '#d94f4f', .02), 0, .475, -.02, g);
   for (const sx of [-1, 1]) at(box(.04, .05, .56, '#d94f4f', .02), sx * .07, .025, 0, g); // base de balanço
   g.scale.setScalar(1.5);
+  return g;
+}
+
+// SUV da irmã (olhando para +z)
+export function buildSUV() {
+  const g = new THREE.Group(), paint = '#f4f3ee', glass = '#27303c';
+  at(box(1.02, .4, 2.05, paint, .1), 0, .46, 0, g);
+  at(box(.96, .36, 1.3, paint, .1), 0, .82, -.2, g);
+  at(box(.98, .22, 1.08, glass, .03), 0, .84, -.2, g);            // janelas laterais
+  at(box(.8, .22, 1.32, glass, .03), 0, .84, -.2, g);             // para-brisa e vidro de trás
+  at(box(1.06, .12, 2.1, '#4a5261', .04), 0, .3, 0, g);           // para-choques e saia
+  at(box(.7, .04, .9, '#4a5261'), 0, 1.02, -.2, g);               // bagageiro
+  for (const sx of [-1, 1]) {
+    at(box(.2, .1, .04, '#ffe9a8', .02, { emissive: '#ffd36b', emissiveIntensity: .6 }), sx * .34, .5, 1.03, g);
+    at(box(.2, .1, .04, '#d94f4f', .02), sx * .34, .5, -1.03, g);
+  }
+  const wheels = [];
+  for (const [x, z] of [[-.5, .64], [.5, .64], [-.5, -.64], [.5, -.64]]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(.21, .21, .16, 10), mat('#22252c')); w.rotation.z = Math.PI / 2; w.castShadow = true;
+    at(w, x, .21, z, g); wheels.push(w);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .17, 6), mat('#c9d1d8')); hub.rotation.z = Math.PI / 2; at(hub, x, .21, z, g); wheels.push(hub);
+  }
+  g.userData.wheels = wheels;
   return g;
 }
 
