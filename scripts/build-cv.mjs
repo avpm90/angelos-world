@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..', 'curriculo');
+if (!existsSync(join(root, 'estilos.html'))) { console.log('cv: skip: source folder not found, keeping committed cv.json'); process.exit(0); }
 const html = readFileSync(join(root, 'estilos.html'), 'utf8');
 const a = html.indexOf('const CV = {'), b = html.indexOf('\n};', a);
 const CV = new Function(`${html.slice(a, b + 3)}\nreturn CV;`)();

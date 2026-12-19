@@ -174,13 +174,15 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
         player.heading = Math.atan2(photo.m.at[0] - player.x, photo.m.at[2] - player.z);
         if (!photo.shot && photo.t > .45) {
           photo.shot = true; sfx.shutter();
+          // o "croissant" gravado sai junto com o flash, num volume mais baixo
+          if (photo.m.key === 'eiffel' && croissant && !document.getElementById('mute').textContent.includes('OFF')) { croissant.volume = .35; croissant.currentTime = 0; croissant.play().catch(() => {}); }
           player.person.camera.getWorldPosition(camPos); burst.position.copy(camPos); burst.visible = true; burst.material.opacity = 1; burst.scale.setScalar(.2);
           flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
         }
         if (!photo.fx && photo.t > .95) {
           photo.fx = true; const k = photo.m.key;
           if (k === 'colosseum') sfx.swords();
-          if (k === 'eiffel') { if (croissant && !document.getElementById('mute').textContent.includes('OFF')) { croissant.currentTime = 0; croissant.play().catch(() => {}); } else say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true }); }
+          if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
           if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
         }

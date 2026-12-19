@@ -84,7 +84,7 @@ export function setupBarueri({ scene, ui, player }) {
 
       if (fs === 'idle') {
         for (const m of fam) { m.n.person.pose = 'none'; if (dist(player, famCenter) < 6) m.n.faceTo(player, dt); else m.n.face(0, dt, 4); }
-        if (player.enabled && dist(player, famCenter) < 1.75) { fs = 'hug'; ft = 0; hugAt = { x: player.x, z: player.z }; heartOn = false; player.lock(3.2); }
+        if (player.enabled && dist(player, famCenter) < 1.75) { fs = 'hug'; ft = 0; hugAt = { x: player.x, z: player.z }; player.hugSpot = hugAt; heartOn = false; player.lock(3.2); }
       } else if (fs === 'hug') {
         player.heading = angleLerp(player.heading, 0, Math.min(1, dt * 10));
         let all = true;
@@ -100,7 +100,7 @@ export function setupBarueri({ scene, ui, player }) {
         // soltam o abraço e abrem um pouco a roda
         for (const m of fam) { if (m.n.moveTo(hugAt.x + m.hug[0] * 2.3, hugAt.z + m.hug[1] * 2.3, 1.6, dt)) m.n.faceTo(player, dt); }
         if (dist(player, hugAt) > 3.2) {
-          fs = 'bye'; ft = 0; sfx.bye();
+          fs = 'bye'; ft = 0; sfx.bye(); player.hugSpot = null;
           for (const m of fam) { m.n.person.pose = 'wave'; m.said = false; }
           pull.visible = true; rack.visible = false; sfx.pop();
         }

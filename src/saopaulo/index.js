@@ -43,6 +43,12 @@ export function setupSaoPaulo({ scene, ui, player }) {
         // anda ao lado dele, de mãos dadas (e entra no ônibus junto)
         if (player.lying) { tata.x = player.lying.x + 1.15; tata.z = player.lying.z; tata.heading = 0; tata.tilt = -1.25; tata.lift = .34; tata.person.pose = 'none'; if (player.person.pose.startsWith('hold')) player.person.pose = 'none'; tata.update(dt); return; }
         tata.tilt = 0; tata.lift = 0;
+        // no abraço da família ela fica na frente dele (embaixo na tela), abraçando também
+        if (player.hugSpot && Math.hypot(player.x - player.hugSpot.x, player.z - player.hugSpot.z) < 1) {
+          const hx = player.hugSpot.x, hz = player.hugSpot.z + .5;
+          if (tata.moveTo(hx, hz, 3.4, dt)) { tata.heading = angleLerp(tata.heading, Math.PI, Math.min(1, dt * 12)); tata.person.pose = player.person.pose === 'hug' ? 'hug' : 'none'; }
+          tata.update(dt); return;
+        }
         if (player.riding) { tata.scale = 0; tata.x = player.x; tata.z = player.z; tata.update(dt); return; }
         if (tata.scale < 1) { tata.scale = 1; tata.x = player.x + .5; tata.z = player.z; }
         const h = player.heading; let side = 1;

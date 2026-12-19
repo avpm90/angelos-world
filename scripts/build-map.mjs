@@ -1,7 +1,7 @@
 // Gera src/data/map.json a partir da fonte da verdade do mapa.
 // 1) Se existir um .json exportado do editor na pasta do projeto (ao lado de mapa/), ele vale.
 // 2) Senão, usa a função defaultMap() de mapa/index.html.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,6 +34,7 @@ function fromEditor() {
   return { state: new Function(src)(), source: 'mapa/index.html (defaultMap)' };
 }
 
+if (!existsSync(join(root, 'mapa', 'index.html')) && existsSync(out)) { console.log('map: skip: source folder not found, keeping committed map.json'); process.exit(0); }
 const { state, source } = fromExport() || fromEditor();
 const data = {
   source,
