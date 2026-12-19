@@ -9,6 +9,7 @@ import { UI } from './ui.js';
 import { setupBarueri } from './barueri/index.js';
 import { setupSaoPaulo } from './saopaulo/index.js';
 import { setupStorage } from './seeds/storage.js';
+import { setupSeedsHQ } from './seeds/hq.js';
 import { setupRio } from './rio/index.js';
 import { setupIslands, ISLAND_PLACES } from './islands/index.js';
 import { initAudio, audio, sfx } from './audio/audio.js';
@@ -39,7 +40,7 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-14, 30, 16);
 
 const terrain = buildTerrain(scene);
-buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Christ the Redeemer', ...ISLAND_PLACES]));
+buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Seeds HQ', 'Christ the Redeemer', ...ISLAND_PLACES]));
 
 const start = place('Start');
 const player = new Player(createPerson(LOOKS.angelo), start.x + .5, start.y + .5);
@@ -49,9 +50,10 @@ const ui = new UI(camera);
 const barueri = setupBarueri({ scene, ui, player });
 const saopaulo = setupSaoPaulo({ scene, ui, player });
 const storage = setupStorage({ scene, ui, player });
+const hq = setupSeedsHQ({ scene, player });
 const rio = setupRio({ scene, ui, player });
 const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: saopaulo.girl.npc });
-const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...islands.targets];
+const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => z < 19 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
 
@@ -121,6 +123,7 @@ function step(dt) {
   barueri.update(dt, t, camera);
   saopaulo.update(dt, t, camera);
   storage.update(dt, t);
+  hq.update(dt, t);
   rio.update(dt, t);
   islands.update(dt, t);
   // tempo: fecha quando chove no Cristo
@@ -146,4 +149,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, rio, islands, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };

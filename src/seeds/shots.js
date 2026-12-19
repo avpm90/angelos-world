@@ -120,3 +120,61 @@ export const SHOTS = {
     shot('phone', '#0b0f1c', col([t('YOUR MOVE', '#ecd08a', 6), ...rep(3, i => row([t(String(i + 1), '#ecd08a', 6), b(`${30 + i * 5}px`, '4px', '#d8deea')], 'background:#1b2540;padding:5px;border-radius:5px')), b('100%', '12px', 'transparent', 'border:1px dashed #5a6a8a;border-radius:5px'), t('or write your own action', '#7a88a6', 5, 'text-align:center')]), 'On the phone: choices'),
   ],
 };
+
+/* ---------- Seeds HQ: telas genéricas recriadas (NDA: sem dados reais nem detalhes internos) ---------- */
+const SG = '#2f9e5b', SBG = '#f4f7f5', SINK = '#1d2433';
+Object.assign(SHOTS, {
+  hub: [
+    shot('wide', SBG, col([
+      row([b('8px', '8px', SG, 'border-radius:50%'), b('46px', '5px', SINK), b('18px', '7px', SG, 'border-radius:6px;margin-left:auto')]),
+      row(rep(4, i => col([t(['DESIGN', 'CONTENT', 'REVIEW', 'DONE'][i], '#6b7480', 5), ...rep([3, 2, 2, 3][i], k => col([b('100%', '3px', '#c9d1d8'), b('60%', '3px', '#c9d1d8'), b('8px', '4px', ['#e07a3f', '#3b82c4', '#8e6bd8', SG][(i + k) % 4], 'border-radius:4px')], 'background:#fff;padding:3px;border-radius:3px;gap:2px;box-shadow:0 1px 0 #d9dee3'))], 'flex:1;gap:3px')), 'align-items:flex-start;gap:4px'),
+    ]), 'Every team on one board'),
+    shot('wide', SINK, col([
+      row(rep(3, i => col([t(['ON TRACK', 'LATE', 'THIS WEEK'][i], '#9aa0ab', 5), t(['●●●●○', '●○○○○', '●●●○○'][i], [SG, '#e45d8f', '#f2b134'][i], 9)], 'flex:1;background:#262d3d;padding:5px;border-radius:5px;gap:2px')), 'gap:4px'),
+      `<svg viewBox="0 0 180 40" style="width:100%;height:38px"><path d="M0 34 L25 28 L50 30 L75 18 L100 20 L125 10 L150 12 L180 4" fill="none" stroke="${SG}" stroke-width="2.5"/><path d="M0 36 L180 36" stroke="#3a4356"/></svg>`,
+      t('the owner sees it live, no reports needed', '#9aa0ab', 5),
+    ]), 'Real-time view for the owner'),
+  ],
+  lms: [
+    shot('phone', '#ffffff', col([
+      row([b('10px', '10px', SG, 'border-radius:50%'), b('30px', '4px', SINK)]),
+      ...rep(3, i => col([b('100%', '14px', ['#ffd9a8', '#bfe3f5', '#d9c9ff'][i]), b('70%', '3px', SINK), row([b(`${[80, 45, 10][i]}%`, '3px', SG), b(`${[20, 55, 90][i]}%`, '3px', '#e3e7eb')], 'gap:0')], 'gap:2px')),
+    ]), 'Student, on a phone'),
+    shot('wide', SBG, row([
+      col([t('CLASSES', '#6b7480', 5), ...rep(5, i => row([b('5px', '5px', i === 1 ? SG : '#c9d1d8', 'border-radius:50%'), b(`${28 + (i * 7) % 16}px`, '3px', i === 1 ? SINK : '#aab2bb')]))], 'background:#fff;padding:5px;border-radius:5px;width:56px'),
+      col([row(rep(3, i => col([t(['DONE', 'DOING', 'TO DO'][i], '#6b7480', 5), b('100%', '16px', [SG, '#f2b134', '#e3e7eb'][i], 'border-radius:3px')], 'flex:1;gap:2px')), 'gap:4px'), ...rep(4, i => row([b('7px', '7px', '#c9d1d8', 'border-radius:50%'), b('40px', '3px', '#aab2bb'), b(`${20 + i * 12}px`, '4px', SG, 'border-radius:3px;margin-left:auto')]))], 'flex:1'),
+    ]), 'School view (in progress)'),
+  ],
+  studio: [
+    shot('wide', SBG, row([
+      col([t('PAGES', '#6b7480', 5), ...rep(6, i => row([b('5px', '5px', i === 2 ? SG : '#c9d1d8'), b(`${24 + (i * 9) % 14}px`, '3px', i === 2 ? SINK : '#aab2bb')]))], 'background:#fff;padding:5px;border-radius:5px;width:50px'),
+      col([b('70%', '6px', SINK), b('100%', '3px', '#aab2bb'), b('86%', '3px', '#aab2bb'), row([b('7px', '7px', 'transparent', `border:1.5px solid ${SG};border-radius:50%`), b('50px', '3px', '#aab2bb')]), row([b('7px', '7px', SG, 'border-radius:50%'), b('40px', '3px', '#aab2bb')]), b('44px', '9px', SG, 'border-radius:8px;margin-top:auto')], 'flex:1'),
+      col([b('34px', '100%', '#fff', `border:2px solid ${SINK};border-radius:6px`)], 'height:100%'),
+    ]), 'Editor with phone preview'),
+    shot('phone', '#ffffff', col([
+      b('80%', '5px', SINK), b('100%', '3px', '#aab2bb'),
+      ...[['#e3e7eb', 0], [SG, 1], ['#e3e7eb', 0]].map(([c, on]) => row([b('8px', '8px', on ? SG : '#fff', `border:1.5px solid ${on ? SG : '#aab2bb'};border-radius:50%`), b('34px', '3px', '#6b7480')], `background:${on ? '#e2f4ea' : '#f4f7f5'};padding:4px;border-radius:4px`)),
+      t('✓ Correct!', SG, 7, 'font-weight:800;text-align:center'),
+    ]), 'Tap to answer, auto-corrected'),
+  ],
+  layout: [
+    shot('wide', SBG, row([
+      col([t('TEXT', '#6b7480', 5), ...rep(7, i => b(`${60 + (i * 13) % 36}%`, '3px', '#aab2bb'))], 'background:#fff;padding:6px;border-radius:4px;width:54px'),
+      col([t('→', SG, 18, 'font-weight:800')], 'justify-content:center'),
+      row(rep(2, p => col([b('100%', '16px', p ? '#bfe3f5' : '#ffd9a8'), b('60%', '4px', SINK), ...rep(4, i => b(`${90 - i * 9}%`, '2.5px', '#aab2bb')), b('22px', '10px', p ? '#ffd9a8' : '#d9c9ff', 'margin-top:auto')], 'flex:1;background:#fff;padding:5px;gap:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)')), 'flex:1;gap:1px;align-items:stretch'),
+    ]), 'From plain text to a finished spread'),
+  ],
+  people: [
+    shot('wide', SBG, col([
+      row([b('14px', '14px', SG, 'border-radius:50%')], 'justify-content:center'),
+      row(rep(3, i => col([b('1px', '6px', '#aab2bb', 'margin:0 auto'), t(['DESIGN', 'PEDAGOGY', 'SOCIAL'][i], '#6b7480', 5, 'text-align:center'), row(rep([8, 3, 1][i], () => b('7px', '7px', ['#e07a3f', '#3b82c4', '#e45d8f'][i], 'border-radius:50%')), 'flex-wrap:wrap;justify-content:center;gap:2px')], 'flex:1;gap:2px')), 'align-items:flex-start'),
+      row([t('+ freelance network', '#6b7480', 5), ...rep(12, () => b('4px', '4px', '#c9d1d8', 'border-radius:50%'))], 'margin-top:auto;gap:2px'),
+    ]), 'In-house team and freelancers'),
+  ],
+  quality: [
+    shot('wide', SBG, col([
+      row(['WRITE', 'REVIEW', 'LAYOUT', 'PRINT'].map((s, i) => col([b('14px', '14px', i < 3 ? SG : '#c9d1d8', 'border-radius:50%'), t(s, '#6b7480', 5)], 'flex:1;align-items:center;gap:2px')), 'gap:0'),
+      ...rep(3, i => row([t(i < 2 ? '✓' : '○', i < 2 ? SG : '#aab2bb', 8), b(`${70 - i * 14}px`, '3px', '#6b7480')], 'background:#fff;padding:4px;border-radius:4px')),
+    ]), 'Every book passes the same checks'),
+  ],
+});
