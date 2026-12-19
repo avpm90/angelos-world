@@ -12,7 +12,7 @@ export class Player {
     this.person = person; this.obj = person.root; this.x = x; this.z = z; this.y = groundY(x, z);
     this.heading = 0; this.keys = new Set(); this.path = null; this.locked = 0; this.enabled = false; this.moving = 0; this.stepT = 0;
     this.moved = false; this.air = 0; this.spin = 0; this.kx = 0; this.kz = 0; this.hop = 1;
-    addEventListener('keydown', e => { if (DIR[e.code]) { this.keys.add(e.code); e.preventDefault(); } if (e.code.startsWith('Shift')) this.run = true; });
+    addEventListener('keydown', e => { if (DIR[e.code] && !this.cvPause) { this.keys.add(e.code); e.preventDefault(); } if (e.code.startsWith('Shift')) this.run = true; });
     addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code.startsWith('Shift')) this.run = false; });
     addEventListener('blur', () => this.keys.clear());
     this.sync();

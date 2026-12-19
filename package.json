@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "map": "node scripts/build-map.mjs",
+    "map": "node scripts/build-map.mjs && node scripts/build-cv.mjs",
     "dev": "npm run map && vite",
     "build": "npm run map && vite build",
     "preview": "vite preview"

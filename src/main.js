@@ -14,6 +14,7 @@ import { setupIslands, ISLAND_PLACES } from './islands/index.js';
 import { initAudio, audio, sfx } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
+import { setupCV } from './cv.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -87,8 +88,15 @@ function begin() {
   title.classList.add('off'); hud.hidden = false; hint.hidden = false;
   ui.enabled = true; player.enabled = true;
 }
+// CV simples: sempre a um clique (no HUD, na tela inicial, ou pelo endereço terminando em #cv)
+const cv = setupCV({ onOpen() { player.keys.clear(); player.cvPause = true; }, onClose() { player.cvPause = false; } });
+document.getElementById('cvBtn').addEventListener('click', e => { cv.show(); e.currentTarget.blur(); });
+document.getElementById('cvLink').addEventListener('click', e => { e.stopPropagation(); cv.show(); });
+if (location.hash === '#cv') cv.show();
+addEventListener('hashchange', () => { if (location.hash === '#cv' && !cv.open) cv.show(); });
 title.addEventListener('click', begin);
 addEventListener('keydown', e => {
+  if (cv.open) return;
   if (!started && (e.code === 'Enter' || e.code === 'Space')) begin();
   else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyR') toggleRun();
