@@ -9,6 +9,7 @@ import { UI } from './ui.js';
 import { setupBarueri } from './barueri/index.js';
 import { setupSaoPaulo } from './saopaulo/index.js';
 import { setupStorage } from './seeds/storage.js';
+import { setupRio } from './rio/index.js';
 import { initAudio, audio, sfx } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
@@ -25,7 +26,8 @@ scene.fog = new THREE.Fog(SKY, 48, 120);
 
 const camera = new THREE.PerspectiveCamera(32, 1, .5, 400);
 
-scene.add(new THREE.HemisphereLight('#dff2ff', '#9bbf7a', 1.55));
+const hemi = new THREE.HemisphereLight('#dff2ff', '#9bbf7a', 1.55); scene.add(hemi);
+const skyClear = new THREE.Color(SKY), skyRain = new THREE.Color('#7f8b9a');
 const sun = new THREE.DirectionalLight('#fff0d0', 2.5);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
@@ -34,7 +36,7 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-14, 30, 16);
 
 const terrain = buildTerrain(scene);
-buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit']));
+buildPlaceholders(scene, new Set(['Home', 'Lumber Mill', 'English School', 'Airport', 'Pizza Tomate', 'Storage Unit', 'Christ the Redeemer']));
 
 const start = place('Start');
 const player = new Player(createPerson(LOOKS.angelo), start.x + .5, start.y + .5);
@@ -44,6 +46,7 @@ const ui = new UI(camera);
 const barueri = setupBarueri({ scene, ui, player });
 const saopaulo = setupSaoPaulo({ scene, ui, player });
 const storage = setupStorage({ scene, ui, player });
+const rio = setupRio({ scene, ui, player });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
@@ -62,6 +65,7 @@ canvas.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || !player.enabled) return;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
+  if (ray.intersectObject(player.obj, true).length && rio.beach.click()) return;
   let to = null;
   for (const t of targets) if (ray.intersectObject(t.group, true).length) { to = t.to; break; }
   if (!to && ray.ray.intersectPlane(ground, hit)) to = { x: hit.x, z: hit.z };
@@ -98,6 +102,10 @@ function step(dt) {
   barueri.update(dt, t, camera);
   saopaulo.update(dt, t, camera);
   storage.update(dt, t);
+  rio.update(dt, t);
+  // tempo: fecha quando chove no Cristo
+  sun.intensity = 2.5 - rio.rain * 1.9; hemi.intensity = 1.55 - rio.rain * .55;
+  scene.background.copy(skyClear).lerp(skyRain, rio.rain); scene.fog.color.copy(scene.background);
   const rg = regionOf(player.x, player.z); if (regionEl.textContent !== rg) regionEl.textContent = rg;
   terrain.update(t);
   if (player.moved && !hint.classList.contains('off')) hint.classList.add('off');
@@ -116,4 +124,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, rio, ui, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };

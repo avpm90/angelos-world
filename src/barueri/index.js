@@ -41,7 +41,7 @@ export function setupBarueri({ scene, ui, player }) {
   ui.label('Home', home.labelPos);
   ui.label('WoodPecker · Lumber Mill', mill.labelPos);
   ui.label('Oxford Institute · English School', school.labelPos);
-  ui.label('Bus Stop · to Rio', props.busLabel, { range: 8 });
+  ui.label('Bus Stop · wait here for Rio', props.busLabel, { range: 8 });
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   /* ================= Família: abraço de quatro + coração; depois "bye bye" ================= */
@@ -219,7 +219,7 @@ export function setupBarueri({ scene, ui, player }) {
   let busSaid = false;
   const bus = { update() {
     const d = dist(player, props.busPos);
-    if (d < 1.6 && !busSaid && player.enabled) { busSaid = true; ui.bubble('Bus to Rio: coming soon!', () => props.busLabel, { hold: 2.4, speed: 30, onChar: () => sfx.blip(700) }); }
+    // o ônibus de verdade fica em src/rio/index.js
     if (d > 4) busSaid = false;
   } };
 

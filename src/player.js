@@ -26,6 +26,9 @@ export class Player {
   push(dx, dz) { if (free(this.x + dx, this.z)) this.x += dx; if (free(this.x, this.z + dz)) this.z += dz; }
 
   update(dt) {
+    // dentro do ônibus: some e vai junto
+    if (this.riding) { this.obj.visible = false; this.path = null; this.moving = 0; this.y = groundY(this.x, this.z); this.sync(); return; }
+    this.obj.visible = true;
     let ix = 0, iz = 0, speed = this.run ? 6.2 : 4.2;
     if (this.locked > 0) this.locked -= dt;
     else if (this.enabled) {
@@ -55,7 +58,7 @@ export class Player {
     this.moving = going;
     if (going) { this.stepT -= dt * going; if (this.stepT <= 0) { this.stepT = .26; sfx.step(); } }
     this.y = damp(this.y, groundY(this.x, this.z), 16, dt);
-    this.person.update(dt, going);
+    this.person.update(dt, going || this.walkAnim || 0); this.walkAnim = 0;
     this.sync();
   }
 }

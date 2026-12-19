@@ -44,7 +44,9 @@ export function setupSaoPaulo({ scene, ui, player }) {
         if (dist(player, tata) < 7) tata.faceTo(player, dt); else tata.face(0, dt, 4);
         if (player.enabled && dist(player, tata) < 1.3) { ts = 'with'; tt = 0; sfx.heart(); heart.visible = true; }
       } else if (ts === 'with') {
-        // anda ao lado dele, de mãos dadas
+        // anda ao lado dele, de mãos dadas (e entra no ônibus junto)
+        if (player.riding) { tata.scale = 0; tata.x = player.x; tata.z = player.z; tata.update(dt); return; }
+        if (tata.scale < 1) { tata.scale = 1; tata.x = player.x + .5; tata.z = player.z; }
         const h = player.heading; let side = 1;
         if (!walkable(player.x + Math.cos(h) * .55, player.z - Math.sin(h) * .55) && walkable(player.x - Math.cos(h) * .55, player.z + Math.sin(h) * .55)) side = -1;
         girl.side = girl.side === undefined ? side : (walkable(player.x + Math.cos(h) * .55 * girl.side, player.z - Math.sin(h) * .55 * girl.side) ? girl.side : side);

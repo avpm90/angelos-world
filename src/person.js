@@ -74,6 +74,11 @@ export function createPerson(o = {}) {
     }
   }
 
+  if (o.hat) { // chapéu de turista
+    at(mesh(new THREE.CylinderGeometry(.29, .29, .025, 18), o.hat), 0, cy + .16, 0, head);
+    const dome = at(sph(.2, o.hat), 0, cy + .17, 0, head); dome.scale.set(1, .75, 1);
+  }
+
   root.scale.setScalar(o.scale || 1);
 
   const P = {

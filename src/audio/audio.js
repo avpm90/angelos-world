@@ -66,6 +66,14 @@ export const sfx = {
       stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .08); o.stop(ctx.currentTime + .4); l.stop(ctx.currentTime + .4); },
     };
   },
+  // chuva: ruído filtrado em loop, com controle de volume
+  rainLoop() {
+    if (!on()) return { set() {}, stop() {} };
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .35; g.gain.value = 0;
+    s.connect(f).connect(g).connect(sfxBus); s.start();
+    return { set(k) { g.gain.setTargetAtTime(k * .22, ctx.currentTime, .15); }, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .1); s.stop(ctx.currentTime + .6); } };
+  },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
   saw(d = 2.4) {
