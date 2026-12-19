@@ -15,6 +15,7 @@ import { initAudio, audio, sfx } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
 import { setupCV } from './cv.js';
+import { applyStyle } from './styles.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -107,6 +108,9 @@ const runBtn = document.getElementById('run');
 function toggleRun() { player.runLock = !player.runLock; runBtn.textContent = player.runLock ? 'RUN ON' : 'RUN OFF'; runBtn.classList.toggle('on', player.runLock); runBtn.blur(); }
 runBtn.addEventListener('click', toggleRun);
 
+// estilos visuais de teste: ?style=facet | toon | pixel (sem parâmetro = o estilo oficial, arredondado)
+const draw = applyStyle(new URLSearchParams(location.search).get('style'), { renderer, scene, camera, canvas });
+
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vector3();
 let t = 0, camLift = 0;
@@ -138,7 +142,7 @@ function step(dt) {
 
   sun.target.position.copy(look); sun.position.copy(look).add(SUN_DIR);
   ui.update(dt, player);
-  renderer.render(scene, camera);
+  draw();
 }
 frame();
 
