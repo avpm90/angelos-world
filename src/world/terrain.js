@@ -1,7 +1,7 @@
 // Chão 3D low-poly gerado a partir do grid do mapa.
 import * as THREE from 'three';
 import { W, H, grid, tile, topOf, isBuilding, places } from './map.js';
-import { rng, mat } from '../util.js';
+import { rng, mat, box } from '../util.js';
 
 const BASE = {
   grass: '#8fc96b', trees: '#74b05a', road: '#858b96', runway: '#5f636c',
@@ -92,15 +92,15 @@ export function buildTerrain(scene) {
     if (k > (near ? .78 : .96)) { const n = 1 + Math.floor(r() * 3); for (let i = 0; i < n; i++) flowers.push([x + .15 + r() * .7, y + .15 + r() * .7, Math.floor(r() * 4)]); }
     if (near && k > .5 && k < .56) bushes.push([x + .5, y + .5, .8 + r() * .5]);
   }
-  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(.07, .2, 4), mat('#6fb14f'), tufts.length);
+  const tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(.07, .2, 6), mat('#6fb14f'), tufts.length);
   tufts.forEach(([x, z, k], i) => { m4.compose(p.set(x, .09 * k, z), q, s.set(k, k, k)); tuft.setMatrixAt(i, m4); });
   scene.add(tuft);
-  const fl = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.055, 0), mat('#ffffff'), flowers.length);
+  const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(.055, 8, 6), mat('#ffffff'), flowers.length);
   const fc = ['#ffffff', '#ffd95a', '#ff8fb1', '#c9a2ff'];
   flowers.forEach(([x, z, k], i) => { m4.compose(p.set(x, .1, z), q, s.set(1, 1, 1)); fl.setMatrixAt(i, m4); fl.setColorAt(i, c.set(fc[k])); });
   if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
   scene.add(fl);
-  const bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.28, 0), mat('#4f9a4a'), bushes.length);
+  const bush = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.28, 2), mat('#4f9a4a'), bushes.length);
   bush.castShadow = true;
   bushes.forEach(([x, z, k], i) => { m4.compose(p.set(x, .16 * k, z), q.setFromEuler(new THREE.Euler(0, x * 7, 0)), s.set(k, k * .8, k)); bush.setMatrixAt(i, m4); });
   q.identity();
@@ -109,7 +109,7 @@ export function buildTerrain(scene) {
   /* ---- mar ---- */
   const seaGeo = new THREE.PlaneGeometry(W + 160, H + 160, 96, 92);
   seaGeo.rotateX(-Math.PI / 2);
-  const sea = new THREE.Mesh(seaGeo, mat('#48a9e0', { roughness: .55 }));
+  const sea = new THREE.Mesh(seaGeo, mat('#48a9e0', { roughness: .55, flatShading: true }));
   sea.position.set(W / 2, -0.42, H / 2);
   sea.receiveShadow = true;
   scene.add(sea);
@@ -129,16 +129,16 @@ function addTrees(scene, round, pine) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const greens = ['#3f8a45', '#4c9a4d', '#5aa856', '#357a3f'];
   const all = [...round, ...pine];
-  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .1, .5, 5), mat('#7a5233'), all.length);
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .1, .5, 10), mat('#7a5233'), all.length);
   all.forEach((t, i) => { m4.compose(p.set(t.x, .25 * t.s, t.z), q, s.set(t.s, t.s, t.s)); trunk.setMatrixAt(i, m4); });
   trunk.castShadow = true;
-  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.46, 0), mat('#ffffff'), round.length);
+  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.48, 2), mat('#ffffff'), round.length);
   round.forEach((t, i) => {
     m4.compose(p.set(t.x, (.5 + .3) * t.s, t.z), q.setFromEuler(new THREE.Euler(t.tone * 3, t.tone * 9, 0)), s.set(t.s, t.s * (.85 + t.tone * .3), t.s));
     crown.setMatrixAt(i, m4); crown.setColorAt(i, c.set(greens[Math.floor(t.tone * 4)]));
   });
   q.identity();
-  const cone = new THREE.InstancedMesh(new THREE.ConeGeometry(.4, 1.05, 6), mat('#ffffff'), pine.length);
+  const cone = new THREE.InstancedMesh(new THREE.ConeGeometry(.4, 1.05, 14), mat('#ffffff'), pine.length);
   pine.forEach((t, i) => {
     m4.compose(p.set(t.x, (.35 + .52) * t.s, t.z), q, s.set(t.s, t.s, t.s));
     cone.setMatrixAt(i, m4); cone.setColorAt(i, c.set(greens[Math.floor(t.tone * 4)]).offsetHSL(.02, 0, -.04));
@@ -155,9 +155,9 @@ export function buildPlaceholders(scene, skip) {
     if (pl.kind !== 'building' || skip.has(pl.name)) continue;
     const h = .9 + Math.min(pl.w, pl.h) * .22;
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(pl.w - .5, h, pl.h - .5), mat('#f1ede4'));
-    body.position.y = h / 2; body.castShadow = body.receiveShadow = true;
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(pl.w - .25, .16, pl.h - .25), mat(tint[pl.group] || '#8a93a3'));
+    const body = box(pl.w - .5, h, pl.h - .5, '#f1ede4', .18);
+    body.position.y = h / 2;
+    const roof = box(pl.w - .25, .2, pl.h - .25, tint[pl.group] || '#8a93a3', .09);
     roof.position.y = h + .08; roof.castShadow = true;
     g.add(body, roof);
     g.position.set(pl.x + pl.w / 2, tile(pl.x, pl.y) === 'hill' ? 1.3 : topOf(tile(pl.x, pl.y)), pl.y + pl.h / 2);

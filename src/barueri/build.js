@@ -9,7 +9,7 @@ function gable(g, { x0, x1, cz, hd, wallH, rh, wall, roof, over = .28 }) {
   const fill = new THREE.Mesh(geo, mat(wall)); fill.castShadow = true; g.add(fill);
   const a = Math.atan2(rh, hd), slope = Math.hypot(hd, rh) + over;
   for (const s of [1, -1]) {
-    const slab = box(x1 - x0 + over * 2, .1, slope, roof);
+    const slab = box(x1 - x0 + over * 2, .14, slope, roof, .06);
     slab.rotation.x = s * a;
     slab.position.set((x0 + x1) / 2, wallH + rh - Math.sin(a) * slope / 2 + .06, cz + s * Math.cos(a) * slope / 2);
     g.add(slab);
@@ -27,7 +27,7 @@ function windowAt(g, x, y, z, w, h, facing = 1) {
 export function buildHome(scene) {
   const g = new THREE.Group(); scene.add(g);
   const wall = '#f6d9a9', x0 = 44.35, x1 = 48.65, zf = 69.0, zb = 66.4, wallH = 1.45;
-  at(box(x1 - x0, wallH, zf - zb, wall), (x0 + x1) / 2, wallH / 2, (zf + zb) / 2, g);
+  at(box(x1 - x0, wallH + .2, zf - zb, wall, .12), (x0 + x1) / 2, wallH / 2 - .1, (zf + zb) / 2, g);
   at(box(x1 - x0 + .08, .22, zf - zb + .08, '#d98f6a'), (x0 + x1) / 2, .11, (zf + zb) / 2, g); // rodapé
   gable(g, { x0, x1, cz: (zf + zb) / 2, hd: (zf - zb) / 2, wallH, rh: .95, wall, roof: '#cf5b3c' });
   // porta
@@ -59,9 +59,9 @@ export function buildHome(scene) {
 
   // fumaça da chaminé
   const puffs = [];
-  const pgeo = new THREE.IcosahedronGeometry(.13, 0);
+  const pgeo = new THREE.IcosahedronGeometry(.13, 2);
   for (let i = 0; i < 6; i++) {
-    const m = new THREE.Mesh(pgeo, new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, transparent: true, opacity: .8 }));
+    const m = new THREE.Mesh(pgeo, new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .8 }));
     g.add(m); puffs.push({ m, t: i / 6 });
   }
   return {
@@ -97,18 +97,18 @@ export function buildMill(scene) {
   at(box(2.4, .06, .5, '#3b2a1c'), cx, 1.64, zf + .29, g).rotation.x = -.5 + Math.PI / 2;
   // serra circular lá dentro
   at(box(1.0, .5, .6, '#6b6f78'), cx - .1, .25, zf - .75, g);
-  const blade = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .03, 14), mat('#dfe5ea', { roughness: .35, metalness: .5 }));
+  const blade = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .03, 24), mat('#dfe5ea', { roughness: .35, metalness: .5 }));
   blade.rotation.z = Math.PI / 2; blade.rotation.y = Math.PI / 2; at(blade, cx - .1, .56, zf - .75, g);
   // pilha de toras (lado direito) e de tábuas (lado esquerdo)
-  const logGeo = new THREE.CylinderGeometry(.17, .17, 1.3, 7);
+  const logGeo = new THREE.CylinderGeometry(.17, .17, 1.3, 16);
   [[0, 0], [.36, 0], [.72, 0], [.18, 1], [.54, 1], [.36, 2]].forEach(([dx, row]) => {
     const l = new THREE.Mesh(logGeo, mat('#9a6b3f')); l.rotation.x = Math.PI / 2; l.castShadow = true;
     at(l, 57.35 + dx, .17 + row * .3, 68.9, g);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1.32, 7), mat('#e2b987')); cap.rotation.x = Math.PI / 2; at(cap, 57.35 + dx, .17 + row * .3, 68.9, g);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1.32, 16), mat('#e2b987')); cap.rotation.x = Math.PI / 2; at(cap, 57.35 + dx, .17 + row * .3, 68.9, g);
   });
   for (let i = 0; i < 5; i++) at(box(.7, .07, 1.5, i % 2 ? '#e2b987' : '#d6a872'), 50.55 + (i % 2) * .04, .04 + i * .075, 67.6, g);
   // toco com machado
-  const stump = new THREE.Mesh(new THREE.CylinderGeometry(.2, .24, .3, 7), mat('#9a6b3f')); stump.castShadow = true; at(stump, 58.6, .15, 69.5, g);
+  const stump = new THREE.Mesh(new THREE.CylinderGeometry(.2, .24, .3, 14), mat('#9a6b3f')); stump.castShadow = true; at(stump, 58.6, .15, 69.5, g);
   const axe = new THREE.Group(); at(box(.04, .5, .04, '#6b4a30'), 0, .25, 0, axe); at(box(.18, .12, .04, '#c9d1d8'), .07, .47, 0, axe);
   axe.rotation.z = -.5; at(axe, 58.55, .28, 69.5, g);
 
@@ -118,7 +118,7 @@ export function buildMill(scene) {
 export function buildSchool(scene) {
   const g = new THREE.Group(); scene.add(g);
   const x0 = 46.3, x1 = 51.7, zf = 77.3, zb = 80.75, wallH = 1.5, cx = 49;
-  at(box(x1 - x0, wallH, zb - zf, '#d7745a'), cx, wallH / 2, (zf + zb) / 2, g);
+  at(box(x1 - x0, wallH + .2, zb - zf, '#d7745a', .14), cx, wallH / 2 - .1, (zf + zb) / 2, g);
   at(box(x1 - x0 + .06, .2, zb - zf + .06, '#a9523f'), cx, .1, (zf + zb) / 2, g);
   at(box(x1 - x0 + .2, .16, zb - zf + .2, '#f4efe6'), cx, wallH + .08, (zf + zb) / 2, g);          // beiral branco
   at(box(x1 - x0 - .3, .1, zb - zf - .3, '#9aa3ad'), cx, wallH + .17, (zf + zb) / 2, g);           // laje
@@ -196,11 +196,11 @@ export function buildHorse() {
 // SUV da irmã (olhando para +z)
 export function buildSUV() {
   const g = new THREE.Group(), paint = '#f4f3ee', glass = '#27303c';
-  at(box(1.02, .4, 2.05, paint, .1), 0, .46, 0, g);
-  at(box(.96, .36, 1.3, paint, .1), 0, .82, -.2, g);
-  at(box(.98, .22, 1.08, glass, .03), 0, .84, -.2, g);            // janelas laterais
-  at(box(.8, .22, 1.32, glass, .03), 0, .84, -.2, g);             // para-brisa e vidro de trás
-  at(box(1.06, .12, 2.1, '#4a5261', .04), 0, .3, 0, g);           // para-choques e saia
+  at(box(1.02, .44, 2.05, paint, .2), 0, .46, 0, g);
+  at(box(.96, .4, 1.3, paint, .18), 0, .82, -.2, g);
+  at(box(.98, .22, 1.0, glass, .08), 0, .85, -.2, g);            // janelas laterais
+  at(box(.76, .22, 1.32, glass, .08), 0, .85, -.2, g);             // para-brisa e vidro de trás
+  at(box(1.06, .14, 2.1, '#4a5261', .07), 0, .3, 0, g);           // para-choques e saia
   at(box(.7, .04, .9, '#4a5261'), 0, 1.02, -.2, g);               // bagageiro
   for (const sx of [-1, 1]) {
     at(box(.2, .1, .04, '#ffe9a8', .02, { emissive: '#ffd36b', emissiveIntensity: .6 }), sx * .34, .5, 1.03, g);
@@ -208,9 +208,9 @@ export function buildSUV() {
   }
   const wheels = [];
   for (const [x, z] of [[-.5, .64], [.5, .64], [-.5, -.64], [.5, -.64]]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(.21, .21, .16, 10), mat('#22252c')); w.rotation.z = Math.PI / 2; w.castShadow = true;
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(.21, .21, .16, 18), mat('#22252c')); w.rotation.z = Math.PI / 2; w.castShadow = true;
     at(w, x, .21, z, g); wheels.push(w);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .17, 6), mat('#c9d1d8')); hub.rotation.z = Math.PI / 2; at(hub, x, .21, z, g); wheels.push(hub);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .17, 12), mat('#c9d1d8')); hub.rotation.z = Math.PI / 2; at(hub, x, .21, z, g); wheels.push(hub);
   }
   g.userData.wheels = wheels;
   return g;
@@ -221,7 +221,7 @@ export function buildHeart() {
   s.moveTo(0, .3); s.bezierCurveTo(0, .33, -.05, .45, -.25, .45); s.bezierCurveTo(-.55, .45, -.55, .1, -.55, .1);
   s.bezierCurveTo(-.55, -.1, -.35, -.32, 0, -.5); s.bezierCurveTo(.35, -.32, .55, -.1, .55, .1);
   s.bezierCurveTo(.55, .1, .55, .45, .25, .45); s.bezierCurveTo(.1, .45, 0, .33, 0, .3);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: .22, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 1, curveSegments: 5 });
+  const geo = new THREE.ExtrudeGeometry(s, { depth: .22, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3, curveSegments: 14 });
   geo.center();
   return new THREE.Mesh(geo, mat('#ff4d6d', { roughness: .5, emissive: '#ff2d55', emissiveIntensity: .35 }));
 }

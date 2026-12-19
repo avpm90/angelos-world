@@ -10,11 +10,13 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 export function angleLerp(a, b, t) { let d = (b - a + Math.PI) % (Math.PI * 2) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
 
-export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .9, metalness: 0, flatShading: true, ...o });
+export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, metalness: 0, ...o });
 
-// caixinha com (ou sem) cantos arredondados; já projeta e recebe sombra
-export function box(w, h, d, color, r = 0, o = {}) {
-  const geo = r > 0 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d);
+// caixinha de cantos arredondados (r automático se não for dado); já projeta e recebe sombra
+export function box(w, h, d, color, r = null, o = {}) {
+  const min = Math.min(w, h, d);
+  if (r === null || r === 0) r = min < .05 ? 0 : Math.min(.07, min * .3);
+  const geo = r > 0 ? new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, color.isMaterial ? color : mat(color, o));
   m.castShadow = true; m.receiveShadow = true;
   return m;
