@@ -40,9 +40,6 @@ export function buildHome(scene) {
   windowAt(g, 44.78, .9, zf + .01, .4, .5);
   at(box(1.1, .13, .16, '#8a5a36'), 47.45, .47, zf + .1, g);
   ['#ff7f9d', '#ffd95a', '#ff7f9d', '#ffffff', '#ffd95a'].forEach((c, i) => at(box(.11, .11, .11, c, .03), 47.05 + i * .2, .59, zf + .1, g));
-  // chaminé
-  at(box(.34, .8, .34, '#c9715a'), 47.9, 2.2, 67.2, g);
-  at(box(.42, .08, .42, '#8a4a3a'), 47.9, 2.62, 67.2, g);
   // cerquinha branca com vão na frente da porta
   for (let x = 44.15; x <= 48.9; x += .22) {
     if (x > 45.15 && x < 46.05) continue;
@@ -57,22 +54,9 @@ export function buildHome(scene) {
   at(box(.05, .5, .05, '#6b4a30'), 49.45, .25, 69.75, g);
   at(box(.2, .16, .3, '#d94f4f', .04), 49.45, .56, 69.75, g);
 
-  // fumaça da chaminé
-  const puffs = [];
-  const pgeo = new THREE.IcosahedronGeometry(.13, 2);
-  for (let i = 0; i < 6; i++) {
-    const m = new THREE.Mesh(pgeo, new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .8 }));
-    g.add(m); puffs.push({ m, t: i / 6 });
-  }
   return {
     group: g, door: new THREE.Vector3(45.6, 0, 69.75), labelPos: new THREE.Vector3(46.5, 3.0, 67.7),
-    update(dt) {
-      for (const p of puffs) {
-        p.t = (p.t + dt * .22) % 1;
-        p.m.position.set(47.9 + Math.sin(p.t * 5 + p.m.id) * .12 + p.t * .5, 2.7 + p.t * 1.5, 67.2);
-        p.m.scale.setScalar(.6 + p.t * 1.3); p.m.material.opacity = .75 * (1 - p.t) ** 1.5;
-      }
-    },
+    update() {},
   };
 }
 

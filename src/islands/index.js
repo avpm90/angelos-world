@@ -127,6 +127,10 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     if (v) u.voice = v; speechSynthesis.speak(u);
   } catch { /* sem voz */ } };
 
+  // "croissant" gravado pelo Angelo: se existir public/sounds/croissant.(mp3|m4a|ogg|wav|webm), toca ele em vez da voz do navegador
+  let croissant = null;
+  (async () => { for (const ext of ['mp3', 'm4a', 'ogg', 'wav', 'webm']) { try { const r = await fetch(`./sounds/croissant.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { croissant = new Audio(`./sounds/croissant.${ext}`); croissant.preload = 'auto'; break; } } catch { /* sem arquivo */ } } })();
+
   /* ================= Europa ================= */
   const marks = [
     { key: 'colosseum', g: colosseum(scene), name: 'Colosseum · Rome', at: [30, 4.2, 7.5] },
@@ -176,7 +180,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
         if (!photo.fx && photo.t > .95) {
           photo.fx = true; const k = photo.m.key;
           if (k === 'colosseum') sfx.swords();
-          if (k === 'eiffel') say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
+          if (k === 'eiffel') { if (croissant && !document.getElementById('mute').textContent.includes('OFF')) { croissant.currentTime = 0; croissant.play().catch(() => {}); } else say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true }); }
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
           if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
         }

@@ -53,13 +53,28 @@ export function umbrella(x, z, color) {
 
 // estátua de braços abertos no alto do morro (desenho próprio, bem simples)
 function buildChrist(g) {
-  const s = new THREE.Group(), stone = '#e8e6df';
-  at(box(1.5, 2.2, 1.5, '#b9b4a8', .1), 0, 1.1, 0, s);
-  at(box(1.1, .5, 1.1, '#cfcabd', .08), 0, 2.45, 0, s);
-  const robe = at(cyl(.3, .48, 2.3, stone, 14), 0, 3.85, 0, s); robe.scale.z = .75;
-  at(box(3.3, .34, .36, stone, .15), 0, 4.72, 0, s);                       // braços abertos
-  for (const sx of [-1, 1]) at(box(.3, .7, .34, stone, .12), sx * 1.1, 4.42, 0, s);  // mangas
-  at(ball(.27, stone), 0, 5.25, 0, s);
+  const s = new THREE.Group(), stone = '#e9e7df', shade = '#d6d3c8';
+  // pedestal escuro em dois degraus
+  at(box(1.5, 1.5, 1.5, '#6f6a62', .08), 0, .75, 0, s); at(box(1.15, .55, 1.15, '#7d776e', .06), 0, 1.78, 0, s);
+  // túnica comprida, mais larga embaixo, com as dobras na frente
+  const robe = at(cyl(.3, .47, 2.0, stone, 18), 0, 3.05, 0, s); robe.scale.z = .72;
+  for (const [x, w] of [[-.18, .09], [0, .07], [.17, .1]]) at(box(w, 1.7, .05, shade, .03), x, 2.95, .31, s).castShadow = false;
+  const chest = at(cyl(.36, .3, .7, stone, 18), 0, 4.35, 0, s); chest.scale.z = .68;
+  const shoulders = at(ball(.36, stone), 0, 4.7, 0, s); shoulders.scale.set(1.25, .45, .62);
+  const sash = at(box(.14, 1.25, .06, shade, .04), .08, 4.05, .25, s); sash.rotation.z = .5; sash.castShadow = false;
+  // braços abertos, retos, com a manga larga caindo por baixo e as mãos espalmadas
+  for (const sx of [-1, 1]) {
+    const arm = at(cyl(.1, .15, 1.45, stone, 12), sx * 1.02, 4.66, 0, s); arm.rotation.z = sx * (Math.PI / 2 + .04);
+    const sleeve = at(box(1.0, .42, .26, stone, .12), sx * .82, 4.43, 0, s); sleeve.rotation.z = -sx * .2;
+    at(box(.5, .3, .22, stone, .1), sx * 1.25, 4.5, 0, s);
+    const hand = at(ball(.11, stone), sx * 1.86, 4.6, 0, s); hand.scale.set(1.5, .5, 1);
+  }
+  // cabeça levemente inclinada para a frente, com cabelo comprido e barba
+  const head = new THREE.Group(); at(ball(.2, stone), 0, 0, 0, head).scale.set(.9, 1.1, .95);
+  const hair = at(ball(.23, shade), 0, .02, -.05, head); hair.scale.set(.98, 1.15, .9);
+  at(box(.2, .16, .1, shade, .05), 0, -.17, .1, head).castShadow = false;
+  at(cyl(.1, .12, .2, stone, 10), 0, -.26, -.02, head);
+  head.rotation.x = .2; at(head, 0, 5.15, .03, s);
   at(s, 78, 0, 41.5, g);
 }
 

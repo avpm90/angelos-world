@@ -123,6 +123,7 @@ function step(dt) {
   sun.intensity = 2.5 - rio.rain * 1.9; hemi.intensity = 1.55 - rio.rain * .55;
   scene.background.copy(skyClear).lerp(skyRain, rio.rain); scene.fog.color.copy(scene.background);
   const rg = regionOf(player.x, player.z); if (regionEl.textContent !== rg) regionEl.textContent = rg;
+  music.setTrack(rg === 'Rio de Janeiro' && !player.riding ? 'samba' : 'main');   // no Rio toca um sambinha
   terrain.update(t);
   if (player.moved && !hint.classList.contains('off')) hint.classList.add('off');
 
