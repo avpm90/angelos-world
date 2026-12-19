@@ -66,10 +66,10 @@ function samba(i, t, STEP) {
 const TRACKS = { main: { fn: main, step: 60 / 138 / 2, bar: 8 }, samba: { fn: samba, step: 60 / 100 / 4, bar: 16 } };
 let timer = null, step = 0, next = 0, cur = 'main', want = 'main';
 
-// Se houver um arquivo de áudio em public/sounds/ com o nome da trilha (ex.: samba.mp3), ele toca em loop
+// Se houver um arquivo de áudio em public/sounds/ com o nome da trilha (samba.mp3 para o Rio, main.mp3 para o resto do jogo), ele toca em loop
 // no lugar da versão em chiptune daquela trilha.
 const files = {};
-(async () => { for (const name of ['samba']) for (const ext of ['mp3', 'ogg', 'm4a', 'mp4', 'wav']) { try { const r = await fetch(`./sounds/${name}.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { const el = new Audio(`./sounds/${name}.${ext}`); el.loop = true; el.volume = 0; files[name] = el; break; } } catch { /* sem arquivo */ } } })();
+(async () => { for (const name of ['samba', 'main']) for (const ext of ['mp3', 'ogg', 'm4a', 'mp4', 'wav']) { try { const r = await fetch(`./sounds/${name}.${ext}`, { method: 'HEAD' }); if (r.ok && !(r.headers.get('content-type') || '').includes('html')) { const el = new Audio(`./sounds/${name}.${ext}`); el.loop = true; el.volume = 0; files[name] = el; if (timer && want === name) useFile(name); break; } } catch { /* sem arquivo */ } } })();
 let fadeT = null;
 function useFile(name) {
   const el = files[name], bus = audio.music;
@@ -85,7 +85,7 @@ export const music = {
   setTrack(name) { if (!TRACKS[name] || name === want) return; want = name; if (audio.ctx) useFile(name); },
   start() {
     if (timer || !audio.ctx) return;
-    step = 0; next = audio.ctx.currentTime + .12;
+    step = 0; next = audio.ctx.currentTime + .12; useFile(want);
     timer = setInterval(() => {
       while (next < audio.ctx.currentTime + .18) {
         if (want !== cur && step % TRACKS[cur].bar === 0) { cur = want; step = 0; }

@@ -3,3 +3,7 @@ Sons gravados pelo Angelo.
 croissant: grave a fala e salve aqui com o nome "croissant" e uma destas extensões:
   croissant.mp3  |  croissant.mp4  |  croissant.m4a  |  croissant.ogg  |  croissant.wav  |  croissant.webm
 O site toca esse arquivo quando alguém tira foto da Torre Eiffel. Se não houver arquivo, usa a voz do navegador.
+
+samba: música que toca no Rio. Salve aqui como samba.mp3 (ou .ogg, .m4a, .mp4, .wav).
+main: música de fundo do resto do jogo. Salve aqui como main.mp3 (mesmas extensões).
+Sem esses arquivos, o site toca as trilhas em chiptune feitas em código.
