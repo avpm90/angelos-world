@@ -5,6 +5,7 @@ import { box, at, mat, sign, clamp } from '../util.js';
 import { blockTile, addObstacle } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
+import { loadModel } from '../world/models.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -29,21 +30,15 @@ function miniAirport(scene, x0, z0, w, h, label) {
 
 /* ---------------- Europa: quatro pontos turísticos, lado a lado (desenhos próprios, bem simples) ---------------- */
 function colosseum(scene) {
-  const g = new THREE.Group(), stone = '#e3d3b4';
-  const ring = (rx, rz, ix, iz, a0, a1, y, h) => {
-    const s = new THREE.Shape(), n = 40;
-    for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rx, Math.sin(a) * rz); }
-    for (let i = n; i >= 0; i--) { const a = a0 + (a1 - a0) * i / n; s.lineTo(Math.cos(a) * ix, Math.sin(a) * iz); }
-    const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(geo, mat(stone)); m.castShadow = m.receiveShadow = true; m.position.y = y; g.add(m);
-  };
-  ring(3.5, 2.15, 2.5, 1.3, 0, Math.PI * 2, 0, 1.5);
-  ring(3.5, 2.15, 2.9, 1.65, Math.PI * .15, Math.PI * 1.25, 1.5, 1.0);     // o lado mais alto, que sobrou
-  const floor = at(cyl(1, 1, .06, '#d9c08a', 32), 0, .05, 0, g); floor.scale.set(2.5, 1, 1.3);
-  for (let i = 0; i < 26; i++) for (const y of [.42, 1.08, 1.95]) {
-    const a = i / 26 * Math.PI * 2; if (y > 1.5 && (a < Math.PI * .2 || a > Math.PI * 1.2)) continue;
-    const d = at(box(.3, .44, .12, '#6b5a44', .1), Math.cos(a) * 3.47, y, -Math.sin(a) * 2.13, g); d.rotation.y = a + Math.PI / 2; d.castShadow = false;
-  }
+  // Coliseu do estilo novo (modelo do Blender, public/models/coliseu.glb), no mesmo lugar e tamanho do antigo
+  const g = new THREE.Group();
+  loadModel('./models/coliseu.glb').then(m => {
+    m.traverse(o => { if (o.isMesh && /^praca/.test(o.name)) o.visible = false; });
+    const bb = new THREE.Box3(); m.traverse(o => { if (o.isMesh && o.visible) bb.expandByObject(o); });
+    const sz = bb.getSize(new THREE.Vector3()); m.scale.setScalar(7.2 / Math.max(sz.x, sz.z));
+    const bb2 = new THREE.Box3(); m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && o.visible) bb2.expandByObject(o); });
+    const c = bb2.getCenter(new THREE.Vector3()); m.position.set(-c.x, -bb2.min.y, -c.z); g.add(m);
+  });
   g.position.set(30, 0, 7.5); scene.add(g); return g;
 }
 function eiffel(scene) {

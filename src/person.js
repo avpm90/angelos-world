@@ -80,8 +80,8 @@ export function createPerson(o = {}) {
 
   // fone de ouvido (aparece quando a playlist está tocando)
   const phones = new THREE.Group(); phones.visible = false; head.add(phones);
-  { const band = mesh(new THREE.TorusGeometry(R * 1.12, .026, 8, 20, Math.PI), '#22252c'); band.position.set(0, cy, -.01); phones.add(band);
-    for (const sx of [-1, 1]) { const cup = at(sph(.085, '#22252c'), sx * R * 1.08, cy - .01, -.01, phones); cup.scale.set(.6, 1.1, 1.1); const dot = at(sph(.045, '#f2b134'), sx * R * 1.15, cy - .01, -.01, phones); dot.scale.set(.5, 1, 1); } }
+  { const band = mesh(new THREE.TorusGeometry(R * 1.2, .045, 8, 20, Math.PI), '#1db954'); band.position.set(0, cy, -.01); phones.add(band);
+    for (const sx of [-1, 1]) { const cup = at(sph(.13, '#1db954'), sx * R * 1.12, cy - .01, -.01, phones); cup.scale.set(.6, 1.1, 1.1); const dot = at(sph(.07, '#f2f2f2'), sx * R * 1.22, cy - .01, -.01, phones); dot.scale.set(.5, 1, 1); } }
 
   // cabelo: uma calota por cima da cabeça, inclinada para trás para aparecer a testa
   const st = o.hairStyle || 'short';

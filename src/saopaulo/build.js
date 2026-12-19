@@ -1,6 +1,7 @@
 // Modelos de São Paulo: aeroporto, aviãozinho, Pizza Tomate e a motoca de entrega. Tudo em código.
 import * as THREE from 'three';
 import { box, at, mat, sign } from '../util.js';
+import { loadModel } from '../world/models.js';
 
 const cyl = (rt, rb, h, color, seg = 18, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -60,39 +61,24 @@ export function buildPlane() {
 }
 
 export function buildPizzaria(scene) {
+  // Pizza Tomate: o tomatão (modelo do Blender, public/models/pizzatomate.glb) no mesmo lugar da pizzaria antiga.
   const g = new THREE.Group(); scene.add(g);
-  const x0 = 9.3, x1 = 14.7, zf = 56.4, zb = 59.7, h = 1.5, cx = 12;
-  at(box(x1 - x0, h + .2, zb - zf, '#f7ead0', .14), cx, h / 2 - .1, (zf + zb) / 2, g);
-  at(box(x1 - x0 + .06, .22, zb - zf + .06, '#c9483a', .06), cx, .11, (zf + zb) / 2, g);
-  at(box(x1 - x0 + .2, .2, zb - zf + .2, '#c9483a', .08), cx, h + .1, (zf + zb) / 2, g);
-  at(box(x1 - x0 - .3, .1, zb - zf - .3, '#e9dcc0', .04), cx, h + .22, (zf + zb) / 2, g);
-  // frente (norte, virada para a avenida): porta e vitrine com toldo
-  at(box(.74, 1.06, .1, '#7a3b24', .04), cx - 1.4, .53, zf - .02, g);
-  at(box(2.2, .7, .08, '#a8dcf2', .03, { roughness: .3 }), cx + .8, .85, zf - .02, g);
-  const awn = (z, dir) => { for (let i = 0; i < 8; i++) { const s = at(box(.6, .06, .62, i % 2 ? '#ffffff' : '#d8473a', .02), x0 + .5 + i * .63, 1.28, z + dir * .28, g); s.rotation.x = dir * .5; } };
-  awn(zf, -1);
-  // fundo (sul, o lado que a câmera vê): janela com toldo e floreira de manjericão
-  at(box(2.4, .62, .08, '#a8dcf2', .03, { roughness: .3 }), cx, .85, zb + .02, g);
-  at(box(.05, .62, .1, '#ffffff'), cx, .85, zb + .03, g);
-  awn(zb, 1);
-  at(box(2.5, .14, .2, '#8a5a36', .04), cx, .44, zb + .12, g);
-  for (let i = 0; i < 6; i++) at(ball(.1, '#4f9a4a'), cx - 1 + i * .4, .56, zb + .12, g);
-  // placa no telhado + tomatão
-  const sg = sign('PIZZA TOMATE', { w: 3.3, h: .62, bg: '#d8473a', fg: '#fff6e0', border: '#fff6e0', font: 'bold 50px Arial, sans-serif' });
-  at(sg, cx + .5, h + .78, 57.72, g); at(box(3.42, .74, .08, '#8a2a22', .03), cx + .5, h + .78, 57.67, g);
-  for (const dx of [-1.3, 1.3]) at(box(.08, .5, .08, '#6b7480'), cx + .5 + dx, h + .4, 57.65, g);
-  const tomato = at(ball(.5, '#e23d2e', { roughness: .45 }), x0 + .8, h + .72, 58.3, g); tomato.scale.set(1.08, .9, 1.08);
-  for (let i = 0; i < 5; i++) { const l = at(box(.34, .04, .11, '#3f8a45', .02), x0 + .8, h + 1.17, 58.3, g); l.rotation.y = i * Math.PI * 2 / 5; l.translateX(.13); l.rotation.z = -.25; }
-  at(cyl(.03, .04, .14, '#3f6a35', 6), x0 + .8, h + 1.24, 58.3, g);
-  // forninho a lenha: chaminé
-  at(cyl(.16, .2, .6, '#8a4a3a', 10), x1 - .7, h + .5, 59, g);
-
-  const mats = []; g.traverse(o => { if (o.isMesh) { o.material.transparent = true; mats.push(o.material); } });
+  const x0 = 9.3, x1 = 14.7, zf = 56.4, zb = 59.7, cx = 12, cz = (zf + zb) / 2;
+  const tomato = new THREE.Object3D();
+  const mats = [];
+  loadModel('./models/pizzatomate.glb').then(m => {
+    // o tomatão fica onde era o prédio; a placa fica virada para a câmera
+    const tom = () => { const b = new THREE.Box3(); m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && /^(tomate|gomo)/.test(o.name)) b.expandByObject(o); }); return b; };
+    const sz = tom().getSize(new THREE.Vector3());
+    m.scale.setScalar(5.2 / Math.max(sz.x, sz.z));
+    const bb2 = tom(), c = bb2.getCenter(new THREE.Vector3());
+    m.position.set(cx - c.x, -bb2.min.y, cz - c.z); g.add(m);
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
+  });
   let op = 1;
   return {
-    group: g, tomato, labelPos: new THREE.Vector3(cx, 3.3, 58), door: new THREE.Vector3(cx - 1.4, 0, zf),
+    group: g, tomato, labelPos: new THREE.Vector3(cx, 4.6, 58), door: new THREE.Vector3(cx - 1.4, 0, zf),
     update(dt, t, player) {
-      tomato.rotation.y = t * .6; tomato.position.y = h + .72 + Math.sin(t * 2) * .03;
       const hide = player.x > x0 - .6 && player.x < x1 + .6 && player.z > zf - 2.3 && player.z < zf + .2;
       op += ((hide ? .3 : 1) - op) * Math.min(1, dt * 8);
       for (const m of mats) m.opacity = op;
