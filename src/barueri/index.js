@@ -89,25 +89,60 @@ export function setupBarueri({ scene, ui, player }) {
     for (const w of suv.userData.wheels) w.rotation.x += st / .21;
     return d < .05;
   };
+  // visita da Maira: chega de SUV, a mãe sai e abraça, as duas entram em casa. Depois de 4 cliques na casa,
+  // saem, se despedem e a Maira vai embora de SUV para os EUA (e não volta mais)
+  const MEET_M = { x: 47.5, z: 70.7 }, MEET_MOM = { x: 46.7, z: 70.7 };
+  let knocks = 0, visited = false, suvBack = false, outLeg = 0, suvGone = false;
   function visitStep(dt, t, cam) {
     vt += dt;
+    const heartOver = (x, z) => { vheart.visible = true; const k = Math.min(1, vt * 4); vheart.scale.setScalar(.22 * k + Math.sin(vt * 8) * .01); vheart.position.set(x, 1.7 + Math.sin(vt * 3) * .05, z); vheart.quaternion.copy(cam.quaternion); };
     if (vs === 'in') { if (vdrive(VIN[vleg].x, VIN[vleg].z, 6, dt) && ++vleg >= VIN.length) { vs = 'stop'; vt = 0; sfx.honk(); } }
-    else if (vs === 'stop' && vt > .5) { vs = 'walk'; sis.n.x = VSTOP.x; sis.n.z = VSTOP.z - .7; sis.n.scale = .05; sfx.pop(); }
-    else if (vs === 'walk') { sis.n.scale = Math.min(1, sis.n.scale + dt * 5); if (sis.n.moveTo(48.6, 71.4, 1.8, dt)) { vs = 'talk'; vt = 0; sis.n.person.pose = 'talk'; sfx.heart(); vbubble = ui.bubble('The book is on the table', () => sis.n.headPos, { hold: 2.6, speed: 17, onChar: () => sfx.blip(1200), lift: 30 }); } }
-    else if (vs === 'talk') {
-      sis.n.faceTo(player, dt);
-      vheart.visible = true; const k = Math.min(1, vt * 4); vheart.scale.setScalar(.2 * k + Math.sin(vt * 8) * .01); vheart.position.set(sis.n.x, 1.6 + Math.sin(vt * 3) * .05, sis.n.z); vheart.quaternion.copy(cam.quaternion);
-      if (!ui.items.includes(vbubble) && vt > 1) { vs = 'back'; sis.n.person.pose = 'none'; vheart.visible = false; }
+    else if (vs === 'stop' && vt > .5) { vs = 'walk'; sis.n.x = VSTOP.x; sis.n.z = VSTOP.z - .7; sis.n.scale = .05; sfx.pop(); mstate = 'visit'; mom.n.x = DOOR.x; mom.n.z = DOOR.z; mom.n.scale = .05; outLeg = 0; suvGone = false; }
+    else if (vs === 'walk') {
+      sis.n.scale = Math.min(1, sis.n.scale + dt * 5); mom.n.scale = Math.min(1, mom.n.scale + dt * 5);
+      const a1 = sis.n.moveTo(MEET_M.x, MEET_M.z, 1.8, dt), a2 = mom.n.moveTo(MEET_MOM.x, MEET_MOM.z, 1.6, dt);
+      if (a1 && a2) { vs = 'hug'; vt = 0; sis.n.person.pose = mom.n.person.pose = 'hug'; sfx.heart(); vbubble = ui.bubble('The book is on the table', () => sis.n.headPos, { hold: 2.4, speed: 17, onChar: () => sfx.blip(1200), lift: 30 }); }
     }
-    else if (vs === 'back') { if (sis.n.moveTo(VSTOP.x, VSTOP.z - .7, 1.8, dt)) { sis.n.scale = Math.max(0, sis.n.scale - dt * 5); if (sis.n.scale === 0) { vs = 'out'; vleg = 0; cv = 0; } } }
-    else if (vs === 'out') { if (vdrive(VOUT[vleg].x, VOUT[vleg].z, 7, dt) && ++vleg >= VOUT.length) { vs = 'off'; suv.visible = false; } }
+    else if (vs === 'hug') {
+      sis.n.faceTo(mom.n, dt); mom.n.faceTo(sis.n, dt); heartOver((sis.n.x + mom.n.x) / 2, sis.n.z);
+      if (vt > 3.2 && !ui.items.includes(vbubble)) { vs = 'goIn'; vt = 0; sis.n.person.pose = mom.n.person.pose = 'none'; vheart.visible = false; cv = 0; }
+    }
+    else if (vs === 'goIn') {
+      // as duas entram em casa; o SUV vai embora vazio
+      const a1 = sis.n.moveTo(DOOR.x + .25, DOOR.z, 1.6, dt), a2 = mom.n.moveTo(DOOR.x - .2, DOOR.z, 1.5, dt);
+      if (a1) sis.n.scale = Math.max(0, sis.n.scale - dt * 5); if (a2) mom.n.scale = Math.max(0, mom.n.scale - dt * 5);
+      if (sis.n.scale === 0 && mom.n.scale === 0 && suvGone) { vs = 'home'; knocks = 0; sfx.pop(); }
+    }
+    else if (vs === 'callOut') {
+      // 4 cliques na casa: as duas saem para a despedida e o SUV volta para buscar a Maira
+      sis.n.scale = Math.min(1, sis.n.scale + dt * 5); mom.n.scale = Math.min(1, mom.n.scale + dt * 5);
+      sis.n.moveTo(MEET_M.x, MEET_M.z, 1.8, dt); mom.n.moveTo(MEET_MOM.x, MEET_MOM.z, 1.6, dt);
+      if (vt > 1.2 && !vbubble) { sis.n.person.pose = mom.n.person.pose = 'wave'; vbubble = ui.bubble('Bye bye! Off to the USA!', () => sis.n.headPos, { hold: 2.2, speed: 0, lift: 30 }); ui.bubble('Bye, honey!', () => mom.n.headPos, { hold: 2.2, speed: 0 }); sfx.bye(); }
+      if (suvBack && vdrive(VIN[vleg].x, VIN[vleg].z, 6, dt) && ++vleg >= VIN.length) suvBack = false;
+      if (!suvBack && vt > 3.4) { vs = 'board'; vt = 0; sis.n.person.pose = mom.n.person.pose = 'none'; }
+    }
+    else if (vs === 'board') {
+      mom.n.faceTo(sis.n, dt);
+      if (sis.n.moveTo(VSTOP.x, VSTOP.z - .7, 1.8, dt)) { sis.n.scale = Math.max(0, sis.n.scale - dt * 5); if (sis.n.scale === 0) { vs = 'leave'; vleg = 0; cv = 0; vt = 0; sfx.honk(); rack.visible = true; } }
+    }
+    else if (vs === 'leave') {
+      if (suv.visible && vdrive(VOUT[vleg].x, VOUT[vleg].z, 7, dt) && ++vleg >= VOUT.length) { suv.visible = false; rack.visible = false; }
+      // a mãe volta para dentro
+      if (mom.n.moveTo(DOOR.x, DOOR.z, 1.5, dt)) { mom.n.scale = Math.max(0, mom.n.scale - dt * 5); if (mom.n.scale === 0 && !suv.visible) { vs = 'off'; mstate = 'home'; visited = true; } }
+    }
+    // SUV vazio indo embora enquanto as duas entram
+    if ((vs === 'goIn' || vs === 'home') && !suvGone) { if (vdrive(VOUT[outLeg].x, VOUT[outLeg].z, 7, dt) && ++outLeg >= VOUT.length) { suv.visible = false; suvGone = true; } }
   }
   const family = {
     // depois do abraço: clique na casa chama a mãe; clique no pai faz ele acenar
-    momOut() { if (fs === 'after' && mstate === 'home') { mstate = 'out'; mom.n.x = DOOR.x; mom.n.z = DOOR.z; mom.n.scale = .05; sfx.pop(); } },
+    momOut() {
+      // com a Maira em casa: cada clique é uma batida na porta; na 4ª as duas saem para a despedida
+      if (vs === 'home') { knocks++; sfx.pop(); if (knocks >= 4) { vs = 'callOut'; vt = 0; vbubble = null; sis.n.x = mom.n.x = DOOR.x; sis.n.z = mom.n.z = DOOR.z; sis.n.scale = mom.n.scale = .05; suvBack = true; vleg = 0; cv = 0; suv.visible = true; suv.position.set(VIN[0].x, 0, VIN[0].z - 6); suv.rotation.y = 0; } return; }
+      if (fs === 'after' && mstate === 'home') { mstate = 'out'; mom.n.x = DOOR.x; mom.n.z = DOOR.z; mom.n.scale = .05; sfx.pop(); }
+    },
     dadWave() { if (fs === 'after' && ms2 === 'stand') { ms2 = 'wave'; dtt = 0; dad.n.person.pose = 'wave'; ui.bubble('Hi, son!', () => dad.n.headPos, { hold: 1.6, speed: 0 }); } },
-    visit() { if (fs !== 'after' || vs !== 'off' || cs !== 'off') return; vs = 'in'; vleg = 0; cv = 0; vt = 0; rack.visible = false; suv.visible = true; suv.position.set(VIN[0].x, 0, VIN[0].z - 6); suv.rotation.y = 0; },
-    get state() { return fs; },
+    visit() { if (visited || fs !== 'after' || vs !== 'off' || cs !== 'off' || mstate !== 'home') return; vs = 'in'; vleg = 0; cv = 0; vt = 0; rack.visible = false; suv.visible = true; suv.position.set(VIN[0].x, 0, VIN[0].z - 6); suv.rotation.y = 0; },
+    get state() { return fs; }, get visitState() { return vs; },
     update(dt, t, cam) {
       ft += dt;
       invite.visible = fs === 'idle';

@@ -74,33 +74,33 @@ function jangada(sailColor, stripe) {
 export function setupNE2({ scene, ui, player }) {
   const g = new THREE.Group(); scene.add(g);
   /* Aracaju */
-  const cr = crab(); at(cr.g, 15.5, 0, 33.4, g); cr.g.rotation.y = -.15; addObstacle(15.5, 33.4, 1.15);
-  const ar = arches(); at(ar, 8.6, 0, 33.6, g); for (let i = 0; i < 5; i++) addObstacle(8.6 + i * 1.3, 33.6, .5);
-  for (const [x, z, s] of [[7.2, 32.6, .9], [19.2, 33.9, 1.05], [12.2, 34.4, .85], [23.5, 33.6, 1]]) palm(g, x, z, s);
-  g.add(umbrella(21.6, 33.2, '#ffd95a')); at(box(.7, .02, 1.3, '#e45d8f', .01), 22.5, .01, 33.6, g);   // guarda-sol e canga na praia de Atalaia
-  ui.label('Aracaju · Orla de Atalaia', new THREE.Vector3(13.5, 3.2, 33), { range: 11 });
+  const cr = crab(); at(cr.g, 15.5, 0, 23.4, g); cr.g.rotation.y = -.15; addObstacle(15.5, 23.4, 1.15);
+  const ar = arches(); at(ar, 8.6, 0, 23.6, g); for (let i = 0; i < 5; i++) addObstacle(8.6 + i * 1.3, 23.6, .5);
+  for (const [x, z, s] of [[7.2, 22.6, .9], [19.2, 23.9, 1.05], [12.2, 24.4, .85], [23.5, 23.6, 1]]) palm(g, x, z, s);
+  g.add(umbrella(21.6, 23.2, '#ffd95a')); at(box(.7, .02, 1.3, '#e45d8f', .01), 22.5, .01, 23.6, g);   // guarda-sol e canga na praia de Atalaia
+  ui.label('Aracaju · Orla de Atalaia', new THREE.Vector3(13.5, 3.2, 23), { range: 11 });
   /* Porto de Galinhas (lado de cima da rua) */
-  const ck = chicken(); at(ck.g, 48.6, 0, 26.4, g); ck.g.rotation.y = -.35; addObstacle(48.6, 26.4, .6);
+  const ck = chicken(); at(ck.g, 45.6, 0, 16.4, g); ck.g.rotation.y = -.35; addObstacle(45.6, 16.4, .6);
   const j1 = jangada('#e23d2e', '#ffd95a'), j2 = jangada('#3b82c4', '#ffffff'), j3 = jangada('#ffd95a', '#4bb35a');
-  at(j1, 51.6, 0, 25.4, g); j1.rotation.y = Math.PI / 2 + .25; addObstacle(51.6, 25.4, .8);
-  at(j2, 47.4, -.28, 20.6, g); j2.rotation.y = Math.PI / 2 - .2;
-  at(j3, 53.2, -.28, 20.9, g); j3.rotation.y = Math.PI / 2 + .35;
+  at(j1, 48.6, 0, 15.4, g); j1.rotation.y = Math.PI / 2 + .25; addObstacle(48.6, 15.4, .8);
+  at(j2, 44.4, -.28, 10.6, g); j2.rotation.y = Math.PI / 2 - .2;
+  at(j3, 50.2, -.28, 10.9, g); j3.rotation.y = Math.PI / 2 + .35;
   // recife em volta das piscinas naturais e peixinhos nadando dentro
   // pedrinhas do recife na borda das piscinas
   // piscinas naturais: pedrinhas do recife na água rasa, com peixinhos dentro
-  for (const [x, z, r] of [[49.2, 22.4, .22], [50.0, 22.2, .18], [50.8, 22.3, .24], [51.4, 22.8, .2], [49.0, 23.5, .16], [51.5, 23.6, .22], [52.6, 22.3, .2], [53.4, 22.2, .17], [54.0, 22.7, .22], [52.4, 23.4, .18], [53.9, 23.6, .2]]) { const rk = at(ball(r, '#9c8a6e', { roughness: .95 }), x, -.2, z, g); rk.scale.set(1.3, .5, 1.1); }
-  const fish = [[50.2, 22.9, '#ffd95a'], [50.6, 23.1, '#3b82c4'], [53.1, 22.9, '#ff7a3d'], [53.0, 23.2, '#e45d8f']].map(([x, z, c], i) => {
+  for (const [x, z, r] of [[46.2, 12.4, .22], [47, 12.2, .18], [47.8, 12.3, .24], [48.4, 12.8, .2], [46, 13.5, .16], [48.5, 13.6, .22], [49.6, 12.3, .2], [50.4, 12.2, .17], [51, 12.7, .22], [49.4, 13.4, .18], [50.9, 13.6, .2]]) { const rk = at(ball(r, '#9c8a6e', { roughness: .95 }), x, -.2, z, g); rk.scale.set(1.3, .5, 1.1); }
+  const fish = [[47.2, 12.9, '#ffd95a'], [47.6, 13.1, '#3b82c4'], [50.1, 12.9, '#ff7a3d'], [50, 13.2, '#e45d8f']].map(([x, z, c], i) => {
     const f = new THREE.Group(); at(box(.16, .06, .08, c), 0, 0, 0, f); const tail = at(box(.06, .06, .1, c), -.1, 0, 0, f); tail.rotation.y = .6;
     at(f, x, -.22, z, g); return { f, x, z, ph: i * 1.7 };
   });
-  for (const [x, z, s] of [[46.6, 27.6, 1], [53.6, 27.4, .95], [47.2, 24.5, .85]]) palm(g, x, z, s);
-  ui.label('Porto de Galinhas', new THREE.Vector3(50.5, 3.0, 26), { range: 11 });
+  for (const [x, z, s] of [[43.6, 17.6, 1], [50.6, 17.4, .95], [44.2, 14.5, .85]]) palm(g, x, z, s);
+  ui.label('Porto de Galinhas', new THREE.Vector3(47.5, 3.0, 16), { range: 11 });
 
   let clack = 0, crow = 0;
   return {
     targets: [
-      { group: cr.g, to: { x: 15.5, z: 31.5 }, onClick: () => { if (clack <= 0) { clack = 1.4; sfx.snip(); } } },
-      { group: ck.g, to: { x: 48.6, z: 27.6 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.crow(); } } },
+      { group: cr.g, to: { x: 15.5, z: 21.5 }, onClick: () => { if (clack <= 0) { clack = 1.4; sfx.snip(); } } },
+      { group: ck.g, to: { x: 45.6, z: 17.6 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.crow(); } } },
     ],
     update(dt, t) {
       // garras abrem e fecham devagar sempre; clicou, fazem "snip snip" rápido

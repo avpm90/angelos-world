@@ -149,10 +149,10 @@ function buildApartment() {
 }
 
 export function setupSorocaba({ scene, ui, player, girl }) {
-  const tower = buildTower(); tower.position.set(60.5, 0, 87); scene.add(tower);
+  const tower = buildTower(); tower.position.set(60.5, 0, 99); scene.add(tower);
   const apt = buildApartment(); scene.add(apt.g); scene.add(apt.voidG);
-  ui.label('Sorocaba · home', new THREE.Vector3(60.5, 7.4, 87), { range: 14 });
-  const TOWER_DOOR = { x: 60.5, z: 90.6 }, IN_DOOR = { x: (X(155) + X(218)) / 2, z: 100.2 };
+  ui.label('Sorocaba · home', new THREE.Vector3(60.5, 7.4, 99), { range: 14 });
+  const TOWER_DOOR = { x: 60.5, z: 102.6 }, IN_DOOR = { x: (X(155) + X(218)) / 2, z: 100.2 };
   const inside = () => player.x < 25 && player.z > 82;
   /* ---------- paredes e móveis duros + caminho fino lá dentro ---------- */
   const AX0 = 5, AZ0 = 88, AX1 = 18, AZ1 = 101;
@@ -205,8 +205,8 @@ export function setupSorocaba({ scene, ui, player, girl }) {
 
   /* ---------- sedan Barueri ⇄ Sorocaba ---------- */
   const car = buildSedan(); scene.add(car);
-  const PARK = { A: { x: 42.9, z: 71.8, ry: Math.PI / 2, drop: { x: 43.0, z: 70.6 } }, B: { x: 57.8, z: 92.45, ry: Math.PI / 2, drop: { x: 57.8, z: 91.3 } } };
-  const toB = [[44.6, 73.55], [52.5, 73.55], [52.5, 92.45], [PARK.B.x, PARK.B.z]], toA = [[52.5, 92.45], [52.5, 73.55], [44.6, 73.55], [PARK.A.x, PARK.A.z]];
+  const PARK = { A: { x: 42.9, z: 71.8, ry: Math.PI / 2, drop: { x: 43.0, z: 70.6 } }, B: { x: 57.8, z: 104.45, ry: Math.PI / 2, drop: { x: 57.8, z: 103.3 } } };
+  const toB = [[44.6, 73.55], [52.5, 73.55], [52.5, 104.45], [PARK.B.x, PARK.B.z]], toA = [[52.5, 104.45], [52.5, 73.55], [44.6, 73.55], [PARK.A.x, PARK.A.z]];
   let here = 'A', cs = 'park', path = null, leg = 0, v = 0, want = false, eng = null;
   const parkAt = p => { car.position.set(p.x, 0, p.z); car.rotation.y = p.ry; };
   parkAt(PARK.A);
