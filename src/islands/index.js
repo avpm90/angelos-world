@@ -41,7 +41,7 @@ function colosseum(scene) {
     const bb2 = new THREE.Box3(); m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh && o.visible) bb2.expandByObject(o); });
     const c = bb2.getCenter(new THREE.Vector3()); m.position.set(-c.x, -bb2.min.y, -c.z); g.add(m);
   });
-  g.position.set(30, 0, 7.5); scene.add(g); return g;
+  g.position.set(32.5, 0, 7.5); scene.add(g); return g;
 }
 function eiffel(scene) {
   const g = new THREE.Group(), iron = '#7d6b57';
@@ -75,7 +75,7 @@ function guell(scene) {
   for (let i = 0; i < 5; i++) at(cyl(.14, .16, 1.3, '#efe6d2', 10), .4 + i * .6, .65, -1.5, g);
   at(box(3.3, .22, 1.3, '#efe6d2', .08), 1.6, 1.4, -1.5, g);
   for (let i = 0; i < 12; i++) at(ball(.11, tiles[i % 7]), .15 + i * .265, 1.56, -.92, g);
-  g.position.set(63.5, 0, 17.6); scene.add(g); return g;   // Barcelona, lado de baixo da rua
+  g.scale.z = -1; g.position.set(71, 0, 17.4); scene.add(g); return g;   // Barcelona, lado de baixo da rua: o mesmo parque, espelhado de frente para a rua
 }
 function palace(scene) {
   const g = new THREE.Group(), stone = '#e9e1cf';
@@ -103,13 +103,13 @@ function palace(scene) {
     at(gd, sx * 1.35, 0, 2.75, g);
   }
   g.userData.flag = flag;
-  g.position.set(76, 0, 7.1); scene.add(g); return g;   // Inglaterra: no fim da ilha
+  g.position.set(85, 0, 7.1); scene.add(g); return g;   // Inglaterra: no fim da ilha
 }
 
 const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand', 'Grand-Place', 'Casa Batlló'];
 export const ISLAND_PLACES = SKIP;
 
-export function setupIslands({ scene, ui, player, plane, tata }) {
+export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const euAir = miniAirport(scene, 14, 3, 6, 5, 'AIRPORT'), neAir = miniAirport(scene, 20, 24, 6, 4, 'AIRPORT');
   // portas dos fundos/lado e caminho calçado até o avião (ninguém anda na grama)
@@ -130,22 +130,22 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
 
   /* ================= Europa ================= */
   const marks = [
-    { key: 'colosseum', g: colosseum(scene), name: 'Colosseum · Rome', at: [30, 4.2, 7.5] },
+    { key: 'colosseum', g: colosseum(scene), name: 'Colosseum · Rome', at: [32.5, 4.2, 7.5] },
     { key: 'eiffel', g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [17, 6.7, 17.6] },
-    { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [63.5, 4.6, 17.6] },
-    { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [76, 5.2, 7.1] },
-    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [40.5, 5.6, 6.6] },
-    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [51, 6.2, 6.0] },
-    { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [51, 8.3, 19.5] },
-    { key: 'batllo', g: batllo(scene), name: 'Casa Batlló · Barcelona', at: [63.5, 7.0, 6.4] },
+    { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [71, 4.6, 17.4] },
+    { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [85, 5.2, 7.1] },
+    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [43, 5.6, 6.6] },
+    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [55.6, 6.2, 6.0] },
+    { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [55.6, 8.3, 19.5] },
+    { key: 'batllo', g: batllo(scene), name: 'Casa Batlló · Barcelona', at: [71, 7.0, 6.4] },
   ];
-  const e2 = setupEurope2({ scene, ui, player });
+  const e2 = setupEurope2({ scene, ui, player, girl });
   for (const m of marks) {
     ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
     // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)
     let bb = new THREE.Box3().setFromObject(m.g);
     // o Coliseu novo carrega depois (modelo do Blender): usa o tamanho dele direto, para o clique funcionar
-    if (m.key === 'colosseum') bb = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(30, 1.6, 7.5), new THREE.Vector3(7.4, 3.2, 6.2));
+    if (m.key === 'colosseum') bb = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(32.5, 1.6, 7.5), new THREE.Vector3(7.4, 3.2, 6.2));
     const size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     m.hit = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshBasicMaterial({ visible: false })); m.hit.position.copy(c); scene.add(m.hit);
     m.pos = new THREE.Vector3(m.at[0], 2.4, m.at[2]);
@@ -158,7 +158,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   for (let i = 0; i < 9; i++) { const s = at(ball(i === 0 ? .15 : .14 - Math.abs(i - 3) * .012, tiles[i % 7]), 0, .13, -i * .17, liz); segs.push(s); }
   for (const sx of [-1, 1]) { at(ball(.04, '#1d2433'), sx * .08, .22, .08, liz); for (const z of [-.25, -.85]) at(ball(.06, '#ffd95a'), sx * .19, .06, z, liz); }
   liz.scale.setScalar(1.5); liz.visible = false; scene.add(liz);
-  const lizRoute = [[65.1, 15.4], [65.1, 13.6], [59, 13.6], [59, 12.6], [68, 12.6], [68, 13.6], [65.1, 13.6], [65.1, 15.4]];
+  const lizRoute = [[72.6, 15.4], [72.6, 13.6], [66.5, 13.6], [66.5, 12.6], [75.5, 12.6], [75.5, 13.6], [72.6, 13.6], [72.6, 15.4]];
   let lizLeg = 0, lizT = 0;
   const swords = marks[3].g.userData.swords;
   let photo = null, gate = 0, cool = 0;
@@ -195,7 +195,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
           if (k === 'duomo') sfx.bell();
           if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
-          if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(76, 1.9, 10), { hold: 1.4, speed: 0 }); }
+          if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(85, 1.9, 10), { hold: 1.4, speed: 0 }); }
         }
         if (photo.t > 1.5) {
           if (photo.m.key === 'palace') ui.bubble('The book is on the table', () => headPos.set(player.x, player.y + 1.25, player.z), { hold: 2.2, speed: 17, onChar: () => sfx.blip(620) });

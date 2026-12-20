@@ -66,7 +66,7 @@ const hq = setupSeedsHQ({ scene, player });
 for (const [t, x, y, z] of [['Home', 46.5, 3.0, 67.7], ['WoodPecker', 54, 3.6, 67.4], ['Oxford Institute', 35.6, 5.2, 73.5], ['Pizza Tomate', 12, 5.4, 58], ['Airport', 9, 3.2, 46.6], ['Seeds HQ', 46.5, 5.6, 45.1], ['Storage Unit', 47, 2.7, 58]])
   ui.label(t, new THREE.Vector3(x, y, z), { range: 12 });
 const rio = setupRio({ scene, ui, player });
-const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: saopaulo.girl.npc });
+const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: saopaulo.girl.npc, girl: saopaulo.girl });
 const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');

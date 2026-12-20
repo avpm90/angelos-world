@@ -44,7 +44,7 @@ export function createPerson(o = {}) {
   // câmera fotográfica na mão (aparece na pose 'photo')
   const camera = new THREE.Group();
   camera.add(mesh(new THREE.BoxGeometry(.17, .11, .08), '#22252c')); const lens = mesh(new THREE.CylinderGeometry(.04, .045, .07, 12), '#5a6272'); lens.rotation.x = Math.PI / 2; lens.position.z = .07; camera.add(lens);
-  camera.position.set(0, -.36, .05); camera.rotation.x = 1.9; camera.visible = false; arms[1].add(camera);
+  camera.position.set(0, -.36, .05); camera.rotation.x = 1.9; camera.visible = false; arms[0].add(camera);   // mão direita (a esquerda segura a Tata)
 
   if (o.backpack) { const b = at(cap(.13, .1, o.backpack), 0, .47, -.19, body); b.scale.set(1.15, 1, .7); }
 
@@ -136,7 +136,9 @@ export function createPerson(o = {}) {
       else if (P.pose === 'wave') { az[1] = 2.55 + Math.sin(P.t * 13) * .32; ax[1] = 0; hx = -.05; }
       else if (P.pose === 'holdR') { az[1] = .6; ax[1] = sw * .25; }      // de mãos dadas (braço do lado +x)
       else if (P.pose === 'holdL') { az[0] = -.6; ax[0] = -sw * .25; }
-      else if (P.pose === 'photo') { ax[1] = -1.9; az[1] = -.3; hx = -.08; }   // levanta a câmera na frente do rosto
+      else if (P.pose === 'photo') { ax[0] = -1.9; az[0] = .3; hx = -.08; if (P.holding) { az[1] = .6; ax[1] = 0; } }   // câmera na mão direita; a esquerda continua segurando a Tata
+      else if (P.pose === 'eatR') { ax[0] = -2.25 + Math.sin(P.t * 9) * .18; az[0] = .5; if (P.holding) { az[1] = .6; ax[1] = 0; } }   // come com a direita
+      else if (P.pose === 'eatL') { ax[1] = -2.25 + Math.sin(P.t * 9) * .18; az[1] = -.5; if (P.holding) { az[0] = -.6; ax[0] = 0; } }   // come com a esquerda
       else if (P.pose === 'play') { ax = [-1.15 + Math.sin(P.t * 11) * .08, -1.15 + Math.cos(P.t * 13) * .08]; az = [.35, -.35]; }   // controle na mão
       else if (P.pose === 'talk') { ax[1] = -1.1 + Math.sin(P.t * 6) * .12; hx = Math.sin(P.t * 9) * .04; }
       for (let i = 0; i < 2; i++) {
