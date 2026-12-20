@@ -193,7 +193,8 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
         if (!photo.fx && photo.t > .95) {
           photo.fx = true; const k = photo.m.key;
           if (k === 'colosseum') sfx.swords();
-          if (k === 'duomo' || k === 'bigben') sfx.bell();
+          if (k === 'duomo') sfx.landmark('milan');
+          if (k === 'bigben') sfx.landmark('bigben');
           if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
           if (k === 'palace') { gate = 4.2; sfx.swords(true); ui.bubble('No, no!', () => marks[3].pos.set(185, 1.9, 10), { hold: 1.4, speed: 0 }); }
