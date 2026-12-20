@@ -398,7 +398,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
       const inWater = tile(Math.floor(player.x), Math.floor(player.z)) === 'shallow';   // na água rasa: roupa de banho
       // no Nordeste: roupa de banho o tempo todo; ao entrar no aeroporto para voar, volta a roupa normal
-      void inWater; const look = beach.in() && !player.riding && (fs === 'idle' || fs === 'menu') ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
+      void inWater; const look = api.matrix ? 'matrix' : beach.in() && !player.riding && (fs === 'idle' || fs === 'menu') ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
       if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }
     },
   };

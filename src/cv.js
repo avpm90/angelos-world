@@ -71,7 +71,7 @@ export function setupCV({ onOpen, onClose } = {}) {
   const api = {
     get open() { return root.classList.contains('on'); },
     show() { document.body.classList.add('cvopen'); root.classList.add('on'); root.scrollTop = 0; if (location.hash !== '#cv') history.replaceState(null, '', '#cv'); onOpen && onOpen(); },
-    hide() { document.body.classList.remove('cvopen'); root.classList.remove('on'); setMatrix(false); history.replaceState(null, '', location.pathname + location.search); onClose && onClose(); },
+    hide() { const wasMatrix = root.classList.contains('matrix'); document.body.classList.remove('cvopen'); root.classList.remove('on'); setMatrix(false); history.replaceState(null, '', location.pathname + location.search); onClose && onClose(wasMatrix); },
     setMatrix,
   };
   root.querySelector('#cvClose').onclick = api.hide;

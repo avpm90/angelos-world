@@ -23,6 +23,7 @@ import { applyStyle } from './styles.js';
 import { setupFX } from './fx.js';
 import { setupDayNight } from './daynight.js';
 import { setupHints } from './hints.js';
+import { setupMatrix } from './matrix.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -149,7 +150,9 @@ function begin() {
   ui.enabled = true; player.enabled = true;
 }
 // CV simples: sempre a um clique (no HUD, na tela inicial, ou pelo endereço terminando em #cv)
-const cv = setupCV({ onOpen() { player.keys.clear(); player.cvPause = true; }, onClose() { player.cvPause = false; } });
+// saiu do CV com o Matrix ligado: o mundo vira Matrix e aparece um agente para a briga
+const matrix = setupMatrix({ scene, player, girl: saopaulo.girl, islands });
+const cv = setupCV({ onOpen() { player.keys.clear(); player.cvPause = true; }, onClose(wasMatrix) { player.cvPause = false; if (wasMatrix && player.enabled) matrix.start(); } });
 document.getElementById('cvBtn').addEventListener('click', e => { cv.show(); e.currentTarget.blur(); });
 // mapa com a história do Angelo
 const map = setupMap({ renderer, scene, canvas, onOpen() { player.keys.clear(); player.cvPause = true; }, onClose() { player.cvPause = false; } });
@@ -212,6 +215,7 @@ function step(dt) {
   rio.update(dt, t);
   islands.update(dt, t); soro.update(dt, t);
   hints && hints.update(dt, t);
+  matrix.update(dt, t);
   // tempo: fecha quando chove no Cristo
   dayNight.update(dt, skyClear);
   // dentro do apartamento e da Casa Batlló a luz está acesa: lá dentro continua claro mesmo de noite

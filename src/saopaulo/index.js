@@ -40,6 +40,12 @@ export function setupSaoPaulo({ scene, ui, player }) {
         tata.person.pose = dist(player, tata) < 5 ? 'wave' : 'none';
         if (dist(player, tata) < 7) tata.faceTo(player, dt); else tata.face(0, dt, 4);
         if (player.enabled && dist(player, tata) < 1.3) { ts = 'with'; tt = 0; sfx.heart(); heart.visible = true; }
+      } else if (ts === 'with' && girl.fightPos) {
+        // modo Matrix: solta a mão dele e vai brigar com o agente dela
+        const F = girl.fightPos; tata.tilt = 0; tata.lift = 0; tata.person.holding = player.person.holding = false;
+        if (Math.hypot(F.x - tata.x, F.z - tata.z) > .9) tata.moveTo(F.x, F.z, 2.6, dt); else tata.faceTo(F, dt);
+        if (tata.person.pose !== 'punch') tata.person.pose = 'none';
+        tata.update(dt); return;
       } else if (ts === 'with' && girl.walk) {
         tata.tilt = 0; tata.lift = 0; tata.person.pose = 'none'; tata.person.holding = player.person.holding = false;
         tata.moveTo(girl.walk.x, girl.walk.z, 2.4, dt); tata.update(dt); return;

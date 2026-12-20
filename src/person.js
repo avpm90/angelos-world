@@ -17,7 +17,7 @@ export function createPerson(o = {}) {
   const body = new THREE.Group(); root.add(body);
 
   // pernas
-  const shoes = [];
+  const shoes = [], coatParts = []; let scarfRef = null;
   const legs = [-1, 1].map(sx => {
     const pivot = at(new THREE.Group(), sx * .085, .3, 0, body);
     legMeshes.push(at(cap(.07, .13, o.pants || '#3f5d86'), 0, -.12, 0, pivot));
@@ -39,7 +39,7 @@ export function createPerson(o = {}) {
     const pivot = at(new THREE.Group(), sx * .235, .6, 0, body);
     tops.push(at(cap(.062, .05, shirt), 0, -.05, 0, pivot));
     skinParts.push(at(cap(.048, .14, skin), 0, -.17, 0, pivot), at(sph(.058, skin), 0, -.3, 0, pivot));
-    if (o.coat) { const sl = at(cap(.066, .2, o.coat), 0, -.13, 0, pivot); sl.visible = false; winter.push(sl); }
+    if (o.coat) { const sl = at(cap(.066, .2, o.coat), 0, -.13, 0, pivot); sl.visible = false; winter.push(sl); coatParts.push(sl); }
     return pivot;
   });
   // câmera fotográfica na mão (aparece na pose 'photo')
@@ -60,6 +60,7 @@ export function createPerson(o = {}) {
     for (const sx of [-1, 1]) { const l = at(sph(.052, '#14161c', { roughness: .25 }), sx * .088, cy + .02, .2, gl); l.scale.set(1.1, .85, .45); }
     at(mesh(new THREE.BoxGeometry(.1, .018, .02), '#14161c'), 0, cy + .035, .215, gl); head.add(gl);
     for (const m of [c, sc, gl]) { m.visible = false; winter.push(m); }
+    coatParts.push(c); scarfRef = sc;
   }
   const eyes = [-1, 1].map(sx => { const e = at(sph(.03, o.eyes || '#3a2417', { roughness: .3 }), sx * .088, cy + .02, .203, head); e.scale.set(1, 1.25, .5); return e; });
   for (const sx of [-1, 1]) { const b = at(cap(.012, .055, hair), sx * .088, cy + .09, .198, head); b.rotation.z = Math.PI / 2 + sx * .12; }
@@ -111,7 +112,8 @@ export function createPerson(o = {}) {
     // descalço: o tênis vira pezinho (cor da pele, menor)
     barefoot(on) { for (const sh of shoes) { sh.material.color.set(on ? skin : (o.shoes || '#2c2f36')); sh.scale.set(on ? .7 : .95, on ? .5 : .6, on ? 1.1 : 1.45); } },
     outfit(name) {
-      for (const m of winter) m.visible = name === 'europe';
+      for (const m of winter) m.visible = name === 'europe' || (name === 'matrix' && m !== scarfRef);
+      for (const m of coatParts) m.material.color.set(name === 'matrix' ? '#121316' : (o.coat || '#2f3a4f'));
       P.beach = name === 'beach'; for (const m of swim) m.visible = P.beach; if (skirt) skirt.visible = !P.beach;
       P.sunburn(P.burn);
     },
@@ -138,6 +140,7 @@ export function createPerson(o = {}) {
       let ax = [-sw * .9, sw * .9], az = [0, 0], hx = 0;
       if (P.pose === 'hug') { ax = [-1.35, -1.35]; az = [.55, -.55]; hx = .12; }
       else if (P.pose === 'bike') { ax = [-1.15, -1.15]; az = [.15, -.15]; }
+      else if (P.pose === 'punch') { ax = [-1.6, -.5]; az = [0, -.2]; }
       else if (P.pose === 'wave') { az[1] = 2.55 + Math.sin(P.t * 13) * .32; ax[1] = 0; hx = -.05; }
       else if (P.pose === 'holdR') { az[1] = .6; ax[1] = sw * .25; }      // de mãos dadas (braço do lado +x)
       else if (P.pose === 'holdL') { az[0] = -.6; ax[0] = -sw * .25; }
