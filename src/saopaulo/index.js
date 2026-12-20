@@ -42,6 +42,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
         if (player.enabled && dist(player, tata) < 1.3) { ts = 'with'; tt = 0; sfx.heart(); heart.visible = true; }
       } else if (ts === 'with') {
         // anda ao lado dele, de mãos dadas (e entra no ônibus junto)
+        if (player.lying && player.lying.tata && player.lying.tata.walk) { const M = player.lying.tata; tata.tilt = 0; tata.lift = 0; tata.person.pose = 'none'; tata.person.holding = player.person.holding = false; tata.moveTo(M.x, M.z, 2.2, dt); tata.update(dt); return; }
         if (player.lying) { const L = player.lying, M = L.tata || {}; tata.x = M.x ?? L.mx ?? L.x + 1.15; tata.z = M.z ?? L.mz ?? L.z; tata.heading = M.heading ?? L.heading ?? 0; tata.tilt = M.tilt ?? L.tilt ?? -1.25; tata.lift = M.lift ?? L.lift ?? .34; tata.person.pose = M.pose || L.pose || 'none'; if (player.person.pose.startsWith('hold')) player.person.pose = 'none'; tata.update(dt); return; }
         tata.tilt = 0; tata.lift = 0;
         // no abraço da família ela fica na frente dele (embaixo na tela), abraçando também

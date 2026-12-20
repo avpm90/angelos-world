@@ -75,7 +75,7 @@ const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => x > 146 && x < 182 && z > 39 && z < 61 ? 'Casa Batlló · ' + (islands.bat ? islands.bat.floorName : 'Barcelona') : z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
-setupHints({ ui, player, regionOf });   // botão de dica
+const hints = setupHints({ ui, player, regionOf, scene, homeNono: soro.nono });   // botão de dica: o Nono aparece e fala
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -209,6 +209,7 @@ function step(dt) {
   hq.update(dt, t);
   rio.update(dt, t);
   islands.update(dt, t); soro.update(dt, t);
+  hints && hints.update(dt, t);
   // tempo: fecha quando chove no Cristo
   dayNight.update(dt, skyClear);
   sun.intensity = (SUN - rio.rain * 2.4) * (1 - dayNight.night * .72); hemi.intensity = (HEMI - rio.rain * .35) * (1 - dayNight.night * .5);

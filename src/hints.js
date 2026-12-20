@@ -1,3 +1,6 @@
+import * as THREE from 'three';
+import { buildNono } from './sorocaba/nono.js';
+import { sfx } from './audio/audio.js';
 // Botão de dica: para quem não sabe o que fazer. Cada clique mostra a próxima dica do lugar onde o bonequinho está.
 const HINTS = {
   'Barueri · hometown': [
@@ -38,7 +41,7 @@ const HINTS = {
   'Home · Sorocaba': [
     'Sit on the sofa to pick a game. Some can really be played!',
     'Lie down on the bed for a rest.',
-    'Click Nono, the little blue friend.',
+    'Click me! I live here. luv u',
   ],
   Sorocaba: [
     'Go into the building to visit the apartment.',
@@ -50,11 +53,13 @@ const HINTS = {
   ],
 };
 
-export function setupHints({ ui, player, regionOf }) {
+export function setupHints({ ui, player, regionOf, scene, homeNono }) {
+  // quem dá a dica é o Nono: ele aparece do lado do bonequinho (em casa, é o próprio Nono que fala)
   const btn = document.getElementById('hintBtn');
   const seen = {};
-  const head = { x: 0, y: 0, z: 0 };
-  let bubble = null;
+  const nono = buildNono(); nono.g.visible = false; nono.g.scale.setScalar(.001); scene.add(nono.g);
+  const head = new THREE.Vector3();
+  let bubble = null, life = 0, k = 0;
   btn.addEventListener('click', () => {
     btn.blur();
     let r = regionOf(player.x, player.z);
@@ -62,7 +67,21 @@ export function setupHints({ ui, player, regionOf }) {
     const list = HINTS[r] || HINTS[''];
     const i = seen[r] = ((seen[r] ?? -1) + 1) % list.length;
     if (bubble && ui.items.includes(bubble)) ui.remove(bubble);
-    bubble = ui.bubble(list[i], () => { head.x = player.x; head.y = player.y + 1.3; head.z = player.z; return head; }, { hold: 4, speed: 40 });
+    const atHome = r === 'Home · Sorocaba' && homeNono;
+    if (!atHome) { if (!nono.g.visible) sfx.pop(); nono.g.visible = true; life = 6; }
+    bubble = ui.bubble(list[i], atHome ? homeNono.headPos : () => head.set(nono.g.position.x, nono.g.position.y + .7, nono.g.position.z), { hold: 4, speed: 40 });
     bubble.el.classList.add('hint');
   });
+  return {
+    update(dt, t) {
+      if (!nono.g.visible) return;
+      life -= dt; k += ((life > 0 ? 1 : 0) - k) * Math.min(1, dt * 10);
+      if (life <= 0 && k < .02) { nono.g.visible = false; return; }
+      // fica do lado esquerdo do bonequinho, olhando para a câmera, pulando de leve
+      const h = player.heading, x = player.x + Math.cos(h) * .75, z = player.z - Math.sin(h) * .75 + .25;
+      nono.g.position.set(x, player.y + .02 + Math.abs(Math.sin(t * 5)) * .04, z);
+      nono.g.rotation.y = 0; nono.g.scale.setScalar(Math.max(.001, k));
+      nono.ears.forEach((e, n) => { e.rotation.x = Math.sin(t * 6 + n) * .12; });
+    },
+  };
 }

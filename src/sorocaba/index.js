@@ -309,7 +309,17 @@ export function setupSorocaba({ scene, ui, player, girl }) {
       if (want2 === 'table' && dist(player, 10.8, 99.6) < .6) { want2 = null; sfx.pop(); player.lying = { x: 10.8, z: 99.15, mx: 9.8, mz: 99.15, lift: .1, tilt: 0, heading: Math.PI, pose: 'sit', ready: false }; }
       if (want2 === 'pc' && dist(player, 13.6, 95.45) < .6) {
         // no computador: ele senta na cadeira e a Tata vai deitar no quarto 2 (o rosinha)
-        want2 = null; sfx.pop(); player.lying = { x: 13.6, z: 95.0, lift: .14, tilt: 0, heading: Math.PI, pose: 'sit', ready: false, tata: { x: 14.65, z: 89.65, lift: .5, tilt: -1.25, heading: 0, pose: 'none' } };
+        want2 = null; sfx.pop(); player.lying = { x: 13.6, z: 95.0, lift: .14, tilt: 0, heading: Math.PI, pose: 'sit', ready: false };
+        if (withTata()) { const p = aptPath(girl.npc.x, girl.npc.z, 14.65, 90.9); player.lying.tata = { walk: true, path: p || [], x: girl.npc.x, z: girl.npc.z }; }
+      }
+      // a Tata vai andando pelo corredor até a cama do quarto 2 e deita
+      const TW = player.lying && player.lying.tata;
+      if (TW && TW.walk) {
+        if (!TW.path.length || Math.hypot(girl.npc.x - TW.x, girl.npc.z - TW.z) < .06) {
+          const nx = TW.path.shift();
+          if (nx) { TW.x = nx.x; TW.z = nx.z; }
+          else player.lying.tata = { x: 14.65, z: 89.65, lift: .5, tilt: -1.25, heading: 0, pose: 'none' };
+        }
       }
       // na cama os dois tiram o tênis
       const bare = !!(player.lying && player.lying.bed); player.person.barefoot(bare); if (girl.npc) girl.npc.person.barefoot(bare || !!(player.lying && player.lying.tata));
