@@ -78,7 +78,7 @@ export const SHOTS = {
     ]), 'Dashboard'),
     shot('wide', '#0f1115', col([
       ...[['Internet is back · was down for 4 min', '#16a34a'], ['TV has been on for a while', '#d97706'], ['PC turned off', '#6b7280']].map(([s, c]) => row([b('3px', '14px', c), t(s, '#e5e7eb', 6)], 'background:#181b22;padding:5px;border-radius:5px')),
-      row([b('16px', '6px', '#16a34a'), t('ad blocking · firewall · remote access', '#8b93a3', 5)], 'margin-top:auto'),
+      row([b('16px', '6px', '#16a34a'), t('ad blocking for the whole house', '#8b93a3', 5)], 'margin-top:auto'),
     ]), 'Alerts on the phone'),
   ],
   arcane: [

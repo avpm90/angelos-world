@@ -136,7 +136,10 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   for (const m of marks) {
     ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
     // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)
-    const bb = new THREE.Box3().setFromObject(m.g), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    let bb = new THREE.Box3().setFromObject(m.g);
+    // o Coliseu novo carrega depois (modelo do Blender): usa o tamanho dele direto, para o clique funcionar
+    if (m.key === 'colosseum') bb = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(30, 1.6, 7.5), new THREE.Vector3(7.4, 3.2, 6.2));
+    const size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     m.hit = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshBasicMaterial({ visible: false })); m.hit.position.copy(c); scene.add(m.hit);
     m.pos = new THREE.Vector3(m.at[0], 2.4, m.at[2]);
   }

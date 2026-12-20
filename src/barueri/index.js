@@ -75,7 +75,38 @@ export function setupBarueri({ scene, ui, player }) {
   // coraçãozinho de convite em cima da família
   const invite = buildHeart(); invite.scale.setScalar(.22); scene.add(invite);
   let fs = 'idle', ft = 0, hugAt = null, heartOn = false, hs = 0;
+  const [mom, dad] = fam;
+  const DOOR = { x: 45.6, z: 69.7 }, MOMSPOT = { x: 46.3, z: 70.7 }, DAD = { x: 52.9, z: 70.2 };
+  let mstate = 'home', mtt = 0, ms2 = 'off', dtt = 0, away = false;
+  // visita da Maira (SUV branco): chega pela rua, ela desce, fala e vai embora
+  const VSTOP = { x: 48.6, z: 73.55 }, VIN = [{ x: 59.5, z: 54 }, { x: 59.5, z: 73.55 }, VSTOP], VOUT = [{ x: 59.5, z: 73.55 }, { x: 59.5, z: 54 }];
+  let vs = 'off', vleg = 0, vt = 0, vbubble = null;
+  const vheart = buildHeart(); vheart.visible = false; scene.add(vheart);
+  const vdrive = (tx, tz, max, dt) => {
+    const dx = tx - suv.position.x, dz = tz - suv.position.z, d = Math.hypot(dx, dz);
+    cv += (Math.min(max, Math.max(1.2, d * 2.2)) - cv) * Math.min(1, dt * 3);
+    const st = Math.min(d, cv * dt); if (d > 0) { suv.position.x += dx / d * st; suv.position.z += dz / d * st; suv.rotation.y = angleLerp(suv.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 6)); }
+    for (const w of suv.userData.wheels) w.rotation.x += st / .21;
+    return d < .05;
+  };
+  function visitStep(dt, t, cam) {
+    vt += dt;
+    if (vs === 'in') { if (vdrive(VIN[vleg].x, VIN[vleg].z, 6, dt) && ++vleg >= VIN.length) { vs = 'stop'; vt = 0; sfx.honk(); } }
+    else if (vs === 'stop' && vt > .5) { vs = 'walk'; sis.n.x = VSTOP.x; sis.n.z = VSTOP.z - .7; sis.n.scale = .05; sfx.pop(); }
+    else if (vs === 'walk') { sis.n.scale = Math.min(1, sis.n.scale + dt * 5); if (sis.n.moveTo(48.6, 71.4, 1.8, dt)) { vs = 'talk'; vt = 0; sis.n.person.pose = 'talk'; sfx.heart(); vbubble = ui.bubble('The book is on the table', () => sis.n.headPos, { hold: 2.6, speed: 17, onChar: () => sfx.blip(1200), lift: 30 }); } }
+    else if (vs === 'talk') {
+      sis.n.faceTo(player, dt);
+      vheart.visible = true; const k = Math.min(1, vt * 4); vheart.scale.setScalar(.2 * k + Math.sin(vt * 8) * .01); vheart.position.set(sis.n.x, 1.6 + Math.sin(vt * 3) * .05, sis.n.z); vheart.quaternion.copy(cam.quaternion);
+      if (!ui.items.includes(vbubble) && vt > 1) { vs = 'back'; sis.n.person.pose = 'none'; vheart.visible = false; }
+    }
+    else if (vs === 'back') { if (sis.n.moveTo(VSTOP.x, VSTOP.z - .7, 1.8, dt)) { sis.n.scale = Math.max(0, sis.n.scale - dt * 5); if (sis.n.scale === 0) { vs = 'out'; vleg = 0; cv = 0; } } }
+    else if (vs === 'out') { if (vdrive(VOUT[vleg].x, VOUT[vleg].z, 7, dt) && ++vleg >= VOUT.length) { vs = 'off'; suv.visible = false; } }
+  }
   const family = {
+    // depois do abraço: clique na casa chama a mãe; clique no pai faz ele acenar
+    momOut() { if (fs === 'after' && mstate === 'home') { mstate = 'out'; mom.n.x = DOOR.x; mom.n.z = DOOR.z; mom.n.scale = .05; sfx.pop(); } },
+    dadWave() { if (fs === 'after' && ms2 === 'stand') { ms2 = 'wave'; dtt = 0; dad.n.person.pose = 'wave'; ui.bubble('Hi, son!', () => dad.n.headPos, { hold: 1.6, speed: 0 }); } },
+    visit() { if (fs !== 'after' || vs !== 'off' || cs !== 'off') return; vs = 'in'; vleg = 0; cv = 0; vt = 0; rack.visible = false; suv.visible = true; suv.position.set(VIN[0].x, 0, VIN[0].z - 6); suv.rotation.y = 0; },
     get state() { return fs; },
     update(dt, t, cam) {
       ft += dt;
@@ -146,8 +177,25 @@ export function setupBarueri({ scene, ui, player }) {
         }
         if (gone && cs === 'off') { fs = 'gone'; ft = 0; }
       } else if (fs === 'gone') {
-        // voltam para a frente de casa quando o bonequinho já está longe
-        if (dist(player, famCenter) > 15) { fam.forEach((m, i) => { m.n.x = spots[i].x; m.n.z = spots[i].z; m.n.scale = 1; m.n.heading = 0; }); pull.visible = false; fs = 'idle'; }
+        // depois do abraço: a mãe fica em casa (sai se clicar na casa), o pai fica na frente da madeireira
+        // e a Maira só aparece de vez em quando, de SUV branco
+        pull.visible = false; mom.n.x = DOOR.x; mom.n.z = DOOR.z; mom.n.scale = 0;
+        dad.n.x = DAD.x; dad.n.z = DAD.z; dad.n.heading = 0; dad.n.scale = 0; ms2 = 'pop';
+        sis.n.scale = 0; away = false; fs = 'after';
+      } else if (fs === 'after') {
+        // mãe: sai na porta, acena e volta
+        if (mstate === 'out') { mom.n.scale = Math.min(1, mom.n.scale + dt * 5); if (mom.n.moveTo(MOMSPOT.x, MOMSPOT.z, 1.6, dt)) { mstate = 'wave'; mtt = 0; mom.n.person.pose = 'wave'; ui.bubble('Hi, honey!', () => mom.n.headPos, { hold: 1.6, speed: 0 }); } }
+        else if (mstate === 'wave') { mtt += dt; mom.n.faceTo(player, dt); if (mtt > 2.4) { mstate = 'in'; mom.n.person.pose = 'none'; } }
+        else if (mstate === 'in') { if (mom.n.moveTo(DOOR.x, DOOR.z, 1.6, dt)) { mom.n.scale = Math.max(0, mom.n.scale - dt * 5); if (mom.n.scale === 0) mstate = 'home'; } }
+        // pai: fica na frente da madeireira; clicando nele, acena
+        if (ms2 === 'pop') { dad.n.scale = Math.min(1, dad.n.scale + dt * 4); if (dad.n.scale === 1) ms2 = 'stand'; }
+        else if (ms2 === 'stand') { if (dist(player, DAD) < 6) dad.n.faceTo(player, dt); else dad.n.face(0, dt, 4); }
+        else if (ms2 === 'wave') { dtt += dt; dad.n.faceTo(player, dt); if (dtt > 2.2) { ms2 = 'stand'; dad.n.person.pose = 'none'; } }
+        // Maira: quando o bonequinho volta para Barueri, às vezes ela chega de SUV
+        const dHome = dist(player, famCenter);
+        if (dHome > 18) away = true;
+        else if (away && dHome < 12) { away = false; if (Math.random() < .3) family.visit(); }
+        if (vs !== 'off') visitStep(dt, t, cam);
       }
       for (const m of fam) m.n.update(dt);
 
@@ -239,8 +287,8 @@ export function setupBarueri({ scene, ui, player }) {
 
   // onde o bonequinho vai parar quando clicam num lugar
   const targets = [
-    ...fam.map(m => ({ group: m.n.person.root, to: famCenter })),
-    { group: home.group, to: { x: 45.6, z: 70.6 } },
+    ...fam.map((m, i) => ({ group: m.n.person.root, get to() { return family.state !== 'after' ? famCenter : i === 1 ? { x: DAD.x, z: DAD.z + 1 } : null; }, onClick: () => { if (i === 1) family.dadWave(); } })),
+    { group: home.group, to: { x: 45.6, z: 70.6 }, onClick: () => family.momOut() },
     { group: mill.group, to: { x: 52.6, z: 71.6 }, onClick: () => lumber.trigger() },   // o cavalinho só sai se clicar na madeireira
     { group: school.group, to: { x: 38.6, z: 73.5 } },
   ];
