@@ -10,7 +10,7 @@ const STORY = [
     text: 'Ten years running my own pizzeria. A big part of who I became as an adult: responsibility, resilience and taking care of a team and its customers.' },
   { n: 3, at: [35.9, 73.5], place: 'Oxford Institute · Barueri', title: 'English Teacher · 2012–2015',
     text: 'My first steps into education. Preparing classes and watching students grow, I discovered how much I love teaching.' },
-  { n: 4, at: [90.5, 47], place: 'Rio de Janeiro', title: 'Tour Guide / Translator · 2012',
+  { n: 4, at: [114.5, 47], place: 'Rio de Janeiro', title: 'Tour Guide / Translator · 2012',
     text: 'Guiding travelers from all over the world showed me how much every culture has to teach, and how much a connection depends on good communication.' },
   { n: 5, at: [20, 52.5], place: 'São Paulo', title: 'Paid Traffic Ads Manager · 2021–2025',
     text: 'After the hard lessons of my own business, a new dream: helping other people make their businesses grow.' },

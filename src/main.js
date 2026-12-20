@@ -70,7 +70,7 @@ const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: s
 const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
-const regionOf = (x, z) => z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
+const regionOf = (x, z) => z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };

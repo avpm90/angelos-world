@@ -77,7 +77,7 @@ function buildChrist(g) {
   at(box(.2, .16, .1, shade, .05), 0, -.17, .1, head).castShadow = false;
   at(cyl(.1, .12, .2, stone, 10), 0, -.26, -.02, head);
   head.rotation.x = .2; at(head, 0, 5.15, .03, s);
-  at(s, 78, 0, 41.5, g);
+  at(s, 102, 0, 41.5, g);
 }
 
 const TOURISTS = [
@@ -88,19 +88,19 @@ const TOURISTS = [
 
 export function setupRio({ scene, ui, player, girl }) {
   const g = new THREE.Group(); scene.add(g);
-  shelter(g, 80.5, 49.75);
-  for (const [x, z, s] of [[73.5, 49.5, 1], [75.6, 49.4, .85], [84.6, 49.5, 1.05], [86.3, 45, .9], [86.4, 41.5, 1.1], [86.3, 56.5, .95], [93.3, 40.6, 1]]) palm(g, x, z, s);
-  for (const [x, z, c] of [[89.2, 42.5, '#e45d8f'], [91.5, 45.5, '#4b9fd5'], [88.6, 48.6, '#ffd95a'], [91.8, 54.5, '#ff7a59']]) g.add(umbrella(x, z, c));
+  shelter(g, 104.5, 49.75);
+  for (const [x, z, s] of [[97.5, 49.5, 1], [99.6, 49.4, .85], [108.6, 49.5, 1.05], [110.3, 45, .9], [110.4, 41.5, 1.1], [110.3, 56.5, .95], [117.3, 40.6, 1]]) palm(g, x, z, s);
+  for (const [x, z, c] of [[113.2, 42.5, '#e45d8f'], [115.5, 45.5, '#4b9fd5'], [112.6, 48.6, '#ffd95a'], [115.8, 54.5, '#ff7a59']]) g.add(umbrella(x, z, c));
   buildChrist(g);
-  ui.label('Bus Stop · wait here to go back', new THREE.Vector3(80.5, 2.3, 49.75), { range: 8 });
-  ui.label('Rio Beach · tour guide days', new THREE.Vector3(90.5, 2.2, 47), { range: 12 });
-  ui.label('Christ the Redeemer', new THREE.Vector3(78, 6.6, 41.5), { range: 14 });
+  ui.label('Bus Stop · wait here to go back', new THREE.Vector3(104.5, 2.3, 49.75), { range: 8 });
+  ui.label('Rio Beach · tour guide days', new THREE.Vector3(114.5, 2.2, 47), { range: 12 });
+  ui.label('Christ the Redeemer', new THREE.Vector3(102, 6.6, 41.5), { range: 14 });
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
   /* ================= Ônibus Barueri ⇄ Rio ================= */
   const bus = buildBus(); bus.visible = false; scene.add(bus);
-  const A = { stop: { x: 65, z: 71.5 }, park: [65, 73.6], drop: { x: 65, z: 72.6 } }, B = { stop: { x: 81, z: 51.5 }, park: [83, 53.7], drop: { x: 82.4, z: 52.5 } };
-  const toRio = [[80.5, 73.6], [80.5, 57], [81.2, 54.6], B.park], toBarueri = [[80.6, 54.6], [80.5, 57], [80.5, 73.6], A.park];
+  const A = { stop: { x: 65, z: 71.5 }, park: [65, 73.6], drop: { x: 65, z: 72.6 } }, B = { stop: { x: 105, z: 51.5 }, park: [107, 53.7], drop: { x: 106.4, z: 52.5 } };
+  const toRio = [[104.5, 73.6], [104.5, 57], [105.2, 54.6], B.park], toBarueri = [[104.6, 54.6], [104.5, 57], [104.5, 73.6], A.park];
   let bs = 'idle', bt = 0, v = 0, leg = 0, path = null, here = 'A', armed = true, eng = null, firstRio = true;
   const drive = (tx, tz, max, dt, brake = true) => {
     const dx = tx - bus.position.x, dz = tz - bus.position.z, d = Math.hypot(dx, dz);
@@ -151,8 +151,8 @@ export function setupRio({ scene, ui, player, girl }) {
   const people = TOURISTS.map(([skin, hair, shirt, pants, hat], i) => {
     const n = npc(scene, { skin, hair, shirt, pants, hat, hairStyle: i % 3 === 2 ? 'long' : 'short', shoes: '#f4f4f4', blush: true, scale: .86 + (i % 4) * .04 }, 0, 0);
     n.scale = 0;
-    const tx = 88.2 + (i % 4) * 1.25 + (i > 3 ? .5 : 0), tz = 43.5 + ((i * 5) % 8) * 1.55;
-    return { n, wait: .5 + i * .45, step: -1, route: [[82.9, 52.6], [86.6, 51.5 + (i % 3) * .5], [tx, tz]] };
+    const tx = 112.2 + (i % 4) * 1.25 + (i > 3 ? .5 : 0), tz = 43.5 + ((i * 5) % 8) * 1.55;
+    return { n, wait: .5 + i * .45, step: -1, route: [[106.9, 52.6], [110.6, 51.5 + (i % 3) * .5], [tx, tz]] };
   });
   let ct = -1;
   const crowd = {
@@ -174,7 +174,7 @@ export function setupRio({ scene, ui, player, girl }) {
   /* ================= Praia: sempre sol. Clicou no bonequinho: "The book is on the table" ================= */
   let said = 0;
   const beach = {
-    onBeach: () => player.x >= 87 && player.z < 58,
+    onBeach: () => player.x >= 111 && player.z < 58,
     click() { if (!beach.onBeach() || said > 0) return false; said = 4; ui.bubble('The book is on the table', () => beach.head.set(player.x, player.y + 1.25, player.z), { hold: 2.4, speed: 17, onChar: () => sfx.blip(620) }); player.person.pose = 'talk'; return true; },
     head: new THREE.Vector3(),
     update(dt) { if (said > 0) { said -= dt; if (said <= 0 && player.person.pose === 'talk') player.person.pose = 'none'; } },
@@ -186,18 +186,18 @@ export function setupRio({ scene, ui, player, girl }) {
   const dp = Array.from({ length: N }, () => ({ x: (Math.random() - .5) * 22, y: Math.random() * 12, z: (Math.random() - .5) * 18, s: 12 + Math.random() * 6 }));
   const cloud = new THREE.Group();
   for (const [x, y, z, r] of [[0, 0, 0, 1.6], [1.6, -.2, .3, 1.2], [-1.7, -.1, -.2, 1.3], [.5, .4, -.6, 1.2], [-.6, .1, .8, 1.1]]) at(ball(r, '#8f99a8'), x, y, z, cloud);
-  cloud.position.set(78, 9.5, 42); cloud.scale.setScalar(.01); scene.add(cloud);
+  cloud.position.set(102, 9.5, 42); cloud.scale.setScalar(.01); scene.add(cloud);
   const m4 = new THREE.Matrix4();
   let rain = 0, rainSnd = null;
   const christ = {
     get rain() { return rain; },
     update(dt, t) {
-      const at_ = player.z > 39 && player.z < 45.4 && player.x > 75.5 && player.x < 80.5 && !player.riding;   // só no morro do Cristo (não na ilha do Nordeste)
-      const keep = player.z > 39 && player.z < 48.5 && player.x > 75.5 && player.x < 80.5;
+      const at_ = player.z > 39 && player.z < 45.4 && player.x > 99.5 && player.x < 104.5 && !player.riding;   // só no morro do Cristo (não na ilha do Nordeste)
+      const keep = player.z > 39 && player.z < 48.5 && player.x > 99.5 && player.x < 104.5;
       christ.on = at_ || (christ.on && keep);
       // em Londres sempre chove: perto do palácio também (só lá e no Cristo)
       const london = player.z < 14.5 && player.x > 177.3 && !player.riding;   // chuva só na Inglaterra (fim da ilha)
-      if (london) cloud.position.set(185, 10, 7.5); else if (christ.on) cloud.position.set(78, 9.5, 42);
+      if (london) cloud.position.set(185, 10, 7.5); else if (christ.on) cloud.position.set(102, 9.5, 42);
       rain += ((christ.on || london ? 1 : 0) - rain) * Math.min(1, dt * 1.4);
       cloud.scale.setScalar(Math.max(.01, rain) * (london ? 1.6 : 1)); cloud.visible = rain > .02;
       drops.visible = rain > .05; drops.material.opacity = .7 * rain;

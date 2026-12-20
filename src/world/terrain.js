@@ -96,7 +96,7 @@ export function buildTerrain(scene) {
   // morros (o do Cristo): pedras e algumas árvores em cima, sem tampar a estátua nem o mirante
   const hr = rng(23), rocks = [[], [], []], hillTrees = [];
   for (const [x, y, top] of hillTops) {
-    if (x >= 75 && x <= 80 && y <= 44) continue;
+    if (x >= 99 && x <= 104 && y <= 44) continue;
     const k = hr();
     if (k < .2) rocks[Math.floor(hr() * 3)].push({ x: x + .2 + hr() * .6, y: top - .04, z: y + .2 + hr() * .6, ry: hr() * 6.3, s: .7 + hr() * .9 });
     else if (k > .8) hillTrees.push({ x: x + .5 + (hr() - .5) * .4, y: top, z: y + .5 + (hr() - .5) * .4, s: .75 + hr() * .4, tone: hr() });
