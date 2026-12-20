@@ -6,6 +6,7 @@ export function initAudio() {
   if (ctx) { ctx.resume(); return ctx; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
+  setTimeout(preloadSwords, 0);   // sons das espadas do Coliseu
   musicBus = ctx.createGain(); musicBus.gain.value = .15; musicBus.connect(master);
   sfxBus = ctx.createGain(); sfxBus.gain.value = .6; sfxBus.connect(master);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -21,6 +22,9 @@ export function initAudio() {
 // Arquivos de áudio (música escolhida, croissant gravado). No celular o som só toca se for liberado num toque:
 // unlockClips() é chamado no Press Start. O volume vai por um ganho do Web Audio, porque o iPhone ignora el.volume.
 const clips = [];
+const blades = {};
+function loadBlade(n) { if (blades[n] !== undefined || !ctx) return; blades[n] = null; fetch(`./sounds/kenney/${n}.ogg`).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { blades[n] = b; }).catch(() => { delete blades[n]; }); }
+export function preloadSwords() { for (const n of ['drawKnife1', 'knifeSlice', 'drawKnife3']) loadBlade(n); }
 export function clip(url, gainValue = 1, loop = false) {
   const el = new Audio(url); el.loop = loop; el.preload = 'auto';
   const c = { el, gain: null, value: gainValue, set(v, k = .2) { c.value = v; if (c.gain) c.gain.gain.setTargetAtTime(v, ctx.currentTime, k); } };
@@ -93,14 +97,27 @@ export const sfx = {
     return { set(k) { g.gain.setTargetAtTime(k * .22, ctx.currentTime, .15); }, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .1); s.stop(ctx.currentTime + .6); } };
   },
   shutter() { if (!on()) return; const t = ctx.currentTime; noise(sfxBus, { t, d: .03, v: .3, f: 5000, q: 1 }); noise(sfxBus, { t: t + .09, d: .05, v: .25, f: 2500, q: 1 }); tone(sfxBus, { f: 1800, t, d: .02, type: 'square', v: .05 }); },
-  // espadas batendo (Coliseu)
+  // espadas (Coliseu): sons de lâmina do pacote RPG Audio do Kenney (CC0, public/sounds/kenney); sem eles, o som feito em código
   swords() {
     if (!on()) return; const t = ctx.currentTime;
+    const seq = [['drawKnife1', 0], ['knifeSlice', .3], ['drawKnife3', .58]];
+    if (seq.every(([n]) => blades[n])) { for (const [n, k] of seq) { const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = blades[n]; g.gain.value = .9; b.connect(g).connect(sfxBus); b.start(t + k); } return; }
+    for (const [n] of seq) loadBlade(n);
     for (const k of [0, .34]) {
       noise(sfxBus, { t: t + k, d: .2, v: .3, f: 2500, to: 11000, q: 3, type: 'bandpass' });                    // o "psh" da lâmina raspando
       for (const [f, v] of [[3140, .09], [4710, .06], [6630, .04], [8150, .03]]) tone(sfxBus, { f: f * (1 + k * .15), t: t + k + .05, d: .55, type: 'sine', v, a: .002, vib: 14 });   // o "xiiin" que fica tinindo
     }
   },
+  // gondoleiro cantando (melodia original, voz de "laaa" com vibrato)
+  gondola() {
+    if (!on()) return; const t = ctx.currentTime;
+    const n = [[392, 0, .35], [440, .35, .35], [494, .7, .35], [523, 1.05, .9], [494, 2.0, .3], [440, 2.3, .3], [392, 2.6, .3], [440, 2.9, 1.1]];
+    for (const [fq, k, d] of n) { tone(sfxBus, { f: fq, t: t + k, d, type: 'triangle', v: .13, a: .05, vib: 6 }); tone(sfxBus, { f: fq / 2, t: t + k, d, type: 'sine', v: .05, a: .05 }); }
+  },
+  // sino do Duomo
+  bell() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .9]) for (const [fq, v] of [[196, .16], [392, .07], [588, .04], [988, .02]]) tone(sfxBus, { f: fq, t: t + k, d: 1.6, type: 'sine', v, a: .003 }); },
+  // mordida no waffle
+  munch() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .28, .56]) noise(sfxBus, { t: t + k, d: .09, v: .22, f: 1400, q: .8 }); },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },
   // serra circular: zumbido que sobe, morde a madeira e desce
   saw(d = 2.4) {

@@ -6,6 +6,7 @@ import { blockTile, addObstacle } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
+import { duomo, rijks, setupEurope2 } from './europe2.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -104,7 +105,7 @@ function palace(scene) {
   g.position.set(67, 0, 7.1); scene.add(g); return g;
 }
 
-const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace'];
+const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand'];
 export const ISLAND_PLACES = SKIP;
 
 export function setupIslands({ scene, ui, player, plane, tata }) {
@@ -132,7 +133,10 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     { key: 'eiffel', g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [41, 8.6, 6.8] },
     { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [52, 4.6, 7.4] },
     { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [67, 5.2, 7.1] },
+    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [78, 7.3, 6.5] },
+    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [51.5, 6.2, 19.3] },
   ];
+  const e2 = setupEurope2({ scene, ui, player });
   for (const m of marks) {
     ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
     // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)
@@ -157,7 +161,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   let photo = null, gate = 0, cool = 0;
   const europe = {
     marks, get photo() { return photo; },
-    in: () => player.z < 19,
+    in: () => player.z < 22,
     // clicou num ponto turístico: levanta a câmera, flash e barulho de foto; depois cada lugar faz a sua graça
     click(ray) {
       if (!europe.in() || cool > 0 || player.riding || photo) return false;
@@ -180,6 +184,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
         if (!photo.fx && photo.t > .95) {
           photo.fx = true; const k = photo.m.key;
           if (k === 'colosseum') sfx.swords();
+          if (k === 'duomo') sfx.bell();
           if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
           if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
@@ -370,9 +375,10 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     targets: [
       { group: euAir, to: PORTS.eu.door }, { group: neAir, to: PORTS.ne.door },
       ...loungers.map(L => ({ group: L.pair, to: L.spot })),
+      ...e2.targets,
     ],
     update(dt, t) {
-      flight.update(dt, t); europe.update(dt, t); beach.update(dt, t);
+      flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); beach.update(dt, t);
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
       const look = player.lying ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
       if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }

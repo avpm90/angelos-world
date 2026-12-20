@@ -1,0 +1,202 @@
+// Europa, parte nova (ao sul da rua e na ponta leste): Duomo de Milão, Rijksmuseum e casinhas de Amsterdam,
+// canal de Veneza com gôndola e a barraquinha de waffle de Bruxelas. Desenhos próprios, feitos em código.
+import * as THREE from 'three';
+import { box, at, mat, sign } from '../util.js';
+import { addObstacle } from '../world/map.js';
+import { sfx } from '../audio/audio.js';
+
+const cyl = (rt, rb, h, color, seg = 12, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
+const cone = (r, h, color, seg = 8) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), mat(color)); m.castShadow = true; return m; };
+const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat(color, o)); m.castShadow = true; return m; };
+// empena triangular virada para +z (largura w, altura h, espessura d)
+const gableTri = (w, h, d, color) => {
+  const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath();
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), mat(color)); m.castShadow = true; m.receiveShadow = true; return m;
+};
+// telhado de duas águas ao longo do eixo x
+const ridgeRoof = (len, w, h, color) => { const m = gableTri(w, h, len, color); m.rotation.y = Math.PI / 2; m.position.x = -len / 2; const g = new THREE.Group(); g.add(m); return g; };
+
+/* ---------------- Duomo de Milão (ponta leste, frente para a câmera) ---------------- */
+export function duomo(scene) {
+  const g = new THREE.Group(), W = '#f3efe7', S = '#e4dccd', G = '#e0b13a';
+  at(box(7.4, 2.5, 5.0, W, .05), 0, 1.25, -.4, g);                         // nave
+  at(box(7.0, .22, 4.7, S, .03), 0, 2.6, -.4, g);                          // terraço do telhado
+  at(box(7.8, 3.0, .5, W, .04), 0, 1.5, 2.3, g);                           // fachada
+  const tri = gableTri(7.8, 1.5, .5, W); tri.position.set(0, 3.0, 2.05); g.add(tri);
+  // pilares da fachada com agulhas e pontinha dourada
+  for (let i = 0; i < 6; i++) {
+    const x = -3.7 + i * 1.48, h = 3.4 + (i === 2 || i === 3 ? .9 : i === 1 || i === 4 ? .45 : 0);
+    at(box(.3, h, .3, S, .04), x, h / 2, 2.62, g);
+    at(cone(.15, .9, W), x, h + .45, 2.62, g); at(ball(.05, G, { emissive: G, emissiveIntensity: .3 }), x, h + .93, 2.62, g);
+  }
+  // portas e janelas
+  at(box(.95, 1.45, .06, '#5a4636', .2), 0, .73, 2.58, g);
+  for (const x of [-1.5, 1.5, -2.95, 2.95]) at(box(.55, 1.0, .06, '#5a4636', .15), x, .5, 2.58, g);
+  for (const x of [-2.2, -.75, .75, 2.2]) at(box(.4, .75, .06, '#7e8ea6', .12), x, 2.15, 2.58, g);
+  const rose = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), mat('#7e8ea6')); rose.position.set(0, 3.25, 2.57); g.add(rose);
+  // floresta de agulhas no telhado
+  for (let x = -3.3; x <= 3.31; x += .82) for (const z of [-2.75, 1.85]) { at(box(.16, .35, .16, S), x, 2.85, z, g); at(cone(.09, .75, W, 6), x, 3.4, z, g); }
+  for (let z = -2; z <= 1.2; z += .8) for (const x of [-3.55, 3.55]) { at(box(.16, .35, .16, S), x, 2.85, z, g); at(cone(.09, .75, W, 6), x, 3.4, z, g); }
+  // tiburio octogonal com a agulha alta e a Madonnina dourada
+  at(cyl(1.0, 1.1, 1.3, W, 8), 0, 3.35, -.6, g);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; at(cone(.08, .7, W, 6), Math.cos(a) * 1.05, 4.35, -.6 + Math.sin(a) * 1.05, g); }
+  at(cyl(.12, .45, 2.6, W, 8), 0, 5.3, -.6, g);
+  at(ball(.13, G, { emissive: G, emissiveIntensity: .5, roughness: .3, metalness: .4 }), 0, 6.72, -.6, g);
+  g.position.set(78, 0, 6.5); scene.add(g); return g;
+}
+
+/* ---------------- Rijksmuseum (Amsterdam), ao sul da rua ---------------- */
+export function rijks(scene) {
+  const g = new THREE.Group(), brick = '#a5523c', stone = '#ecdfc6', slate = '#5a6170', G = '#e0b13a';
+  at(box(10.2, 2.3, 2.5, brick, .04), 0, 1.15, 0, g);
+  for (const y of [.12, 1.2, 2.28]) at(box(10.3, .12, 2.6, stone, .02), 0, y, 0, g);    // faixas de pedra clara
+  const roof = ridgeRoof(10.2, 2.6, 1.0, slate); roof.position.set(0, 2.32, -1.3); g.add(roof);
+  // pavilhões das pontas, um pouco mais altos
+  for (const sx of [-1, 1]) {
+    at(box(1.5, 2.8, 2.7, brick, .04), sx * 4.45, 1.4, 0, g); at(box(1.6, .14, 2.8, stone, .02), sx * 4.45, 2.8, 0, g);
+    const r = cone(1.15, 1.1, slate, 4); r.rotation.y = Math.PI / 4; r.scale.set(.62, .8, 1.05); at(r, sx * 4.45, 3.25, 0, g);
+  }
+  // as duas torres do meio, com o arco da passagem entre elas
+  for (const sx of [-1, 1]) {
+    at(box(1.1, 3.9, 1.1, brick, .04), sx * 1.0, 1.95, .85, g);
+    for (const y of [1.2, 2.5, 3.9]) at(box(1.2, .12, 1.2, stone, .02), sx * 1.0, y, .85, g);
+    const r = cone(.85, 1.7, slate, 4); r.rotation.y = Math.PI / 4; at(r, sx * 1.0, 4.75, .85, g);
+    at(ball(.07, G, { emissive: G, emissiveIntensity: .4 }), sx * 1.0, 5.65, .85, g);
+    at(box(.4, .7, .06, '#36404f', .12), sx * 1.0, 2.9, 1.42, g);
+  }
+  at(box(.95, 1.35, .3, '#2b2420', .3), 0, .68, 1.3, g);                                 // passagem em arco
+  at(box(1.0, 1.0, .9, brick, .03), 0, 1.85, .85, g);
+  const sg = sign('RIJKSMUSEUM', { w: 2.4, h: .34, bg: '#2b2420', fg: '#e0b13a', font: 'bold 46px Georgia, serif' }); at(sg, 0, 1.75, 1.32, g);
+  // janelas em duas fileiras
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (const y of [.65, 1.75]) {
+    const x = sx * (1.95 + i * .75); at(box(.42, .58, .05, stone, .05), x, y, 1.27, g); at(box(.3, .46, .06, '#56657c', .05), x, y, 1.28, g);
+  }
+  g.position.set(51.5, 0, 19.3); scene.add(g); return g;
+}
+
+/* ---------------- casinhas de Amsterdam, bicicletas e tulipas na beira do canal ---------------- */
+function amsterdam(scene) {
+  const g = new THREE.Group();
+  const cols = ['#7a3b2e', '#2f4a3a', '#e9dcc0', '#2b3a5c', '#9a3f32', '#5e3b2a'], hs = [3.3, 3.9, 3.1, 4.1, 3.5, 3.8];
+  cols.forEach((c, i) => {
+    const x = 59 + i * 2, h = hs[i], h2 = new THREE.Group();
+    at(box(1.9, h, 2.6, c, .03), 0, h / 2, 0, h2);
+    const tri = gableTri(1.9, .95, .2, c); tri.position.set(0, h, 1.1); h2.add(tri);
+    const trim = gableTri(1.6, .8, .05, '#f4efe4'); trim.position.set(0, h + .02, 1.31); h2.add(trim);
+    at(box(1.95, .9, 2.4, '#3a3438', .03), 0, h - .1, -.25, h2).scale.set(1, .1, 1);
+    at(box(.08, .08, .5, '#3a2a20'), 0, h + .55, 1.45, h2);                                // vigota do guincho
+    for (let r = 0; r < Math.floor((h - .9) / .75); r++) for (const wx of [-.45, .45]) {
+      at(box(.46, .5, .05, '#f4efe4', .04), wx, 1.15 + r * .75, 1.31, h2); at(box(.34, .38, .06, '#4d5d73', .03), wx, 1.15 + r * .75, 1.32, h2);
+    }
+    at(box(.5, .85, .06, '#2a2220', .05), .4, .43, 1.32, h2);
+    at(h2, x, 0, 19.3, g);
+  });
+  // bicicletas paradas no cais
+  const bike = c => {
+    const b = new THREE.Group();
+    for (const x of [-.32, .32]) { const w = new THREE.Mesh(new THREE.TorusGeometry(.2, .025, 6, 16), mat('#1d1d22')); w.position.set(x, .22, 0); b.add(w); }
+    const bar = (a, bb) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...bb), m = box(.035, va.distanceTo(vb), .035, c); m.position.copy(va).add(vb).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); b.add(m); };
+    bar([-.32, .22, 0], [0, .45, 0]); bar([0, .45, 0], [.3, .45, 0]); bar([.3, .45, 0], [.32, .22, 0]); bar([-.32, .22, 0], [0, .22, 0]); bar([0, .22, 0], [0, .5, 0]);
+    at(box(.16, .04, .07, '#2a2220'), -.02, .52, 0, b); at(box(.04, .04, .3, '#1d1d22'), .3, .58, 0, b);
+    at(box(.22, .14, .16, '#8a5a36', .02), -.38, .44, 0, b);                               // cestinha
+    return b;
+  };
+  [[46.8, '#2b3a5c'], [47.9, '#c8102e'], [56.4, '#2f4a3a'], [59.6, '#1d1d22'], [63.4, '#e9dcc0'], [67.4, '#c8102e'], [68.9, '#2b3a5c']].forEach(([x, c], i) => {
+    const b = bike(c); b.rotation.y = i % 2 ? .25 : -.2; at(b, x, 0, 14.75, g); addObstacle(x, 14.75, .35);
+  });
+  // canteiros de tulipas
+  const tulipC = ['#e23d2e', '#ffd95a', '#e45d8f', '#ff7a3d', '#ffffff'];
+  for (const [x0, n] of [[49.8, 9], [60.2, 7], [64.2, 6]]) {
+    at(box(n * .28 + .2, .2, .42, '#7a5233', .02), x0 + n * .14, .1, 15.45, g);
+    for (let i = 0; i < n; i++) { at(box(.02, .28, .02, '#3f8a45'), x0 + .14 + i * .28, .34, 15.45, g); at(ball(.08, tulipC[i % 5]), x0 + .14 + i * .28, .5, 15.45, g).scale.set(1, 1.35, 1); }
+    addObstacle(x0 + n * .14, 15.45, Math.min(1.3, n * .14));
+  }
+  scene.add(g); return g;
+}
+
+/* ---------------- Veneza: pracinha, canal, ponte e gôndola ---------------- */
+function venice(scene) {
+  const g = new THREE.Group();
+  // postes listrados de amarrar gôndola
+  for (const [x, z] of [[21.2, 18.85], [25.4, 18.85], [34.6, 18.85], [38.6, 18.85], [23.3, 17.15], [36.8, 17.15]]) { for (let k = 0; k < 4; k++) at(cyl(.07, .07, .3, k % 2 ? '#ffffff' : '#2b5fa8', 8), x, -.05 + k * .3, z, g); at(ball(.08, '#e0b13a'), x, 1.15, z, g); }
+  // ponte de pedra em arco sobre o canal
+  const br = new THREE.Group(), N = 12;
+  for (let i = 0; i <= N; i++) {
+    const k = i / N, z = -1.5 + k * 3, y = .25 + Math.sin(k * Math.PI) * 1.5;
+    at(box(1.7, .22, .34, '#efe6d6', .03), 0, y, z, br);
+    for (const sx of [-.8, .8]) at(box(.1, .38, .3, '#e2d6c0', .02), sx, y + .28, z, br);
+  }
+  at(br, 30, 0, 18, g);
+  // gôndola com gondoleiro
+  const gon = new THREE.Group();
+  at(box(.5, .22, 2.6, '#17171b', .1), 0, .1, 0, gon);
+  for (const s of [-1, 1]) { const tip = at(box(.3, .2, .5, '#17171b', .08), 0, .25, s * 1.45, gon); tip.rotation.x = s * -.55; }
+  at(box(.04, .26, .2, '#d7dde3', .02), 0, .5, 1.68, gon);                                       // ferro da proa
+  at(box(.42, .12, .5, '#8a2a3a', .04), 0, .24, .1, gon);                                       // banquinho vermelho
+  const man = new THREE.Group();
+  for (let k = 0; k < 4; k++) at(box(.3, .1, .2, k % 2 ? '#1f2a44' : '#ffffff'), 0, .72 + k * .1, 0, man);
+  at(box(.26, .4, .18, '#1d1d22'), 0, .45, 0, man);
+  at(ball(.13, '#e8b48a'), 0, 1.22, 0, man);
+  at(cyl(.2, .2, .03, '#e9cf7a', 16), 0, 1.33, 0, man); at(cyl(.12, .12, .1, '#e9cf7a', 16), 0, 1.39, 0, man); at(cyl(.125, .125, .03, '#c8102e', 16), 0, 1.36, 0, man);
+  const oar = box(.04, 1.9, .04, '#8a5a36'); oar.rotation.x = .5; at(oar, .22, .7, .2, man);
+  at(man, 0, .2, -.8, gon);
+  gon.position.set(23, 0, 18); g.add(gon);
+  scene.add(g); return { g, gon, man };
+}
+
+/* ---------------- barraquinha de waffle (Bruxelas) ---------------- */
+function waffleStand(scene) {
+  const g = new THREE.Group();
+  at(box(2.4, 1.1, 1.3, '#f6e7c8', .05), 0, .55, 0, g);
+  at(box(2.5, .1, 1.4, '#8a5a36', .02), 0, 1.12, 0, g);
+  for (const z of [.72, -.72]) for (let i = 0; i < 6; i++) { const s = at(box(.42, .05, .5, i % 2 ? '#c8102e' : '#ffd95a', .02), -1.05 + i * .42, 1.5, z * 1.08, g); s.rotation.x = z > 0 ? .45 : -.45; }
+  for (const [x, z] of [[-1.15, .6], [1.15, .6], [-1.15, -.6], [1.15, -.6]]) at(box(.06, .9, .06, '#8a5a36'), x, 1.55, z, g);
+  at(box(2.5, .08, 1.5, '#ffd95a', .02), 0, 2.0, 0, g);
+  // waffle gigante no telhado, inclinado para a câmera
+  const wf = new THREE.Group();
+  at(box(1.2, .14, .8, '#d9a441', .05), 0, 0, 0, wf);
+  for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) at(box(.16, .05, .16, '#b9822c'), -.44 + i * .22, .08, -.22 + k * .22, wf);
+  at(ball(.12, '#ffffff'), .2, .14, 0, wf).scale.set(1, .5, 1);
+  wf.rotation.x = .9; at(wf, 0, 2.45, .2, g);
+  const sg = sign('WAFFLES', { w: 1.5, h: .32, bg: '#2a1f18', fg: '#ffd95a' }); at(sg, 0, .8, .66, g);
+  g.position.set(42.5, 0, 15); scene.add(g); return g;
+}
+
+// waffle que o bonequinho segura e vai comendo
+function handWaffle() {
+  const w = new THREE.Group();
+  at(box(.22, .04, .16, '#d9a441', .02), 0, 0, 0, w);
+  for (let i = 0; i < 3; i++) at(box(.04, .02, .12, '#b9822c'), -.07 + i * .07, .025, 0, w);
+  return w;
+}
+
+export function setupEurope2({ scene, ui, player }) {
+  const am = amsterdam(scene), ve = venice(scene), ws = waffleStand(scene);
+  ui.label('Amsterdam', new THREE.Vector3(64, 5.2, 19.3), { range: 12 });
+  ui.label('Venice', new THREE.Vector3(30, 3.4, 19.5), { range: 13 });
+  ui.label('Waffles · Brussels', new THREE.Vector3(42.5, 3.2, 15), { range: 10 });
+  const dist = (a, x, z) => Math.hypot(a.x - x, a.z - z);
+
+  // gôndola indo e voltando no canal; clicou, o gondoleiro canta
+  let gx = 23, gdir = 1, sing = 0, bubble = null;
+  // waffle: clicou na barraquinha, o bonequinho vai até lá e come
+  let wantWaffle = false, eat = 0; const wf = handWaffle(); wf.visible = false; wf.position.set(0, -.32, .1); player.person.arms[1].add(wf);
+
+  return {
+    targets: [
+      { group: ve.gon, get to() { return { x: Math.max(21, Math.min(39, ve.gon.position.x)), z: 16.3 }; }, onClick: () => { if (sing <= 0) { sing = 3.6; sfx.gondola(); bubble = ui.bubble('♪ ♪ ♪', () => new THREE.Vector3(ve.gon.position.x, 1.75, 18), { hold: 2.6, speed: 0 }); } } },
+      { group: ws, to: { x: 42.5, z: 13.55 }, onClick: () => { wantWaffle = true; } },
+    ],
+    update(dt, t) {
+      // gôndola: desliza devagar, balança um pouquinho e vira nas pontas
+      gx += gdir * dt * .9; if (gx > 37.8) gdir = -1; if (gx < 22.2) gdir = 1;
+      ve.gon.position.x = gx; ve.gon.position.y = Math.sin(t * 1.7) * .03; ve.gon.rotation.y += ((gdir > 0 ? Math.PI / 2 : -Math.PI / 2) - ve.gon.rotation.y) * Math.min(1, dt * 2);
+      ve.man.rotation.z = Math.sin(t * 1.4) * .06;
+      if (sing > 0) { sing -= dt; ve.man.rotation.y = Math.sin(t * 5) * .2; } else ve.man.rotation.y = 0;
+      // waffle
+      if (wantWaffle && eat <= 0 && dist(player, 42.5, 13.55) < 1.2) { wantWaffle = false; eat = 2.4; wf.visible = true; wf.scale.setScalar(1); sfx.pop(); setTimeout(() => sfx.munch(), 400); }
+      if (eat > 0) { eat -= dt; wf.scale.x = Math.max(.15, eat / 2.4); if (eat <= 0) wf.visible = false; }
+      if (dist(player, 42.5, 13.55) > 6) wantWaffle = false;
+    },
+  };
+}
