@@ -42,7 +42,7 @@ export function duomo(scene) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; at(cone(.08, .7, W, 6), Math.cos(a) * 1.05, 4.35, -.6 + Math.sin(a) * 1.05, g); }
   at(cyl(.12, .45, 2.6, W, 8), 0, 5.3, -.6, g);
   at(ball(.13, G, { emissive: G, emissiveIntensity: .5, roughness: .3, metalness: .4 }), 0, 6.72, -.6, g);
-  g.scale.setScalar(.72); g.position.set(43, 0, 6.6); scene.add(g); return g;   // do lado do Coliseu
+  g.scale.setScalar(.72); g.position.set(143, 0, 6.6); scene.add(g); return g;   // do lado do Coliseu
 }
 
 /* ---------------- Rijksmuseum (Amsterdam), ao sul da rua ---------------- */
@@ -71,7 +71,7 @@ export function rijks(scene) {
   for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (const y of [.65, 1.75]) {
     const x = sx * (1.95 + i * .75); at(box(.42, .58, .05, stone, .05), x, y, 1.27, g); at(box(.3, .46, .06, '#56657c', .05), x, y, 1.28, g);
   }
-  g.position.set(55.6, 0, 6.0); scene.add(g); return g;   // Amsterdam: lado de cima da rua
+  g.position.set(155.6, 0, 6.0); scene.add(g); return g;   // Amsterdam: lado de cima da rua
 }
 
 /* ---------------- bicicletas e tulipas na frente do Rijksmuseum ---------------- */
@@ -86,12 +86,12 @@ function amsterdam(scene) {
     at(box(.22, .14, .16, '#8a5a36', .02), -.38, .44, 0, b);                               // cestinha
     return b;
   };
-  [[51, '#2b3a5c'], [52, '#c8102e'], [53, '#e9dcc0'], [58.2, '#2f4a3a'], [59.2, '#1d1d22'], [60.2, '#c8102e']].forEach(([x, c], i) => {
+  [[151, '#2b3a5c'], [152, '#c8102e'], [153, '#e9dcc0'], [158.2, '#2f4a3a'], [159.2, '#1d1d22'], [160.2, '#c8102e']].forEach(([x, c], i) => {
     const b = bike(c); b.rotation.y = Math.PI / 2 + (i % 2 ? .12 : -.1); at(b, x, 0, 9.1, g); addObstacle(x, 9.1, .3);
   });
   // canteiro de tulipas
   const tulipC = ['#e23d2e', '#ffd95a', '#e45d8f', '#ff7a3d', '#ffffff'];
-  for (const [x0, n] of [[50.2, 12], [57.2, 12]]) {
+  for (const [x0, n] of [[150.2, 12], [157.2, 12]]) {
     at(box(n * .28 + .2, .2, .42, '#7a5233', .02), x0 + n * .14, .1, 10.2, g);
     for (let i = 0; i < n; i++) { at(box(.02, .28, .02, '#3f8a45'), x0 + .14 + i * .28, .34, 10.2, g); at(ball(.08, tulipC[i % 5]), x0 + .14 + i * .28, .5, 10.2, g).scale.set(1, 1.35, 1); }
   }
@@ -114,8 +114,8 @@ export function grandPlace(scene) {
     at(box(.55, .8, .06, '#2a2220', .05), 0, .4, 1.12, hg);
     at(hg, x, 0, 19.5, g);
   };
-  [[49.0, 1.9, 3.6, '#3b2f2a'], [50.9, 1.8, 4.0, '#e8d8b0']].forEach(a => guild(...a));
-  [[60.3, 1.9, 3.5, '#6b4a2e'], [62.2, 1.8, 4.1, '#3b2f2a']].forEach(a => guild(...a));
+  [[149.0, 1.9, 3.6, '#3b2f2a'], [150.9, 1.8, 4.0, '#e8d8b0']].forEach(a => guild(...a));
+  [[160.3, 1.9, 3.5, '#6b4a2e'], [162.2, 1.8, 4.1, '#3b2f2a']].forEach(a => guild(...a));
   // prefeitura (Hôtel de Ville): arcada embaixo, telhado alto e a torre no meio
   const th = new THREE.Group();
   at(box(7.4, 3.0, 2.4, stone, .03), 0, 1.5, 0, th);
@@ -130,7 +130,7 @@ export function grandPlace(scene) {
   at(cyl(.03, .2, .8, stone, 8), 0, 7.0, .3, th);
   at(ball(.12, G, { emissive: G, emissiveIntensity: .5, roughness: .3, metalness: .4 }), 0, 7.45, .3, th);        // São Miguel dourado
   for (let k = 0; k < 2; k++) at(box(.3, .45, .06, '#3e4a5a', .05), 0, 3.6 + k * .75, .96, th);
-  at(th, 55.6, 0, 19.5, g);
+  at(th, 155.6, 0, 19.5, g);
   scene.add(g); return g;
 }
 
@@ -159,14 +159,14 @@ export function batllo(scene) {
   for (let i = 0; i < 9; i++) { const sc = new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), mat(['#5fa8a0', '#3f7fb8', '#c97ba0', '#e0b13a'][i % 4], { roughness: .4 })); sc.scale.set(1, .7, 1.3); sc.position.set(-1.9 + i * .48, 4.75 + Math.sin(i * .7) * .12, 0); sc.castShadow = true; g.add(sc); }
   at(cyl(.22, .26, 1.0, '#e6dccb', 10), -1.7, 5.3, .5, g); at(new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), mat('#d9b44a')), -1.7, 5.9, .5, g);
   at(box(.06, .5, .06, '#d9b44a'), -1.7, 6.3, .5, g); at(box(.3, .06, .06, '#d9b44a'), -1.7, 6.35, .5, g); at(box(.06, .06, .3, '#d9b44a'), -1.7, 6.35, .5, g);
-  g.position.set(71, 0, 6.4); scene.add(g); return g;
+  g.position.set(171, 0, 6.4); scene.add(g); return g;
 }
 
 /* ---------------- Veneza: pracinha, canal, ponte e gôndola ---------------- */
 function venice(scene) {
   const g = new THREE.Group();
   // postes listrados de amarrar gôndola
-  for (const [x, z] of [[23.7, 18.85], [27.9, 18.85], [37.1, 18.85], [41.1, 18.85], [25.8, 17.15], [39.3, 17.15]]) { for (let k = 0; k < 4; k++) at(cyl(.07, .07, .3, k % 2 ? '#ffffff' : '#2b5fa8', 8), x, -.05 + k * .3, z, g); at(ball(.08, '#e0b13a'), x, 1.15, z, g); }
+  for (const [x, z] of [[123.7, 18.85], [127.9, 18.85], [137.1, 18.85], [141.1, 18.85], [125.8, 17.15], [139.3, 17.15]]) { for (let k = 0; k < 4; k++) at(cyl(.07, .07, .3, k % 2 ? '#ffffff' : '#2b5fa8', 8), x, -.05 + k * .3, z, g); at(ball(.08, '#e0b13a'), x, 1.15, z, g); }
   // ponte de pedra em arco sobre o canal
   const br = new THREE.Group(), N = 12;
   for (let i = 0; i <= N; i++) {
@@ -174,7 +174,7 @@ function venice(scene) {
     at(box(1.7, .22, .34, '#efe6d6', .03), 0, y, z, br);
     for (const sx of [-.8, .8]) at(box(.1, .38, .3, '#e2d6c0', .02), sx, y + .28, z, br);
   }
-  at(br, 32.5, 0, 18, g);
+  at(br, 132.5, 0, 18, g);
   // gôndola com gondoleiro
   const gon = new THREE.Group();
   at(box(.5, .22, 2.6, '#17171b', .1), 0, .1, 0, gon);
@@ -188,7 +188,7 @@ function venice(scene) {
   at(cyl(.2, .2, .03, '#e9cf7a', 16), 0, 1.33, 0, man); at(cyl(.12, .12, .1, '#e9cf7a', 16), 0, 1.39, 0, man); at(cyl(.125, .125, .03, '#c8102e', 16), 0, 1.36, 0, man);
   const oar = box(.04, 1.9, .04, '#8a5a36'); oar.rotation.x = .5; at(oar, .22, .7, .2, man);
   at(man, 0, .2, -.8, gon);
-  gon.position.set(25.5, 0, 18); g.add(gon);
+  gon.position.set(125.5, 0, 18); g.add(gon);
   scene.add(g); return { g, gon, man };
 }
 
@@ -207,7 +207,7 @@ function waffleStand(scene) {
   at(ball(.12, '#ffffff'), .2, .14, 0, wf).scale.set(1, .5, 1);
   wf.rotation.x = .9; at(wf, 0, 2.45, .2, g);
   const sg = sign('WAFFLES', { w: 1.5, h: .32, bg: '#2a1f18', fg: '#ffd95a' }); at(sg, 0, .8, .66, g);
-  g.scale.setScalar(.75); g.position.set(52.2, 0, 14.75); scene.add(g); return g;
+  g.scale.setScalar(.75); g.position.set(152.2, 0, 14.75); scene.add(g); return g;
 }
 
 // waffle que o bonequinho segura e vai comendo
@@ -220,12 +220,12 @@ function handWaffle() {
 
 export function setupEurope2({ scene, ui, player, girl }) {
   const am = amsterdam(scene), ve = venice(scene), ws = waffleStand(scene);
-  ui.label('Venice', new THREE.Vector3(32.5, 3.4, 19.5), { range: 13 });
-  ui.label('Waffles', new THREE.Vector3(52.2, 2.5, 14.75), { range: 7 });
+  ui.label('Venice', new THREE.Vector3(132.5, 3.4, 19.5), { range: 13 });
+  ui.label('Waffles', new THREE.Vector3(152.2, 2.5, 14.75), { range: 7 });
   const dist = (a, x, z) => Math.hypot(a.x - x, a.z - z);
 
   // gôndola indo e voltando no canal; clicou, o gondoleiro canta
-  let gx = 25.5, gdir = 1, sing = 0, bubble = null;
+  let gx = 125.5, gdir = 1, sing = 0, bubble = null;
   // waffle: clicou na barraquinha, o bonequinho vai até lá e come
   // waffle na mão direita do Angelo e na mão livre da Tata
   let wantWaffle = false, eat = 0; const wf = handWaffle(); wf.visible = false; wf.position.set(0, -.34, .08); player.person.arms[0].add(wf);
@@ -233,17 +233,17 @@ export function setupEurope2({ scene, ui, player, girl }) {
 
   return {
     targets: [
-      { group: ve.gon, get to() { return { x: Math.max(23.5, Math.min(41.5, ve.gon.position.x)), z: 16.3 }; }, onClick: () => { if (sing <= 0) { sing = 3.6; sfx.gondola(); bubble = ui.bubble('♪ ♪ ♪', () => new THREE.Vector3(ve.gon.position.x, 1.75, 18), { hold: 2.6, speed: 0 }); } } },
-      { group: ws, to: { x: 53.7, z: 15.0 }, onClick: () => { wantWaffle = true; } },
+      { group: ve.gon, get to() { return { x: Math.max(123.5, Math.min(141.5, ve.gon.position.x)), z: 16.3 }; }, onClick: () => { if (sing <= 0) { sing = 3.6; sfx.gondola(); bubble = ui.bubble('♪ ♪ ♪', () => new THREE.Vector3(ve.gon.position.x, 1.75, 18), { hold: 2.6, speed: 0 }); } } },
+      { group: ws, to: { x: 153.7, z: 15.0 }, onClick: () => { wantWaffle = true; } },
     ],
     update(dt, t) {
       // gôndola: desliza devagar, balança um pouquinho e vira nas pontas
-      gx += gdir * dt * .9; if (gx > 40.3) gdir = -1; if (gx < 24.7) gdir = 1;
+      gx += gdir * dt * .9; if (gx > 140.3) gdir = -1; if (gx < 124.7) gdir = 1;
       ve.gon.position.x = gx; ve.gon.position.y = Math.sin(t * 1.7) * .03; ve.gon.rotation.y += ((gdir > 0 ? Math.PI / 2 : -Math.PI / 2) - ve.gon.rotation.y) * Math.min(1, dt * 2);
       ve.man.rotation.z = Math.sin(t * 1.4) * .06;
       if (sing > 0) { sing -= dt; ve.man.rotation.y = Math.sin(t * 5) * .2; } else ve.man.rotation.y = 0;
       // waffle
-      if (wantWaffle && eat <= 0 && dist(player, 53.7, 15.0) < 1.2) {
+      if (wantWaffle && eat <= 0 && dist(player, 153.7, 15.0) < 1.2) {
         wantWaffle = false; eat = 3.2; wf.visible = true; wf.scale.setScalar(1); sfx.pop(); setTimeout(() => sfx.munch(), 500); setTimeout(() => sfx.munch(), 1700);
         if (girl && girl.state === 'with') { wf2.visible = true; wf2.scale.setScalar(1); girl.treat = 3.2; }
       }
@@ -253,7 +253,7 @@ export function setupEurope2({ scene, ui, player, girl }) {
         if (girl) girl.treat = girl.state === 'with' ? eat : 0;
         if (eat <= 0) { wf.visible = wf2.visible = false; player.person.pose = 'none'; }
       }
-      if (dist(player, 53.7, 15.0) > 6) wantWaffle = false;
+      if (dist(player, 153.7, 15.0) > 6) wantWaffle = false;
     },
   };
 }

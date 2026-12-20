@@ -113,7 +113,7 @@ canvas.addEventListener('pointerup', e => {
   if (!to && ray.ray.intersectPlane(ground, hit)) to = { x: hit.x, z: hit.z };
   if (!to) return;
   if (!walkable(to.x, to.z)) { const n = nearestWalkable(to.x, to.z, 6); if (!n) return; to = { x: n.tx + .5, z: n.ty + .5 }; }
-  const path = findPath(player.x, player.z, to.x, to.z);
+  const path = soro.inside ? soro.findPath(player.x, player.z, to.x, to.z) : findPath(player.x, player.z, to.x, to.z);   // dentro do apartamento: caminho fino, desviando de paredes e móveis
   if (path) { player.goTo(path); sfx.blip(990); }
 });
 

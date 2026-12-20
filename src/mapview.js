@@ -18,7 +18,7 @@ const STORY = [
     text: 'Where I found where I belong. I love what I do, and I love being part of a project that can improve so many lives.' },
   { n: 7, at: [30, 30], place: 'Northeast · Brazil', title: 'Beaches',
     text: 'The beaches of the Brazilian Northeast: Aracaju, my favorite city in the world, and Porto de Galinhas, where I go back every year. Sun, warm sea and my favorite way to recharge.' },
-  { n: 8, at: [48, 9], place: 'Europe', title: 'Traveling',
+  { n: 8, at: [148, 9], place: 'Europe', title: 'Traveling',
     text: 'Traveling is one of my favorite hobbies. Rome, Milan, Venice, Paris, Barcelona, London, Amsterdam and Brussels, so far.' },
 ];
 
@@ -39,7 +39,7 @@ export function setupMap({ renderer, scene, canvas, onOpen, onClose }) {
   const W = MW, H = MH, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 300);
   cam.position.set(W / 2, 120, H / 2); cam.up.set(0, 0, -1); cam.lookAt(W / 2, 0, H / 2);
 
-  const K = (W + 2) / (H + 2), out = document.createElement('canvas'); out.width = 980; out.height = Math.round(980 / K);
+  const K = (W + 2) / (H + 2); img.parentElement.style.aspectRatio = `${W + 2} / ${H + 2}`; const out = document.createElement('canvas'); out.width = 1600; out.height = Math.round(1600 / K);
   function snap() {
     // usa o próprio canvas do jogo: desenha só num retângulo com o formato do mapa e copia a imagem na hora
     const cw = canvas.clientWidth, ch = canvas.clientHeight, pr = renderer.getPixelRatio();

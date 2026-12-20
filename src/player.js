@@ -1,5 +1,5 @@
 // Controle do bonequinho: WASD/setas ou clique, com colisão pelo grid do mapa.
-import { walkable, groundY, hitObstacle } from './world/map.js';
+import { walkable, groundY, hitObstacle , hitExtra } from './world/map.js';
 import { angleLerp, damp } from './util.js';
 import { sfx } from './audio/audio.js';
 
@@ -7,8 +7,8 @@ const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], 
 const R = .22;
 const tilesOk = (x, z) => walkable(x - R, z - R) && walkable(x + R, z - R) && walkable(x - R, z + R) && walkable(x + R, z + R);
 // livre = chão andável e sem objeto pesado. Se por acaso já estiver dentro de um objeto (desceu do ônibus ali, por exemplo), deixa sair.
-let escaping = false;
-const free = (x, z) => tilesOk(x, z) && (escaping || !hitObstacle(x, z, R));
+let escaping = false, escapingX = false;
+const free = (x, z) => tilesOk(x, z) && (escaping || !hitObstacle(x, z, R)) && (escapingX || !hitExtra(x, z, R));
 
 export class Player {
   constructor(person, x, z) {
@@ -59,7 +59,7 @@ export class Player {
       this.air = Math.sin(this.hop * Math.PI) * .45; this.spin = this.hop < 1 ? this.hop * Math.PI * 2 : 0;
     }
     const len = Math.hypot(ix, iz);
-    escaping = !!hitObstacle(this.x, this.z, R);
+    escaping = !!hitObstacle(this.x, this.z, R); escapingX = hitExtra(this.x, this.z, R);
     let going = 0;
     if (len > 0) {
       const sx = ix / len * speed * dt, sz = iz / len * speed * dt, ox = this.x, oz = this.z;

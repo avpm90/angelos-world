@@ -3,7 +3,9 @@
 // montada numa ilhinha separada (sem teto, como maquete): cama, sofá com TV e os jogos do Nono com a Tata.
 import * as THREE from 'three';
 import { box, at, mat, sign, angleLerp, clamp } from '../util.js';
+import { walkable } from '../world/map.js';
 import { sfx } from '../audio/audio.js';
+import { addBlocker } from '../world/map.js';
 import { GAMES } from './games.js';
 
 const cyl = (rt, rb, h, color, seg = 12, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
@@ -56,14 +58,15 @@ function buildApartment() {
   floor(140, 418, 305, 597, TILE); floor(305, 440, 450, 673, TILE); floor(140, 597, 303, 975, TILE);       // lavanderia, banheiros, cozinha
   floor(450, 440, 537, 673, HALL); floor(303, 673, 760, 975, WOOD); floor(537, 735, 760, 760, WOOD);       // corredor e sala
   floor(760, 738, 915, 975, '#d8ccb4');                                                                     // varanda
-  // paredes baixas (como a planta), com o topo escuro
+  // paredes baixas (como a planta), com o topo escuro; cada parede também é "dura" (segs)
+  const segs = [];
   const wall = (x0, y0, x1, y1, h = .5) => {
-    const a = new THREE.Vector3(X(x0), 0, Z(y0)), b = new THREE.Vector3(X(x1), 0, Z(y1)), len = a.distanceTo(b);
+    const a = new THREE.Vector3(X(x0), 0, Z(y0)), b = new THREE.Vector3(X(x1), 0, Z(y1)), len = a.distanceTo(b); segs.push([a.x, a.z, b.x, b.z]);
     const w = box(len + .1, h, .1, '#f4f1ea', .01); w.position.set((a.x + b.x) / 2, h / 2 + .08, (a.z + b.z) / 2); w.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); g.add(w);
     const cap = box(len + .1, .03, .11, '#2b2f38'); cap.position.set(w.position.x, h + .095, w.position.z); cap.rotation.y = w.rotation.y; g.add(cap);
   };
   [[305, 220, 757, 220], [757, 220, 757, 738], [757, 738, 915, 738], [915, 738, 915, 975], [218, 975, 915, 975], [140, 975, 155, 975], [140, 418, 140, 975], [140, 418, 305, 418], [305, 418, 305, 220],
-    [605, 220, 605, 440], [305, 440, 455, 440], [530, 440, 605, 440], [537, 520, 537, 553], [605, 440, 605, 553], [537, 553, 757, 553], [537, 553, 537, 568], [537, 630, 537, 735], [537, 735, 757, 735],
+    [605, 220, 605, 440], [305, 440, 455, 440], [530, 440, 605, 440], [537, 520, 537, 553], [537, 553, 757, 553], [537, 553, 537, 568], [537, 630, 537, 735], [537, 735, 757, 735],
     [447, 500, 447, 553], [305, 553, 450, 553], [450, 553, 450, 605], [305, 673, 450, 673], [305, 418, 305, 597], [140, 597, 240, 597],
   ].forEach(s => wall(...s));
   [[760, 738, 760, 790], [760, 930, 760, 975]].forEach(s => wall(...s, .35));                                // vidro da varanda (porta aberta no meio)
@@ -93,7 +96,7 @@ function buildApartment() {
   F(box(.55, .5, .55, '#2b2f38', .08), 13.6, .35, 94.9);
   // banheiros
   for (const [x, z] of [[8.3, 93.15], [8.3, 95.15]]) { F(box(.45, .35, .55, '#ffffff', .1), x, .26, z); F(box(.4, .35, .15, '#ffffff', .05), x, .45, z + .3); }
-  F(box(.6, .5, .4, '#ffffff', .06), 9.55, .33, 92.05); F(box(.6, .5, .4, '#ffffff', .06), 9.55, .33, 94.05);
+  F(box(.6, .5, .4, '#ffffff', .06), 9.55, .33, 93.4); F(box(.6, .5, .4, '#ffffff', .06), 9.55, .33, 94.05);
   F(box(.9, .05, .9, '#bcd8e8', .02, { transparent: true, opacity: .6 }), 9.55, .1, 95.15);
   // lavanderia: máquina de lavar e tanque
   F(box(.65, .75, .65, '#f2f3f5', .08), 5.55, .45, 92.0); F(cyl(.22, .22, .04, '#3a4656', 16), 5.55, .55, 92.34).rotation.x = Math.PI / 2;
@@ -102,14 +105,14 @@ function buildApartment() {
   F(box(.65, 1.6, .7, '#d9dde2', .08), 5.45, .88, 95.6);
   F(box(.65, .75, 2.6, '#f0ece4', .04), 5.45, .45, 97.45); F(box(.7, .06, 2.65, '#3b3f48', .02), 5.45, .85, 97.45);
   F(box(.4, .05, .5, '#9aa3ad', .02), 5.45, .89, 97.0); for (const z of [98.15, 98.55]) F(cyl(.1, .1, .02, '#1d1f24', 14), 5.45, .89, z);
-  F(box(.85, .8, 3.5, '#d9cdb8', .04), 7.58, .48, 97.57); F(box(.95, .06, 3.6, '#f4f1ea', .02), 7.58, .9, 97.57);
-  for (const z of [96.6, 97.6, 98.6]) F(cyl(.18, .16, .65, '#2b2f38', 10), 8.3, .4, z);
+  F(box(.85, .8, 2.1, '#d9cdb8', .04), 7.58, .48, 97.55); F(box(.95, .06, 2.2, '#f4f1ea', .02), 7.58, .9, 97.55);
+  for (const z of [96.9, 97.6, 98.3]) F(cyl(.18, .16, .65, '#2b2f38', 10), 8.3, .4, z);
   // sala: mesa de jantar
-  F(box(1.4, .06, .9, '#8a6a4a', .02), 9.7, .72, 98.4); for (const [x, z] of [[9.2, 97.7], [10.2, 97.7], [9.2, 99.1], [10.2, 99.1]]) F(box(.4, .45, .4, '#6b4a30', .05), x, .3, z);
-  F(cyl(.04, .04, .7, '#4a4f58', 6), 9.7, .43, 98.4);
+  F(box(1.4, .06, .9, '#8a6a4a', .02), 10.3, .72, 98.4); for (const [x, z] of [[9.8, 97.7], [10.8, 97.7], [9.8, 99.1], [10.8, 99.1]]) F(box(.4, .45, .4, '#6b4a30', .05), x, .3, z);
+  F(cyl(.04, .04, .7, '#4a4f58', 6), 10.3, .43, 98.4);
   // painel da TV e a TV (tela com textura)
   F(box(3.0, 1.5, .1, '#5a4636', .02), 13.6, .9, Z(745) + .08);
-  F(box(2.6, .3, .5, '#3b2f28', .04), 13.6, .25, Z(745) + .35);
+  F(box(2.2, .3, .5, '#3b2f28', .04), 13.6, .25, Z(745) + .32);
   const tvCanvas = document.createElement('canvas'); tvCanvas.width = 512; tvCanvas.height = 288;
   const tvTex = new THREE.CanvasTexture(tvCanvas); tvTex.colorSpace = THREE.SRGBColorSpace;
   F(box(2.1, 1.2, .06, '#111216', .03), 13.6, 1.05, Z(745) + .16);
@@ -121,11 +124,11 @@ function buildApartment() {
   for (const sx of [-.55, .55]) at(box(1.0, .12, .8, '#8d9aa8', .06), sx, .5, -.05, sofa);
   F(sofa, 13.6, .08, 99.75);
   F(box(2.6, .02, 1.6, '#c9a46a', .01), 13.6, .1, 98.6).castShadow = false;                    // tapete
-  F(box(1.0, .35, .5, '#6b4a30', .05), 13.6, .26, 98.45);                                      // mesinha de centro
+  F(box(1.0, .35, .5, '#6b4a30', .05), 13.6, .26, 98.25);                                      // mesinha de centro
   // varanda: churrasqueira e mesinha
   F(box(.55, 1.0, 1.9, '#b5543a', .04), X(890), .58, Z(815)); F(box(.5, .08, 1.5, '#2b2f38'), X(890), 1.1, Z(815));
   F(cyl(.45, .45, .05, '#8a6a4a', 16), 16.4, .72, 99.7); F(cyl(.05, .05, .65, '#4a4f58', 6), 16.4, .4, 99.7);
-  for (const p of [[8.6, 99.9], [15.0, 97.2], [6.6, 100.0]]) { F(cyl(.22, .18, .4, '#c9715a', 10), p[0], .28, p[1]); F(new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), mat('#3f8a45')), p[0], .75, p[1]); }   // plantas
+  for (const p of [[11.3, 100.3], [15.0, 97.2]]) { F(cyl(.22, .18, .4, '#c9715a', 10), p[0], .28, p[1]); F(new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), mat('#3f8a45')), p[0], .75, p[1]); }   // plantas
   // escuridão em volta (só aparece com o bonequinho lá dentro)
   const voidG = new THREE.Group(), vm = new THREE.MeshBasicMaterial({ color: '#15171d' });
   const x0 = 5.0, x1 = 18.0, z0 = 88.0, z1 = 100.8, R = 60;
@@ -135,7 +138,14 @@ function buildApartment() {
   // os cantos fora da planta (em cima da lavanderia e da varanda) também ficam escuros
   for (const [a, b, c, d] of [[140, 215, 305, 418], [757, 215, 915, 738]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(X(c) - X(a), .02, Z(d) - Z(b)), vm); m.position.set((X(a) + X(c)) / 2, .06, (Z(b) + Z(d)) / 2); voidG.add(m); }
   voidG.visible = false;
-  return { g, bed, sofa, door, screen, tvCanvas, tvTex, voidG };
+  // móveis "pesados": retângulos [x0, z0, x1, z1] e círculos [x, z, r]
+  const T = Z(745);
+  const rects = [[9.25, 88.2, 11.35, 90.6], [8.55, 88.3, 9.15, 88.8], [11.45, 88.3, 12.05, 88.8], [14.1, 88.45, 15.2, 90.55], [12.55, 88.15, 14.25, 88.75],
+    [12.45, 93.7, 14.75, 94.5], [8.05, 92.85, 8.55, 93.6], [8.05, 94.85, 8.55, 95.6], [9.2, 93.2, 9.9, 93.6], [9.2, 93.85, 9.9, 94.25],
+    [5.15, 91.65, 5.9, 92.35], [6.25, 91.45, 6.95, 92.05], [5.1, 95.2, 5.8, 98.8], [7.1, 96.45, 8.05, 98.65], [9.55, 97.9, 11.05, 98.9],
+    [12.5, T + .05, 14.7, T + .55], [13.05, 98.0, 14.15, 98.5], [12.3, 99.25, 14.9, 100.25], [X(890) - .3, Z(815) - .97, X(890) + .3, Z(815) + .97]];
+  const circles = [[16.4, 99.7, .45], [11.3, 100.3, .25], [15.0, 97.2, .25]];
+  return { g, bed, sofa, door, screen, tvCanvas, tvTex, voidG, segs, rects, circles };
 }
 
 export function setupSorocaba({ scene, ui, player, girl }) {
@@ -144,6 +154,44 @@ export function setupSorocaba({ scene, ui, player, girl }) {
   ui.label('Sorocaba · home', new THREE.Vector3(60.5, 7.4, 87), { range: 14 });
   const TOWER_DOOR = { x: 60.5, z: 90.6 }, IN_DOOR = { x: (X(155) + X(218)) / 2, z: 100.2 };
   const inside = () => player.x < 25 && player.z > 82;
+  /* ---------- paredes e móveis duros + caminho fino lá dentro ---------- */
+  const AX0 = 5, AZ0 = 88, AX1 = 18, AZ1 = 101;
+  const segD = (x, z, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz; let k = L ? ((x - ax) * dx + (z - az) * dz) / L : 0; k = Math.max(0, Math.min(1, k)); return Math.hypot(x - ax - dx * k, z - az - dz * k); };
+  const blocked = (x, z, r, slack = 0) => {
+    if (x < AX0 - 1 || x > AX1 + 1 || z < AZ0 - 1 || z > AZ1 + 1) return false;
+    for (const sg of apt.segs) if (segD(x, z, sg) < r + .06 + slack) return true;
+    const q = r + slack; for (const [x0, z0, x1, z1] of apt.rects) if (x > x0 - q && x < x1 + q && z > z0 - q && z < z1 + q) return true;
+    for (const [cx, cz, cr] of apt.circles) if (Math.hypot(x - cx, z - cz) < cr + q) return true;
+    return false;
+  };
+  addBlocker(blocked);
+  const CELL = .2, GW = Math.ceil((AX1 - AX0) / CELL), GH = Math.ceil((AZ1 - AZ0) / CELL);
+  const freeCell = new Uint8Array(GW * GH);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const x = AX0 + (i + .5) * CELL, z = AZ0 + (j + .5) * CELL; freeCell[j * GW + i] = walkable(x, z) && !blocked(x, z, .22, .07) ? 1 : 0; /* folga extra nos móveis: o caminho não raspa nas quinas */ }
+  const cellOf = (x, z) => [Math.max(0, Math.min(GW - 1, Math.floor((x - AX0) / CELL))), Math.max(0, Math.min(GH - 1, Math.floor((z - AZ0) / CELL)))];
+  const nearestFree = (i, j) => { for (let r = 0; r < 12; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < GW && b < GH && freeCell[b * GW + a]) return [a, b]; } return null; };
+  function aptPath(sx, sz, tx, tz) {
+    const s0 = nearestFree(...cellOf(sx, sz)), g0 = nearestFree(...cellOf(tx, tz)); if (!s0 || !g0) return null;
+    const N = GW * GH, cost = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), open = [];
+    const id = (i, j) => j * GW + i, goal = id(...g0), h = (i, j) => Math.hypot(i - g0[0], j - g0[1]);
+    cost[id(...s0)] = 0; open.push([h(...s0), id(...s0)]);
+    while (open.length) {
+      let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k;
+      const [, n] = open.splice(bi, 1)[0]; if (n === goal) break;
+      const i = n % GW, j = (n - i) / GW;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue; const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= GW || b >= GH || !freeCell[id(a, b)]) continue;
+        if (di && dj && (!freeCell[id(i + di, j)] || !freeCell[id(i, j + dj)])) continue;
+        const c = cost[n] + (di && dj ? 1.414 : 1); if (c < cost[id(a, b)]) { cost[id(a, b)] = c; from[id(a, b)] = n; open.push([c + h(a, b), id(a, b)]); }
+      }
+    }
+    if (from[goal] < 0 && goal !== id(...s0)) return null;
+    const pts = []; for (let n = goal; n !== -1 && n !== id(...s0); n = from[n]) { const i = n % GW; pts.push({ x: AX0 + (i + .5) * CELL, z: AZ0 + ((n - i) / GW + .5) * CELL }); }
+    pts.reverse();
+    // tira pontos do meio de trechos retos (anda mais liso)
+    const out = []; for (let k = 0; k < pts.length; k++) { const a = out[out.length - 1], b = pts[k], c = pts[k + 1]; if (a && c && Math.abs((b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x)) < 1e-6) continue; out.push(b); }
+    return out.length ? out : null;
+  }
   ui.label('Exit · back to the street', new THREE.Vector3(IN_DOOR.x, 1.4, 100.75), { range: 9 });
 
   /* ---------- tela escura para entrar e sair ---------- */
@@ -223,11 +271,12 @@ export function setupSorocaba({ scene, ui, player, girl }) {
       { group: apt.sofa, to: { x: 13.6, z: 98.95 }, onClick: () => { want2 = 'sofa'; } },
     ],
     get inside() { return inside(); },
+    findPath: aptPath,
     update(dt, t) {
       apt.voidG.visible = inside();
       // entrar / sair do apartamento e deitar / sentar quando chega no lugar
       if (want2 === 'in' && dist(player, TOWER_DOOR.x, TOWER_DOOR.z) < .6) { want2 = null; go(IN_DOOR.x, IN_DOOR.z - .3, Math.PI); }
-      if (want2 === 'out' && dist(player, IN_DOOR.x, IN_DOOR.z) < .6) { want2 = null; go(TOWER_DOOR.x, TOWER_DOOR.z + .3, 0); }
+      if (want2 === 'out' && dist(player, IN_DOOR.x, IN_DOOR.z) < .85) { want2 = null; go(TOWER_DOOR.x, TOWER_DOOR.z + .3, 0); }
       if (want2 === 'bed' && dist(player, 10.3, 91.15) < .6) { want2 = null; sfx.pop(); player.lying = { x: 9.85, z: 90.25, mx: 10.75, mz: 90.25, lift: .5, tilt: -1.25, heading: 0, ready: false }; }
       if (want2 === 'sofa' && dist(player, 13.6, 98.95) < .6) {
         want2 = null; sfx.pop(); tvOn = true;

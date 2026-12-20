@@ -3,9 +3,12 @@
 import * as THREE from 'three';
 import { scatter } from './models.js';
 import { box, at } from '../util.js';
+import { tile } from './map.js';
 
 const CITY = './models/city/', H = Math.PI / 2;
-const put = (scene, name, spots, s, solid = 0) => scatter(scene, `${CITY}${name}.gltf`, spots.map(([x, z, ry = 0, k = 1]) => ({ x, z, ry, s: s * k })), { solid }).catch(() => {});
+// só põe peça de rua em chão firme (nada de poste ou semáforo no mar ou na água rasa)
+const onLand = ([x, z]) => !['water', 'shallow'].includes(tile(Math.floor(x), Math.floor(z)));
+const put = (scene, name, spots, s, solid = 0) => scatter(scene, `${CITY}${name}.gltf`, spots.filter(onLand).map(([x, z, ry = 0, k = 1]) => ({ x, z, ry, s: s * k })), { solid }).catch(() => {});
 
 export function buildStreet(scene) {
   // postes: o braço do modelo aponta para -x; ry = +90° vira para o sul, -90° para o norte
@@ -14,10 +17,10 @@ export function buildStreet(scene) {
     [6, 48.9, H], [20.5, 48.9, H], [27.5, 51.7, H], [18, 54.3, -H], [33, 51.7, H],                                       // São Paulo
     [38.6, 48.9, H], [55.6, 48.9, H], [42.4, 56.2, -H], [52, 56.2, -H],                                                  // Seeds
     [72.6, 49.7, H], [78.9, 49.7, H], [85.6, 49.7, H], [74, 55.3, -H], [84, 55.3, -H],                                   // Rio
-    [24, 13.9, -H], [36.5, 13.9, -H], [46, 13.9, -H], [58.5, 13.9, -H], [75, 13.9, -H],                                  // Europa
+    [124, 13.9, -H], [136.5, 13.9, -H], [146, 13.9, -H], [158.5, 13.9, -H], [175, 13.9, -H],                                  // Europa
     [27.5, 28.7, H], [50, 28.7, H], [70, 28.7, H],                                                                         // Nordeste
   ], 1.95, .16);
-  put(scene, 'bench', [[40.4, 49.35, 0], [52.6, 49.35, 0], [74.5, 50.3, 0], [84, 50.3, 0], [22.6, 49.4, 0], [30, 13.6, Math.PI], [56, 13.6, Math.PI]], 3, .5);
+  put(scene, 'bench', [[40.4, 49.35, 0], [52.6, 49.35, 0], [74.5, 50.3, 0], [84, 50.3, 0], [22.6, 49.4, 0], [130, 13.6, Math.PI], [156, 13.6, Math.PI]], 3, .5);
   put(scene, 'firehydrant', [[56.7, 72.7], [17.6, 51.7], [39.4, 51.7], [72.4, 52.7]], 2.2, .2);
   put(scene, 'trash_A', [[16.4, 55.6], [45.3, 76.7], [86.4, 50.3], [39.4, 49.4], [26.4, 49.4]], 2.6, .2);
   put(scene, 'dumpster', [[15.7, 58.4, H], [57.6, 66.2, 0], [50.6, 58.2, H]], 2.3);

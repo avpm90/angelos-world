@@ -22,6 +22,10 @@ export function addObstacle(x, z, r) {
   for (let ty = Math.floor(z - r - 1); ty <= Math.floor(z + r + 1); ty++) for (let tx = Math.floor(x - r - 1); tx <= Math.floor(x + r + 1); tx++)
     if (tx >= 0 && ty >= 0 && tx < W && ty < H && Math.hypot(tx + .5 - x, ty + .5 - z) < r + .22) obTile[ty * W + tx] = 1;
 }
+// bloqueios extras com forma livre (paredes e móveis do apartamento): funções (x, z, r) => true se bate
+const extra = [];
+export const addBlocker = fn => extra.push(fn);
+export const hitExtra = (x, z, r) => extra.some(f => f(x, z, r));
 export function hitObstacle(x, z, pr = .2) { for (const o of obstacles) { const dx = x - o.x, dz = z - o.z, rr = o.r + pr; if (dx * dx + dz * dz < rr * rr) return o; } return null; }
 export const tile = (tx, ty) => (tx < 0 || ty < 0 || tx >= W || ty >= H) ? 'water' : grid[ty][tx];
 export const isBuilding = (tx, ty) => tx >= 0 && ty >= 0 && tx < W && ty < H && solid[ty * W + tx] === 1;
