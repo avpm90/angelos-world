@@ -115,10 +115,10 @@ export function buildProps(scene) {
   at(box(.06, 1.8, .06, '#4a5261'), bx - 1.35, .9, bz, g);
   const bs = sign('BUS', { w: .6, h: .36, bg: '#3b82c4', fg: '#ffffff', font: 'bold 150px Arial, sans-serif' });
   at(box(.66, .42, .05, '#ffffff'), bx - 1.35, 1.72, bz, g); at(bs, bx - 1.35, 1.72, bz + .03, g);
-  // banco de praça perto da escola
-  addObstacle(52.5, 75.25, .34); addObstacle(53.3, 75.25, .34);
-  at(box(1.2, .07, .34, '#8a5a36'), 52.9, .42, 75.3, g); at(box(1.2, .3, .06, '#8a5a36'), 52.9, .62, 75.14, g);
-  for (const dx of [-.5, .5]) at(box(.06, .36, .3, '#4a5261'), 52.9 + dx, .25, 75.3, g);
+  // banco de praça (fora do caminho do carro para Sorocaba)
+  addObstacle(48.0, 75.25, .34); addObstacle(48.8, 75.25, .34);
+  at(box(1.2, .07, .34, '#8a5a36'), 48.4, .42, 75.3, g); at(box(1.2, .3, .06, '#8a5a36'), 48.4, .62, 75.14, g);
+  for (const dx of [-.5, .5]) at(box(.06, .36, .3, '#4a5261'), 48.4 + dx, .25, 75.3, g);
   return { busPos: new THREE.Vector3(bx, 0, 71.5), busLabel: new THREE.Vector3(bx, 2.3, bz) };
 }
 

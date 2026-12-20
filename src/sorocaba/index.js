@@ -161,6 +161,9 @@ export function setupSorocaba({ scene, ui, player, girl }) {
   let here = 'A', cs = 'park', path = null, leg = 0, v = 0, want = false, eng = null;
   const parkAt = p => { car.position.set(p.x, 0, p.z); car.rotation.y = p.ry; };
   parkAt(PARK.A);
+  // plaquinha em cima do carro dizendo para onde ele leva
+  const toSoro = new THREE.Vector3(), toHome = new THREE.Vector3();
+  ui.label('Car · to Sorocaba', toSoro, { range: 9 }); ui.label('Car · back to Barueri', toHome, { range: 9 });
   const drive = (tx, tz, max, dt, brake) => {
     const dx = tx - car.position.x, dz = tz - car.position.z, d = Math.hypot(dx, dz);
     v += (Math.min(max, brake ? Math.max(1.5, d * 2.4) : max) - v) * Math.min(1, dt * 2.5);
@@ -252,6 +255,7 @@ export function setupSorocaba({ scene, ui, player, girl }) {
           cs = 'park'; if (eng) { eng.stop(); eng = null; }
         } else if (leg < path.length) { player.x = car.position.x; player.z = car.position.z; }
       }
+      toSoro.set(car.position.x, cs === 'park' && here === 'A' ? 1.5 : -100, car.position.z); toHome.set(car.position.x, cs === 'park' && here === 'B' ? 1.5 : -100, car.position.z);
       if (cs === 'park') car.rotation.y = angleLerp(car.rotation.y, (here === 'A' ? PARK.A : PARK.B).ry, Math.min(1, dt * 3));
       if (eng) eng.set(clamp(1 - dist(player, car.position.x, car.position.z) / 24, 0, .8), v * .45 - 2);
     },
