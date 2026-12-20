@@ -7,6 +7,7 @@ import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
 import { duomo, rijks, grandPlace, setupEurope2 } from './europe2.js';
+import { setupNE2 } from './ne2.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -249,6 +250,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   const sail = new THREE.Shape(); sail.moveTo(0, 0); sail.lineTo(0, 1.3); sail.lineTo(.95, 0); sail.closePath();
   const sm = new THREE.Mesh(new THREE.ShapeGeometry(sail), mat('#ffffff', { side: THREE.DoubleSide })); sm.position.set(.03, .22, .1); sm.rotation.y = -Math.PI / 2; boat.add(sm); scene.add(boat);
   ui.label('Maragogi', new THREE.Vector3(41, 2, 33.5), { range: 10 });
+  const ne2 = setupNE2({ scene, ui, player });
   ui.label('Praia dos Carneiros', new THREE.Vector3(61, 3.4, 32), { range: 10 });
 
   let burn = 0;
@@ -376,10 +378,10 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     targets: [
       { group: euAir, to: PORTS.eu.door }, { group: neAir, to: PORTS.ne.door },
       ...loungers.map(L => ({ group: L.pair, to: L.spot })),
-      ...e2.targets,
+      ...e2.targets, ...ne2.targets,
     ],
     update(dt, t) {
-      flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); beach.update(dt, t);
+      flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); ne2.update(dt, t); beach.update(dt, t);
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
       const look = player.lying ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
       if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }

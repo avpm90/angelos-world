@@ -116,6 +116,10 @@ export const sfx = {
   },
   // sino do Duomo
   bell() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .9]) for (const [fq, v] of [[196, .16], [392, .07], [588, .04], [988, .02]]) tone(sfxBus, { f: fq, t: t + k, d: 1.6, type: 'sine', v, a: .003 }); },
+  // caranguejo: snip snip
+  snip() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16, .5, .66]) { noise(sfxBus, { t: t + k, d: .04, v: .28, f: 4200, q: 2 }); tone(sfxBus, { f: 1500, t: t + k, d: .03, type: 'square', v: .04 }); } },
+  // galinha: cocoricó
+  crow() { if (!on()) return; const t = ctx.currentTime; for (const [f0, f1, k, d] of [[700, 900, 0, .14], [800, 1000, .18, .14], [900, 1250, .36, .5], [1150, 820, .9, .35]]) tone(sfxBus, { f: f0, to: f1, t: t + k, d, type: 'sawtooth', v: .07, a: .01, vib: 18 }); },
   // mordida no waffle
   munch() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .28, .56]) noise(sfxBus, { t: t + k, d: .09, v: .22, f: 1400, q: .8 }); },
   honk() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .16]) { tone(sfxBus, { f: 440, t: t + k, d: .11, duty: .5, v: .1 }); tone(sfxBus, { f: 554, t: t + k, d: .11, duty: .5, v: .1 }); } },

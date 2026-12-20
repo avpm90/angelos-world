@@ -18,7 +18,7 @@ const STORY = [
   { n: 7, at: [48, 9], place: 'Europe', title: 'Traveling',
     text: 'Traveling is one of my favorite hobbies. Rome, Milan, Venice, Paris, Barcelona, London, Amsterdam and Brussels, so far.' },
   { n: 8, at: [48, 31], place: 'Northeast · Brazil', title: 'Beaches',
-    text: 'The beaches of the Brazilian Northeast: sun, warm sea and my favorite way to recharge. I go back every year.' },
+    text: 'The beaches of the Brazilian Northeast: Aracaju, my favorite city in the world, and Porto de Galinhas, where I go back every year. Sun, warm sea and my favorite way to recharge.' },
 ];
 
 export function setupMap({ renderer, scene, canvas, onOpen, onClose }) {
