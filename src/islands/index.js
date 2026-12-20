@@ -6,7 +6,7 @@ import { blockTile, addObstacle } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
-import { duomo, rijks, grandPlace, setupEurope2 } from './europe2.js';
+import { duomo, rijks, grandPlace, batllo, setupEurope2 } from './europe2.js';
 import { setupNE2 } from './ne2.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
@@ -54,7 +54,7 @@ function eiffel(scene) {
   for (const [x, z, r] of [[0, 1.2, 0], [0, -1.2, 0], [1.2, 0, Math.PI / 2], [-1.2, 0, Math.PI / 2]]) { const arch = new THREE.Mesh(new THREE.TorusGeometry(.8, .07, 6, 14, Math.PI), mat(iron)); arch.rotation.y = r; arch.position.set(x, .6, z); g.add(arch); }
   const spire = at(cyl(.02, .12, 1.9, iron, 4), 0, 6.75, 0, g);
   at(ball(.07, '#ffd95a', { emissive: '#ffd95a', emissiveIntensity: .8 }), 0, 7.75, 0, g);
-  g.position.set(41, 0, 6.8); scene.add(g); return g;
+  g.scale.setScalar(.75); g.position.set(17, 0, 17.6); scene.add(g); return g;   // Paris: menor, na frente do aeroporto
 }
 function guell(scene) {
   const g = new THREE.Group(), tiles = ['#e45d8f', '#4b9fd5', '#ffd95a', '#5cba6a', '#ff7a59', '#ffffff', '#8e6bd8'];
@@ -75,7 +75,7 @@ function guell(scene) {
   for (let i = 0; i < 5; i++) at(cyl(.14, .16, 1.3, '#efe6d2', 10), .4 + i * .6, .65, -1.5, g);
   at(box(3.3, .22, 1.3, '#efe6d2', .08), 1.6, 1.4, -1.5, g);
   for (let i = 0; i < 12; i++) at(ball(.11, tiles[i % 7]), .15 + i * .265, 1.56, -.92, g);
-  g.position.set(52, 0, 7.4); scene.add(g); return g;
+  g.position.set(63.5, 0, 17.6); scene.add(g); return g;   // Barcelona, lado de baixo da rua
 }
 function palace(scene) {
   const g = new THREE.Group(), stone = '#e9e1cf';
@@ -103,10 +103,10 @@ function palace(scene) {
     at(gd, sx * 1.35, 0, 2.75, g);
   }
   g.userData.flag = flag;
-  g.position.set(67, 0, 7.1); scene.add(g); return g;
+  g.position.set(76, 0, 7.1); scene.add(g); return g;   // Inglaterra: no fim da ilha
 }
 
-const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand', 'Grand-Place'];
+const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand', 'Grand-Place', 'Casa Batlló'];
 export const ISLAND_PLACES = SKIP;
 
 export function setupIslands({ scene, ui, player, plane, tata }) {
@@ -131,12 +131,13 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   /* ================= Europa ================= */
   const marks = [
     { key: 'colosseum', g: colosseum(scene), name: 'Colosseum · Rome', at: [30, 4.2, 7.5] },
-    { key: 'eiffel', g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [41, 8.6, 6.8] },
-    { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [52, 4.6, 7.4] },
-    { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [67, 5.2, 7.1] },
-    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [23, 5.6, 6.6] },
-    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [46.5, 6.2, 16.6] },
-    { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [64, 8.3, 19.5] },
+    { key: 'eiffel', g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [17, 6.7, 17.6] },
+    { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [63.5, 4.6, 17.6] },
+    { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [76, 5.2, 7.1] },
+    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [40.5, 5.6, 6.6] },
+    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [51, 6.2, 6.0] },
+    { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [51, 8.3, 19.5] },
+    { key: 'batllo', g: batllo(scene), name: 'Casa Batlló · Barcelona', at: [63.5, 7.0, 6.4] },
   ];
   const e2 = setupEurope2({ scene, ui, player });
   for (const m of marks) {
@@ -157,7 +158,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
   for (let i = 0; i < 9; i++) { const s = at(ball(i === 0 ? .15 : .14 - Math.abs(i - 3) * .012, tiles[i % 7]), 0, .13, -i * .17, liz); segs.push(s); }
   for (const sx of [-1, 1]) { at(ball(.04, '#1d2433'), sx * .08, .22, .08, liz); for (const z of [-.25, -.85]) at(ball(.06, '#ffd95a'), sx * .19, .06, z, liz); }
   liz.scale.setScalar(1.5); liz.visible = false; scene.add(liz);
-  const lizRoute = [[53.6, 9.2], [53.6, 11.5], [44, 11.5], [44, 12.5], [59, 12.5], [59, 11.5], [53.6, 11.5], [53.6, 9.2]];
+  const lizRoute = [[65.1, 15.4], [65.1, 13.6], [59, 13.6], [59, 12.6], [68, 12.6], [68, 13.6], [65.1, 13.6], [65.1, 15.4]];
   let lizLeg = 0, lizT = 0;
   const swords = marks[3].g.userData.swords;
   let photo = null, gate = 0, cool = 0;
@@ -167,7 +168,12 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     // clicou num ponto turístico: levanta a câmera, flash e barulho de foto; depois cada lugar faz a sua graça
     click(ray) {
       if (!europe.in() || cool > 0 || player.riding || photo) return false;
-      const m = marks.find(m => ray.intersectObject(m.hit).length); if (!m) return false;
+      // pega o ponto turístico mais perto; se o clique acertou antes outra coisa (carrinho de waffle, gôndola), deixa para ela
+      let m = null, md = Infinity; for (const k of marks) { const h = ray.intersectObject(k.hit); if (h.length && h[0].distance < md) { md = h[0].distance; m = k; } }
+      if (!m) return false;
+      // compara com o prédio de verdade (a caixa de clique é maior que ele)
+      const real = ray.intersectObject(m.g, true), rd = real.length ? real[0].distance : Infinity;
+      for (const tg of e2.targets) { const h = ray.intersectObject(tg.group, true); if (h.length && h[0].distance < rd) return false; }
       photo = { m, t: 0, shot: false, fx: false }; cool = 2.2; player.lock(1.5);
       return true;
     },
@@ -189,7 +195,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
           if (k === 'duomo') sfx.bell();
           if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
-          if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(67, 1.9, 10), { hold: 1.4, speed: 0 }); }
+          if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(76, 1.9, 10), { hold: 1.4, speed: 0 }); }
         }
         if (photo.t > 1.5) {
           if (photo.m.key === 'palace') ui.bubble('The book is on the table', () => headPos.set(player.x, player.y + 1.25, player.z), { hold: 2.2, speed: 17, onChar: () => sfx.blip(620) });
