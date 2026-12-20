@@ -6,7 +6,7 @@ import { blockTile, addObstacle, tile } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
-import { duomo, rijks, grandPlace, batllo, setupEurope2 } from './europe2.js';
+import { duomo, rijks, grandPlace, batllo, bigben, setupEurope2 } from './europe2.js';
 import { setupNE2 } from './ne2.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
@@ -106,7 +106,7 @@ function palace(scene) {
   g.position.set(185, 0, 7.1); scene.add(g); return g;   // Inglaterra: no fim da ilha
 }
 
-const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand', 'Grand-Place', 'Casa Batlló'];
+const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand', 'Grand-Place', 'Casa Batlló', 'Big Ben'];
 export const ISLAND_PLACES = SKIP;
 
 export function setupIslands({ scene, ui, player, plane, tata, girl }) {
@@ -138,6 +138,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
     { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [155.6, 6.2, 6.0] },
     { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [155.6, 8.3, 19.5] },
     { key: 'batllo', g: batllo(scene), name: 'Casa Batlló · Barcelona', at: [171, 7.0, 6.4] },
+    { key: 'bigben', g: bigben(scene), name: 'Big Ben · London', at: [181, 7.4, 18.7] },
   ];
   const e2 = setupEurope2({ scene, ui, player, girl });
   for (const m of marks) {
@@ -192,7 +193,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
         if (!photo.fx && photo.t > .95) {
           photo.fx = true; const k = photo.m.key;
           if (k === 'colosseum') sfx.swords();
-          if (k === 'duomo') sfx.bell();
+          if (k === 'duomo' || k === 'bigben') sfx.bell();
           if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
           if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(185, 1.9, 10), { hold: 1.4, speed: 0 }); }

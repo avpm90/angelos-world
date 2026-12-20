@@ -134,6 +134,33 @@ export function grandPlace(scene) {
   scene.add(g); return g;
 }
 
+/* ---------------- Big Ben e o Parlamento (Londres), lado de baixo da rua, tamanho moderado ---------------- */
+export function bigben(scene) {
+  const g = new THREE.Group(), S = '#d8c48f', D = '#b8a26c', G = '#d9b44a', slate = '#4a5060';
+  // Parlamento: prédio comprido com janelinhas góticas e agulhinhas
+  at(box(7.2, 1.6, 1.8, S, .03), 3.9, .8, 0, g);
+  at(box(7.3, .12, 1.9, D, .02), 3.9, 1.62, 0, g);
+  for (let i = 0; i < 14; i++) { const x = .6 + i * .5; at(box(.08, 1.3, .06, D), x, .75, .93, g); if (i % 2 === 0) at(cone(.07, .45, D, 4), x, 1.9, .85, g); at(box(.22, .6, .05, '#5b6578', .04), x + .25, .9, .92, g); }
+  const roof = ridgeRoof(7.2, 1.6, .5, slate); roof.position.set(3.9, 1.68, -.8); g.add(roof);
+  // torre Victoria (a quadrada, na outra ponta)
+  at(box(1.3, 3.0, 1.3, S, .03), 7.6, 1.5, 0, g); for (const [x, z] of [[-.55, .55], [.55, .55], [-.55, -.55], [.55, -.55]]) at(cone(.1, .6, D, 4), 7.6 + x, 3.3, z, g);
+  // Big Ben (torre Elizabeth)
+  at(box(1.0, 3.4, 1.0, S, .03), 0, 1.7, 0, g);
+  for (let y = .4; y < 3.4; y += .45) at(box(1.04, .05, 1.04, D), 0, y, 0, g);
+  at(box(1.15, 1.0, 1.15, S, .04), 0, 3.9, 0, g);
+  for (const [x, z, ry] of [[0, .58, 0], [0, -.58, Math.PI], [.58, 0, Math.PI / 2], [-.58, 0, -Math.PI / 2]]) {
+    const face = new THREE.Group(); face.position.set(x, 3.9, z); face.rotation.y = ry; g.add(face);
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(.4, 24), mat(G)); ring.position.z = .005; face.add(ring);
+    const dial = new THREE.Mesh(new THREE.CircleGeometry(.33, 24), mat('#f6f1e2', { emissive: '#fff3c4', emissiveIntensity: .25 })); dial.position.z = .01; face.add(dial);
+    const h1 = box(.03, .2, .01, '#1d1d22'); h1.position.set(0, .08, .02); face.add(h1); const h2 = box(.02, .26, .01, '#1d1d22'); h2.position.set(.08, 0, .02); h2.rotation.z = -1.1; face.add(h2);
+  }
+  at(box(1.2, .14, 1.2, G, .02), 0, 4.45, 0, g);
+  at(box(.9, .6, .9, S, .03), 0, 4.8, 0, g);
+  const sp = cone(.62, 1.6, slate, 4); sp.rotation.y = Math.PI / 4; at(sp, 0, 5.9, 0, g);
+  at(ball(.08, G, { emissive: G, emissiveIntensity: .4 }), 0, 6.75, 0, g);
+  g.position.set(179.8, 0, 18.7); scene.add(g); return g;
+}
+
 /* ---------------- Casa Batlló (Barcelona), lado de cima da rua ---------------- */
 export function batllo(scene) {
   const g = new THREE.Group();

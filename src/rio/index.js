@@ -196,7 +196,7 @@ export function setupRio({ scene, ui, player, girl }) {
       const keep = player.z > 39 && player.z < 48.5 && player.x > 99.5 && player.x < 104.5;
       christ.on = at_ || (christ.on && keep);
       // em Londres sempre chove: perto do palácio também (só lá e no Cristo)
-      const london = player.z < 14.5 && player.x > 177.3 && !player.riding;   // chuva só na Inglaterra (fim da ilha)
+      const london = player.z < 21 && player.x > 177.3 && !player.riding;   // chuva em Londres (palácio e Big Ben)   // chuva só na Inglaterra (fim da ilha)
       if (london) cloud.position.set(185, 10, 7.5); else if (christ.on) cloud.position.set(102, 9.5, 42);
       rain += ((christ.on || london ? 1 : 0) - rain) * Math.min(1, dt * 1.4);
       cloud.scale.setScalar(Math.max(.01, rain) * (london ? 1.6 : 1)); cloud.visible = rain > .02;

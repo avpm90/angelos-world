@@ -70,7 +70,7 @@ const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: s
 const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
-const regionOf = (x, z) => z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
+const regionOf = (x, z) => x > 148 && x < 172 && z > 42 && z < 58 ? 'Casa Batlló · Barcelona' : z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -113,7 +113,7 @@ canvas.addEventListener('pointerup', e => {
   if (!to && ray.ray.intersectPlane(ground, hit)) to = { x: hit.x, z: hit.z };
   if (!to) return;
   if (!walkable(to.x, to.z)) { const n = nearestWalkable(to.x, to.z, 6); if (!n) return; to = { x: n.tx + .5, z: n.ty + .5 }; }
-  const path = soro.inside ? soro.findPath(player.x, player.z, to.x, to.z) : findPath(player.x, player.z, to.x, to.z);   // dentro do apartamento: caminho fino, desviando de paredes e móveis
+  const path = soro.inside ? soro.findPath(player.x, player.z, to.x, to.z) : islands.bat && islands.bat.inside ? islands.bat.findPath(player.x, player.z, to.x, to.z) : findPath(player.x, player.z, to.x, to.z);   // dentro do apartamento: caminho fino, desviando de paredes e móveis
   if (path) { player.goTo(path); sfx.blip(990); }
 });
 
@@ -213,7 +213,8 @@ function step(dt) {
   // antes do start a câmera passeia em volta de Barueri; depois desce até o bonequinho
   cam.blend = damp(cam.blend, started ? 1 : 0, 2.2, dt);
   // dentro do apartamento a câmera fica mais no meio da planta, para ver a casa toda
-  const inApt = soro.inside, ftx = inApt ? lerp(player.x, 11.5, .55) : player.x, ftz = inApt ? lerp(player.z, 94.6, .45) : player.z - .6;
+  const inApt = soro.inside, inBat = !!(islands.bat && islands.bat.inside);
+  const ftx = inApt ? lerp(player.x, 11.5, .55) : inBat ? lerp(player.x, 160, .5) : player.x, ftz = inApt ? lerp(player.z, 94.6, .45) : inBat ? lerp(player.z, 50, .45) : player.z - .6;
   cam.tx = damp(cam.tx, ftx, 5, dt); cam.tz = damp(cam.tz, ftz, 5, dt);
   const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend) * portraitK, el = lerp(.72, cam.el, cam.blend);
   look.set(lerp(barueri.focus.x, cam.tx, cam.blend), .5, lerp(barueri.focus.z, cam.tz, cam.blend));
