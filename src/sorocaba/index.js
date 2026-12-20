@@ -248,7 +248,7 @@ export function setupSorocaba({ scene, ui, player, girl }) {
 
   /* ---------- lista de jogos (só com a Tata sentada junto) ---------- */
   const panel = document.createElement('div'); panel.id = 'games';
-  panel.innerHTML = `<div class="gh"><span>PLAY WITH TATA</span><button id="gClose" title="Close">✕</button></div><p class="gnow"></p><div class="glist">${GAMES.map((gm, i) => `<button class="gi" data-i="${i}" title="${gm.text.replace(/"/g, '&quot;')}"><i style="background-image:url('${gm.img}')"></i><span>${gm.name}</span></button>`).join('')}</div>`;
+  panel.innerHTML = `<div class="gh"><span>PLAY WITH TATA</span><button id="gClose" title="Close">✕</button></div><p class="gnow"></p><div class="glist">${GAMES.map((gm, i) => [gm, i]).sort((p, q) => !!q[0].play - !!p[0].play).map(([gm, i]) => `<button class="gi" data-i="${i}" title="${gm.text.replace(/"/g, '&quot;')}"><i style="background-image:url('${gm.img}')"></i><span>${gm.name}</span></button>`).join('')}</div>`;
   document.body.append(panel);
   const now = panel.querySelector('.gnow');
   panel.addEventListener('click', e => {
