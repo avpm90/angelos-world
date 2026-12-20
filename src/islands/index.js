@@ -6,7 +6,8 @@ import { blockTile, addObstacle, tile } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
-import { duomo, rijks, grandPlace, batllo, bigben, setupEurope2 } from './europe2.js';
+import { duomo, rijks, grandPlace, bigben, setupEurope2 } from './europe2.js';
+import { batlloOutside as batllo, setupBatlloInside } from './batllo.js';
 import { setupNE2 } from './ne2.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
@@ -141,6 +142,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
     { key: 'bigben', g: bigben(scene), name: 'Big Ben · London', at: [181, 7.4, 18.7] },
   ];
   const e2 = setupEurope2({ scene, ui, player, girl });
+  const bat = setupBatlloInside({ scene, ui, player, girl });
   for (const m of marks) {
     ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
     // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)
@@ -174,7 +176,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
       if (!m) return false;
       // compara com o prédio de verdade (a caixa de clique é maior que ele)
       const real = ray.intersectObject(m.g, true), rd = real.length ? real[0].distance : Infinity;
-      for (const tg of e2.targets) { const h = ray.intersectObject(tg.group, true); if (h.length && h[0].distance < rd) return false; }
+      for (const tg of [...e2.targets, ...bat.targets]) { const h = ray.intersectObject(tg.group, true); if (h.length && h[0].distance < rd) return false; }
       photo = { m, t: 0, shot: false, fx: false }; cool = 2.2; player.lock(1.5);
       return true;
     },
@@ -384,14 +386,14 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   addEventListener('keydown', e => { if (fs !== 'menu') return; const b = choice.querySelectorAll('button')[e.code === 'Digit1' || e.code === 'Numpad1' ? 0 : e.code === 'Digit2' || e.code === 'Numpad2' ? 1 : -1]; if (b) flight.go(b.dataset.dest); });
 
   const api = {
-    europe, beach, flight, look: 'default',
+    europe, beach, flight, bat, look: 'default',
     targets: [
       { group: euAir, to: PORTS.eu.door }, { group: neAir, to: PORTS.ne.door },
       ...loungers.map(L => ({ group: L.pair, to: L.spot })),
-      ...e2.targets, ...ne2.targets,
+      ...e2.targets, ...ne2.targets, ...bat.targets,
     ],
     update(dt, t) {
-      flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); ne2.update(dt, t); beach.update(dt, t);
+      flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); bat.update(dt, t); ne2.update(dt, t); beach.update(dt, t);
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
       const inWater = tile(Math.floor(player.x), Math.floor(player.z)) === 'shallow';   // na água rasa: roupa de banho
       // no Nordeste: roupa de banho o tempo todo; ao entrar no aeroporto para voar, volta a roupa normal
