@@ -31,6 +31,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
   let ts = 'wait', tt = 0;
   const girl = {
     get state() { return ts; }, npc: tata,
+    luv() { if (tata.scale < 1 || (girl.bubble && ui.items.includes(girl.bubble))) return; sfx.heart(); girl.bubble = ui.bubble('luv u', () => tata.headPos, { hold: 1.6, speed: 0 }); },
     update(dt, t, cam) {
       tt += dt;
       invite.visible = ts === 'wait';
@@ -114,7 +115,8 @@ export function setupSaoPaulo({ scene, ui, player }) {
   };
 
   const targets = [
-    { group: tata.person.root, to: spot },
+    // clicou na Tata: ela fala "luv u" (junto com o Angelo, ele não sai andando)
+    { group: tata.person.root, get to() { return ts === 'with' ? null : spot; }, onClick: () => girl.luv() },
     { group: airport.group, to: { x: 9, z: 49.6 } },
     { group: pizza.group, to: { x: 10.6, z: 55.3 } },
     { group: plane, to: { x: 9, z: 49.6 } },

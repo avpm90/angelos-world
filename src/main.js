@@ -93,11 +93,17 @@ canvas.addEventListener('pointermove', e => {
   if (fingers.size === 2) { const d = spread(); if (pinch > 0 && d > 0) cam.zoom = clamp(cam.zoom * pinch / d, 9, 44); pinch = d; }
 });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(n, e => fingers.delete(e.pointerId));
+let luvBubble = null; const luvHead = new THREE.Vector3();
 canvas.addEventListener('pointerup', e => {
   if (pinched || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 14 : 8) || !player.enabled) return;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   if (ray.intersectObject(player.obj, true).length && rio.beach.click()) return;
+  // clicou no Angelo com a Tata junto (fora do Rio): ele fala "luv u"
+  if (ray.intersectObject(player.obj, true).length && saopaulo.girl.state === 'with' && saopaulo.girl.npc.scale === 1 && regionOf(player.x, player.z) !== 'Rio de Janeiro') {
+    if (!(luvBubble && ui.items.includes(luvBubble))) { sfx.heart(); luvBubble = ui.bubble('luv u', () => luvHead.set(player.x, player.y + 1.25, player.z), { hold: 1.6, speed: 0 }); }
+    return;
+  }
   if (islands.europe.click(ray)) return;
   let to = null;
   for (const t of targets) if (ray.intersectObject(t.group, true).length) { to = t.to; if (t.onClick) t.onClick(); break; }
