@@ -60,6 +60,7 @@ scene.add(player.obj);
 const ui = new UI(camera);
 const barueri = setupBarueri({ scene, ui, player });
 const saopaulo = setupSaoPaulo({ scene, ui, player });
+barueri.family.girl = saopaulo.girl;   // a Maira e a mãe também abraçam a Tata
 const storage = setupStorage({ scene, ui, player });
 const hq = setupSeedsHQ({ scene, player });
 // legendas com o nome de cada prédio (aparecem quando o bonequinho chega perto)
@@ -70,7 +71,7 @@ const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: s
 const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
-const regionOf = (x, z) => x > 146 && x < 182 && z > 39 && z < 61 ? 'Casa Batlló · Barcelona' : z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
+const regionOf = (x, z) => x > 146 && x < 182 && z > 39 && z < 61 ? 'Casa Batlló · ' + (islands.bat ? islands.bat.floorName : 'Barcelona') : z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -101,7 +102,7 @@ canvas.addEventListener('pointerup', e => {
   if (pinched || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 14 : 8) || !player.enabled) return;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  if (ray.intersectObject(player.obj, true).length && rio.beach.click()) return;
+  if (ray.intersectObject(player.obj, true).length && regionOf(player.x, player.z) === 'Rio de Janeiro' && rio.beach.click()) return;
   // clicou no Angelo com a Tata junto (fora do Rio): ele fala "luv u"
   if (ray.intersectObject(player.obj, true).length && saopaulo.girl.state === 'with' && saopaulo.girl.npc.scale === 1 && regionOf(player.x, player.z) !== 'Rio de Janeiro') {
     if (!(luvBubble && ui.items.includes(luvBubble))) { sfx.heart(); luvBubble = ui.bubble('luv u', () => luvHead.set(player.x, player.y + 1.25, player.z), { hold: 1.6, speed: 0 }); }
@@ -214,7 +215,7 @@ function step(dt) {
   cam.blend = damp(cam.blend, started ? 1 : 0, 2.2, dt);
   // dentro do apartamento a câmera fica mais no meio da planta, para ver a casa toda
   const inApt = soro.inside, inBat = !!(islands.bat && islands.bat.inside);
-  const ftx = inApt ? lerp(player.x, 11.5, .55) : inBat ? lerp(player.x, 164, .45) : player.x, ftz = inApt ? lerp(player.z, 94.6, .45) : inBat ? lerp(player.z, 50.5, .4) : player.z - .6;
+  const ftx = inApt ? lerp(player.x, 11.5, .55) : inBat ? lerp(player.x, islands.bat.center.x, .45) : player.x, ftz = inApt ? lerp(player.z, 94.6, .45) : inBat ? lerp(player.z, islands.bat.center.z, .4) : player.z - .6;
   cam.tx = damp(cam.tx, ftx, 5, dt); cam.tz = damp(cam.tz, ftz, 5, dt);
   const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend) * portraitK, el = lerp(.72, cam.el, cam.blend);
   look.set(lerp(barueri.focus.x, cam.tx, cam.blend), .5, lerp(barueri.focus.z, cam.tz, cam.blend));

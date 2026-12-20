@@ -92,6 +92,7 @@ export function setupBarueri({ scene, ui, player }) {
   // visita da Maira: chega de SUV, a mãe sai e abraça, as duas entram em casa. Depois de 4 cliques na casa,
   // saem, se despedem e a Maira vai embora de SUV para os EUA (e não volta mais)
   const MEET_M = { x: 47.5, z: 70.7 }, MEET_MOM = { x: 46.7, z: 70.7 };
+  let hugT = -1, visitHug = null;
   let knocks = 0, visited = false, suvBack = false, outLeg = 0, suvGone = false;
   function visitStep(dt, t, cam) {
     vt += dt;
@@ -130,6 +131,33 @@ export function setupBarueri({ scene, ui, player }) {
       // a mãe volta para dentro
       if (mom.n.moveTo(DOOR.x, DOOR.z, 1.5, dt)) { mom.n.scale = Math.max(0, mom.n.scale - dt * 5); if (mom.n.scale === 0 && !suv.visible) { vs = 'off'; mstate = 'home'; visited = true; } }
     }
+    // 1 clique na casa (e nenhum outro logo depois): as duas saem e abraçam o Angelo (e a Tata, se ela estiver junto)
+    else if (vs === 'home' && knocks > 0 && knocks < 4 && vt > .9 && suvGone) {
+      vs = 'hugOut'; vt = 0; knocks = 0; hugT = -1; sis.n.x = mom.n.x = DOOR.x; sis.n.z = mom.n.z = DOOR.z; sis.n.scale = mom.n.scale = .05; sfx.pop();
+    }
+    else if (vs === 'hugOut') {
+      sis.n.scale = Math.min(1, sis.n.scale + dt * 5); mom.n.scale = Math.min(1, mom.n.scale + dt * 5);
+      const tw = family.girl && family.girl.state === 'with' && family.girl.npc.scale === 1;
+      const c = hugT < 0 ? { x: player.x, z: player.z } : visitHug;
+      const a1 = sis.n.moveTo(c.x - .43, c.z + .04, 2.4, dt), a2 = mom.n.moveTo(c.x + .43, c.z + (tw ? .5 : .04), 2.2, dt);
+      if (hugT < 0 && a1 && a2 && !player.moving && !player.path) {
+        hugT = 0; visitHug = { x: player.x, z: player.z }; player.hugSpot = visitHug; player.lock(3);
+        player.person.pose = 'hug'; sis.n.person.pose = mom.n.person.pose = 'hug'; sfx.heart();
+        ui.bubble('Love you guys!', () => sis.n.headPos, { hold: 2, speed: 0, lift: 30 });
+      }
+      if (hugT >= 0) {
+        hugT += dt; player.heading = angleLerp(player.heading, 0, Math.min(1, dt * 10));
+        sis.n.faceTo(visitHug, dt); mom.n.faceTo(tw ? { x: visitHug.x, z: visitHug.z + .5 } : visitHug, dt);
+        heartOver(visitHug.x, visitHug.z + .2);
+        if (hugT > 2.8) { vs = 'hugIn'; vt = 0; player.hugSpot = null; player.person.pose = 'none'; player.locked = 0; sis.n.person.pose = mom.n.person.pose = 'none'; vheart.visible = false; }
+      }
+    }
+    else if (vs === 'hugIn') {
+      // voltam para dentro (e a casa aceita cliques de novo)
+      const a1 = sis.n.moveTo(DOOR.x + .25, DOOR.z, 1.8, dt), a2 = mom.n.moveTo(DOOR.x - .2, DOOR.z, 1.6, dt);
+      if (a1) sis.n.scale = Math.max(0, sis.n.scale - dt * 5); if (a2) mom.n.scale = Math.max(0, mom.n.scale - dt * 5);
+      if (sis.n.scale === 0 && mom.n.scale === 0) { vs = 'home'; knocks = 0; }
+    }
     // SUV vazio indo embora enquanto as duas entram
     if ((vs === 'goIn' || vs === 'home') && !suvGone) { if (vdrive(VOUT[outLeg].x, VOUT[outLeg].z, 7, dt) && ++outLeg >= VOUT.length) { suv.visible = false; suvGone = true; } }
   }
@@ -137,7 +165,7 @@ export function setupBarueri({ scene, ui, player }) {
     // depois do abraço: clique na casa chama a mãe; clique no pai faz ele acenar
     momOut() {
       // com a Maira em casa: cada clique é uma batida na porta; na 4ª as duas saem para a despedida
-      if (vs === 'home') { knocks++; sfx.pop(); if (knocks >= 4) { vs = 'callOut'; vt = 0; vbubble = null; sis.n.x = mom.n.x = DOOR.x; sis.n.z = mom.n.z = DOOR.z; sis.n.scale = mom.n.scale = .05; suvBack = true; vleg = 0; cv = 0; suv.visible = true; suv.position.set(VIN[0].x, 0, VIN[0].z - 6); suv.rotation.y = 0; } return; }
+      if (vs === 'home') { knocks++; vt = 0; sfx.pop(); if (knocks >= 4) { vs = 'callOut'; vt = 0; vbubble = null; sis.n.x = mom.n.x = DOOR.x; sis.n.z = mom.n.z = DOOR.z; sis.n.scale = mom.n.scale = .05; suvBack = true; vleg = 0; cv = 0; suv.visible = true; suv.position.set(VIN[0].x, 0, VIN[0].z - 6); suv.rotation.y = 0; } return; }
       if (fs === 'after' && mstate === 'home') { mstate = 'out'; mom.n.x = DOOR.x; mom.n.z = DOOR.z; mom.n.scale = .05; sfx.pop(); }
     },
     dadWave() { if (fs === 'after' && ms2 === 'stand') { ms2 = 'wave'; dtt = 0; dad.n.person.pose = 'wave'; ui.bubble('Hi, son!', () => dad.n.headPos, { hold: 1.6, speed: 0 }); } },

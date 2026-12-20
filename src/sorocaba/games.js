@@ -1,5 +1,7 @@
 // Os jogos do Nono (catálogo do Angelo): nome original, descrição em inglês. Capas em public/games/NN.png;
 // o desenho de cada capa fica num quadrado de 320 px a partir de (620, 37).
+// Os que dá para jogar de verdade no site, contra o Nono (public/nono/play.html?g=...)
+const PLAYABLE = { 'Bazar Real': 'bazar', 'Duelo das Eras': 'duelo', 'Mata Viva': 'mata', 'Coroa do Sul': 'coroa', 'Mensageiro das Estrelas': 'estrelas' };
 export const GAMES = [
   ['Eldmere', 'A solo card adventure. You are a student at a school of magic, collecting creatures and facing duels.'],
   ['O Inverno Cruel', 'A fantasy adventure story. The story plays on the TV, and each player controls a hero from the phone.'],
@@ -31,4 +33,4 @@ export const GAMES = [
   ['Duas Metades', 'Rooms full of puzzles, and each player sees only half of the clues on the phone. Only talking gets you out.'],
   ['Casarão', 'Two detectives in a mansion find out who did it, with what and in which room.'],
   ['Rota dos Ventos', 'A ship voyage through unknown islands. Each player has a secret goal, and the choices change the story.'],
-].map(([name, text], i) => ({ name, text, img: `./games/${String(i + 1).padStart(2, '0')}.png` }));
+].map(([name, text], i) => ({ name, text, img: `./games/${String(i + 1).padStart(2, '0')}.png`, play: PLAYABLE[name] }));

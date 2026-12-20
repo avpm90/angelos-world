@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../shim.js"></script><meta charset="utf-8"><title>Bazar Real</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{
+    --anil:#160d2b; --anil2:#24153f; --anil3:#33205a;
+    --acafrao:#e9a23b; --ouro:#d9a93c; --ouroc:#f6dc8a; --ourox:#8a6416;
+    --marfim:#f6ead2; --marfim2:#ead8b4; --magenta:#a8204f; --teal:#1d6b72;
+    --serif:"Palatino Linotype","Book Antiqua",Constantia,Georgia,serif;
+    --orn:Gabriola,"Palatino Linotype",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--anil);overflow:hidden}
+  body{font-family:var(--serif);color:var(--marfim)}
+  .tela{display:none;position:relative;overflow:hidden}
+  .tv{width:1920px;height:1080px}
+  .cel{width:412px;height:915px}
+  .fundo-noite{
+    background:
+      radial-gradient(ellipse at 50% 38%, rgba(233,162,59,.20), transparent 60%),
+      radial-gradient(ellipse at 50% 120%, rgba(168,32,79,.35), transparent 60%),
+      linear-gradient(180deg,#1b1034 0%,#130a26 100%);
+  }
+  .jali{position:absolute;inset:0;pointer-events:none;opacity:.10}
+  .vinheta{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(5,2,12,.75) 100%)}
+  .titulo-orn{font-family:var(--orn);color:var(--ouroc);letter-spacing:.02em}
+  .rotulo{font-family:var(--serif);font-variant:small-caps;letter-spacing:.14em;color:var(--ouroc)}
+  .painel{
+    position:absolute;border-radius:22px;
+    background:linear-gradient(180deg,rgba(51,32,90,.72),rgba(26,15,48,.82));
+    border:1.5px solid rgba(217,169,60,.55);
+    box-shadow:0 0 0 6px rgba(22,13,43,.6), 0 0 0 7.5px rgba(217,169,60,.25), 0 30px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,230,160,.18);
+  }
+  .pilula{padding:9px 24px;border-radius:30px;border:1.5px solid rgba(217,169,60,.6);background:rgba(36,21,63,.85);font-size:20px;color:#fff1cf}
+  .pilula.ouro{background:linear-gradient(180deg,#f6d77c,#c38b22);color:#3a1d09;font-weight:bold;border-color:#fff1b0}
+  .carta{display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+html,body{width:100%;height:100%}
+#palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--anil)}
+#palco #capa{display:block}#palco #mesa{display:none}
+.sep{width:2px;height:130px;background:linear-gradient(transparent,#d9a93c,transparent)}
+.vezbrilho{position:absolute;left:96px;width:1328px;height:206px;border-radius:22px;box-shadow:0 0 0 2px #f6dc8a,0 0 40px rgba(246,220,138,.35);pointer-events:none;display:none;animation:respira 2.4s ease-in-out infinite}
+@keyframes respira{50%{box-shadow:0 0 0 2px #f6dc8a,0 0 60px rgba(246,220,138,.55)}}
+.mc{animation:entra .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes entra{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+#sobre{position:absolute;inset:0;display:none;z-index:20}
+/* Modo PC (?pc=1): mesa clicável. Nada disso aparece na TV da sala. */
+body.pc #mercado>div{position:relative}
+body.pc #mercado>div>*{transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+body.pc #mercado>div.pode{cursor:pointer}
+body.pc #mercado>div.pode:hover>*{transform:translateY(-12px)}
+body.pc #mercado>div.sel>*{transform:translateY(-22px)}
+body.pc .pc-aro{position:absolute;inset:-6px;border-radius:16px;pointer-events:none;opacity:0;transition:opacity .2s,box-shadow .2s,transform .2s cubic-bezier(.2,.9,.3,1.3)}
+body.pc #mercado>div.pode .pc-aro{opacity:1;box-shadow:0 0 0 2px rgba(246,220,138,.5),0 0 24px rgba(246,220,138,.22);animation:pcPulsa 2.4s ease-in-out infinite}
+body.pc #mercado>div.pode:hover .pc-aro{box-shadow:0 0 0 3px #f6dc8a,0 0 40px rgba(246,220,138,.5);animation:none}
+body.pc #mercado>div.sel .pc-aro{opacity:1;animation:none;box-shadow:0 0 0 4px #f6dc8a,0 0 0 9px rgba(29,107,114,.55),0 0 54px 10px rgba(246,220,138,.45)}
+@keyframes pcPulsa{50%{box-shadow:0 0 0 2px rgba(246,220,138,.85),0 0 38px rgba(246,220,138,.4)}}
+body.pc .pc-ok{position:absolute;top:-16px;right:-16px;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#fff1b0,#d9a93c);border:3px solid #6a4507;display:none;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5);pointer-events:none}
+body.pc #mercado>div.sel .pc-ok{display:flex}
+#pc-acoes{position:absolute;left:96px;top:700px;width:1328px;display:none;justify-content:center;align-items:center;gap:18px}
+body.pc #pc-acoes{display:flex}
+.pc-bt{font-family:var(--serif);font-variant:small-caps;letter-spacing:.08em;font-size:26px;padding:12px 34px;border-radius:40px;cursor:pointer;
+  border:1.5px solid rgba(217,169,60,.75);background:rgba(36,21,63,.92);color:#fff1cf;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .12s,filter .15s,box-shadow .15s}
+.pc-bt:hover:not(:disabled){filter:brightness(1.15);box-shadow:0 0 0 2px rgba(246,220,138,.5),0 10px 26px rgba(0,0,0,.5)}
+.pc-bt:active:not(:disabled){transform:scale(.97)}
+.pc-bt.ouro{background:linear-gradient(180deg,#f6d77c,#c38b22);color:#3a1d09;font-weight:bold;border-color:#fff1b0}
+.pc-bt:disabled{opacity:.45;cursor:default}
+.pc-dica{font-size:22px;color:#bfaed8;font-style:italic}
+body.pc #baixo{cursor:pointer;border-radius:22px;transition:box-shadow .2s}
+body.pc #baixo:hover{box-shadow:0 0 0 2px rgba(246,220,138,.7),0 0 34px rgba(246,220,138,.25)}
+body.pc .pc-ver{position:absolute;right:22px;top:14px;font-size:17px;font-variant:small-caps;letter-spacing:.12em;color:#f6dc8a;opacity:.75}
+body.pc #baixo:hover .pc-ver{opacity:1}
+#pc-capa{position:absolute;left:0;right:0;top:968px;display:none;justify-content:center;z-index:5}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="papel" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .16 0" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="gg"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gg"/></feMerge>
+    </filter>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#2a1405" flood-opacity=".45"/>
+    </filter>
+    <filter id="brilho" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <linearGradient id="gOuroBorda" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe8a6"/><stop offset=".35" stop-color="#d9a93c"/>
+      <stop offset=".65" stop-color="#9a6d18"/><stop offset="1" stop-color="#f0cf72"/>
+    </linearGradient>
+    <linearGradient id="gOuroTxt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4c4"/><stop offset=".45" stop-color="#f1c75a"/>
+      <stop offset=".55" stop-color="#c38b22"/><stop offset="1" stop-color="#f6d77c"/>
+    </linearGradient>
+    <linearGradient id="gPapel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf2dd"/><stop offset="1" stop-color="#ecd9b2"/>
+    </linearGradient>
+    <!-- fundos das janelas por mercadoria -->
+    <radialGradient id="jRubi" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#ffd9df"/><stop offset="1" stop-color="#e07a8c"/></radialGradient>
+    <radialGradient id="jOuro" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#e6bb55"/></radialGradient>
+    <radialGradient id="jPrata" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b6c4"/></radialGradient>
+    <radialGradient id="jSeda" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#ffe0ee"/><stop offset="1" stop-color="#c24f85"/></radialGradient>
+    <radialGradient id="jEsp" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#ffe6c2"/><stop offset="1" stop-color="#e0833a"/></radialGradient>
+    <radialGradient id="jCouro" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#f4dcc0"/><stop offset="1" stop-color="#a86b3c"/></radialGradient>
+    <radialGradient id="jCamelo" cx=".5" cy=".6" r=".75"><stop offset="0" stop-color="#fff0c8"/><stop offset=".6" stop-color="#f3b65a"/><stop offset="1" stop-color="#c8643a"/></radialGradient>
+    <!-- materiais -->
+    <linearGradient id="mOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".4" stop-color="#e8b43c"/><stop offset="1" stop-color="#94620f"/></linearGradient>
+    <linearGradient id="mOuroLado" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c68a1c"/><stop offset="1" stop-color="#7a4f0b"/></linearGradient>
+    <linearGradient id="mPrata" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7d8c"/><stop offset=".3" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#b9c4cf"/><stop offset=".8" stop-color="#e6ebf0"/><stop offset="1" stop-color="#5f6c7a"/></linearGradient>
+    <linearGradient id="mCouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743c"/><stop offset="1" stop-color="#6e3d1a"/></linearGradient>
+    <linearGradient id="mCamelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b071"/><stop offset="1" stop-color="#a9703a"/></linearGradient>
+    <linearGradient id="mLatao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3cf73"/><stop offset="1" stop-color="#8d5e12"/></linearGradient>
+    <!-- molduras por mercadoria -->
+    <linearGradient id="fRubi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1432"/><stop offset="1" stop-color="#4c0717"/></linearGradient>
+    <linearGradient id="fOuro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a12"/><stop offset="1" stop-color="#583a05"/></linearGradient>
+    <linearGradient id="fPrata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6b7d"/><stop offset="1" stop-color="#2d3644"/></linearGradient>
+    <linearGradient id="fSeda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d1e5a"/><stop offset="1" stop-color="#4a0b2e"/></linearGradient>
+    <linearGradient id="fEsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4521a"/><stop offset="1" stop-color="#622707"/></linearGradient>
+    <linearGradient id="fCouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3f1d"/><stop offset="1" stop-color="#3a1d09"/></linearGradient>
+    <linearGradient id="fCamelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6b72"/><stop offset="1" stop-color="#0b3439"/></linearGradient>
+    <!-- padrão jali -->
+    <pattern id="padJali" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M30 0 L60 30 L30 60 L0 30 Z" fill="none" stroke="#f6dc8a" stroke-width="1.2"/>
+      <circle cx="30" cy="30" r="9" fill="none" stroke="#f6dc8a" stroke-width="1.2"/>
+      <path d="M30 21 Q34 30 30 39 Q26 30 30 21 Z M21 30 Q30 26 39 30 Q30 34 21 30Z" fill="none" stroke="#f6dc8a" stroke-width="1"/>
+      <circle cx="0" cy="0" r="4" fill="none" stroke="#f6dc8a"/><circle cx="60" cy="0" r="4" fill="none" stroke="#f6dc8a"/>
+      <circle cx="0" cy="60" r="4" fill="none" stroke="#f6dc8a"/><circle cx="60" cy="60" r="4" fill="none" stroke="#f6dc8a"/>
+    </pattern>
+    <pattern id="padBorda" width="14" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10 L7 2 L14 10" fill="none" stroke="#d9a93c" stroke-width="1.2"/>
+      <circle cx="7" cy="7" r="1.3" fill="#d9a93c"/>
+    </pattern>
+    <pattern id="padVerso" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M20 0 Q26 14 40 20 Q26 26 20 40 Q14 26 0 20 Q14 14 20 0Z" fill="none" stroke="#d9a93c" stroke-width="1" opacity=".55"/>
+      <circle cx="20" cy="20" r="2" fill="#d9a93c" opacity=".7"/>
+    </pattern>
+
+    <!-- ===== ILUSTRAÇÕES (centradas em 0,0; ~120x110) ===== -->
+    <g id="ilRubi">
+      <ellipse cx="0" cy="48" rx="46" ry="7" fill="#5a0a1c" opacity=".25"/>
+      <polygon points="-48,-14 -30,-36 30,-36 48,-14 0,46" fill="#9b1030"/>
+      <polygon points="-30,-36 -14,-14 -48,-14" fill="#ff8aa0"/>
+      <polygon points="-30,-36 30,-36 14,-14 -14,-14" fill="#ffb3c1"/>
+      <polygon points="30,-36 48,-14 14,-14" fill="#e2485f"/>
+      <polygon points="-48,-14 -14,-14 0,46" fill="#d32a4b"/>
+      <polygon points="-14,-14 14,-14 0,46" fill="#f04f6c"/>
+      <polygon points="14,-14 48,-14 0,46" fill="#7d0a24"/>
+      <polygon points="-14,-14 -6,4 0,46" fill="#b9183b" opacity=".7"/>
+      <polygon points="14,-14 6,4 0,46" fill="#a0102f" opacity=".7"/>
+      <polygon points="-48,-14 -30,-36 30,-36 48,-14 0,46" fill="none" stroke="#4d0614" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-22 -30 L22 -30" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+      <path d="M-34 -24 l8 0 M-30 -28 l0 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M38 -44 l0 12 M32 -38 l12 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+      <!-- pequenos rubis -->
+      <g transform="translate(-44,30) scale(.32)"><polygon points="-48,-14 -30,-36 30,-36 48,-14 0,46" fill="#c21d40" stroke="#4d0614" stroke-width="4"/><polygon points="-30,-36 30,-36 14,-14 -14,-14" fill="#ffb3c1"/></g>
+      <g transform="translate(46,34) scale(.26)"><polygon points="-48,-14 -30,-36 30,-36 48,-14 0,46" fill="#c21d40" stroke="#4d0614" stroke-width="4"/><polygon points="-30,-36 30,-36 14,-14 -14,-14" fill="#ffb3c1"/></g>
+    </g>
+
+    <g id="ilOuro">
+      <ellipse cx="0" cy="46" rx="54" ry="8" fill="#5a3a05" opacity=".25"/>
+      <!-- lingote -->
+      <polygon points="-50,24 -36,4 18,4 32,24" fill="url(#mOuro)" stroke="#6a4507" stroke-width="1.5"/>
+      <polygon points="-50,24 32,24 32,38 -50,38" fill="url(#mOuroLado)" stroke="#6a4507" stroke-width="1.5"/>
+      <path d="M-30 14 L12 14" stroke="#fff6c8" stroke-width="2" opacity=".7"/>
+      <text x="-9" y="20" font-family="Palatino Linotype,serif" font-size="9" fill="#8a5c0c" text-anchor="middle" letter-spacing="1">24K</text>
+      <!-- moedas empilhadas -->
+      <g transform="translate(30,0)">
+        <rect x="-20" y="10" width="40" height="26" fill="url(#mOuroLado)"/>
+        <path d="M-20 16 h40 M-20 22 h40 M-20 28 h40" stroke="#5c3b06" stroke-width="1" opacity=".6"/>
+        <ellipse cx="0" cy="36" rx="20" ry="6" fill="#7a4f0b"/>
+        <ellipse cx="0" cy="10" rx="20" ry="6" fill="url(#mOuro)" stroke="#6a4507" stroke-width="1.2"/>
+        <ellipse cx="0" cy="10" rx="13" ry="3.6" fill="none" stroke="#9a6a12" stroke-width="1"/>
+      </g>
+      <!-- moeda em pé -->
+      <g transform="translate(-8,-22)">
+        <circle r="26" fill="#9a6a12"/>
+        <circle r="24" fill="url(#mOuro)" stroke="#6a4507" stroke-width="1.4"/>
+        <circle r="18" fill="none" stroke="#9a6a12" stroke-width="1.2"/>
+        <path d="M0 -12 C6 -6 6 2 0 10 C-6 2 -6 -6 0 -12Z" fill="#b5801e"/>
+        <path d="M-10 0 C-4 -3 4 -3 10 0 C4 3 -4 3 -10 0Z" fill="#b5801e"/>
+        <circle r="3" fill="#fff1b0"/>
+        <path d="M-15 -15 A21 21 0 0 1 4 -21" stroke="#fff" stroke-width="2.4" fill="none" opacity=".7" stroke-linecap="round"/>
+      </g>
+      <path d="M38 -34 l0 10 M33 -29 l10 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <g id="ilPrata">
+      <ellipse cx="0" cy="48" rx="50" ry="7" fill="#2c3440" opacity=".25"/>
+      <!-- bandeja -->
+      <ellipse cx="0" cy="40" rx="50" ry="9" fill="#5f6c7a"/>
+      <ellipse cx="0" cy="37" rx="50" ry="9" fill="url(#mPrata)" stroke="#4a5563" stroke-width="1.2"/>
+      <ellipse cx="0" cy="37" rx="40" ry="6" fill="none" stroke="#7d8a98" stroke-width="1" stroke-dasharray="3 3"/>
+      <!-- jarro -->
+      <path d="M-9 -38 L9 -38 L7 -28 C20 -22 26 -6 24 10 C22 26 12 34 0 34 C-12 34 -22 26 -24 10 C-26 -6 -20 -22 -7 -28 Z" fill="url(#mPrata)" stroke="#46515f" stroke-width="1.6"/>
+      <path d="M24 -2 C34 -6 40 -16 46 -30 L40 -30 C36 -20 30 -14 24 -12" fill="url(#mPrata)" stroke="#46515f" stroke-width="1.4"/>
+      <path d="M-22 -10 C-40 -14 -42 18 -20 20" fill="none" stroke="#46515f" stroke-width="6"/>
+      <path d="M-22 -10 C-40 -14 -42 18 -20 20" fill="none" stroke="#dfe6ed" stroke-width="3"/>
+      <ellipse cx="0" cy="-38" rx="11" ry="3.5" fill="#cfd8e1" stroke="#46515f" stroke-width="1.2"/>
+      <!-- gravação -->
+      <path d="M0 -4 C5 2 5 10 0 16 C-5 10 -5 2 0 -4Z M0 16 C-6 10 -14 8 -18 10 C-14 16 -6 18 0 16Z M0 16 C6 10 14 8 18 10 C14 16 6 18 0 16Z" fill="none" stroke="#5d6a78" stroke-width="1.3"/>
+      <path d="M-20 -6 h40 M-20 18 h40" stroke="#5d6a78" stroke-width="1" stroke-dasharray="2 2"/>
+      <path d="M-10 -20 C-14 -8 -14 6 -10 22" stroke="#fff" stroke-width="3" fill="none" opacity=".75" stroke-linecap="round"/>
+      <path d="M36 -44 l0 10 M31 -39 l10 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <g id="ilSeda">
+      <ellipse cx="0" cy="48" rx="54" ry="7" fill="#4a0b2e" opacity=".25"/>
+      <!-- rolo de baixo esquerdo (teal) -->
+      <g transform="translate(-24,26)">
+        <rect x="-26" y="-14" width="52" height="28" fill="#1d6b72"/>
+        <path d="M-26 -6 h52 M-26 6 h52" stroke="#f1c75a" stroke-width="2"/>
+        <path d="M-26 0 h52" stroke="#7fd0c9" stroke-width="1" stroke-dasharray="3 3"/>
+        <ellipse cx="26" cy="0" rx="7" ry="14" fill="#13484d"/>
+        <ellipse cx="26" cy="0" rx="3" ry="6" fill="#0a2a2d"/>
+        <rect x="-26" y="-14" width="52" height="28" fill="none" stroke="#0a2a2d" stroke-width="1.2"/>
+      </g>
+      <!-- rolo de baixo direito (açafrão) -->
+      <g transform="translate(28,26)">
+        <rect x="-26" y="-14" width="52" height="28" fill="#e9a23b"/>
+        <path d="M-20 -14 v28 M-8 -14 v28 M4 -14 v28 M16 -14 v28" stroke="#a8204f" stroke-width="2.4"/>
+        <ellipse cx="26" cy="0" rx="7" ry="14" fill="#b87414"/>
+        <ellipse cx="26" cy="0" rx="3" ry="6" fill="#6e420a"/>
+        <rect x="-26" y="-14" width="52" height="28" fill="none" stroke="#6e420a" stroke-width="1.2"/>
+      </g>
+      <!-- rolo de cima (magenta) com ponta solta -->
+      <g transform="translate(0,-4)">
+        <path d="M22 12 C36 22 48 18 52 34 L40 40 C38 28 30 26 18 16Z" fill="#c2306d" stroke="#5a0a32" stroke-width="1.1"/>
+        <rect x="-28" y="-15" width="56" height="30" fill="#c2306d"/>
+        <path d="M-28 -15 h56 v30 h-56z" fill="none" stroke="#5a0a32" stroke-width="1.2"/>
+        <g fill="#f6dc8a">
+          <circle cx="-18" cy="-6" r="2"/><circle cx="-6" cy="-6" r="2"/><circle cx="6" cy="-6" r="2"/><circle cx="18" cy="-6" r="2"/>
+          <circle cx="-12" cy="4" r="2"/><circle cx="0" cy="4" r="2"/><circle cx="12" cy="4" r="2"/>
+        </g>
+        <path d="M-28 11 h56" stroke="#f6dc8a" stroke-width="1.6"/>
+        <ellipse cx="28" cy="0" rx="7.5" ry="15" fill="#8d1e5a" stroke="#5a0a32" stroke-width="1.1"/>
+        <ellipse cx="28" cy="0" rx="3" ry="6.5" fill="#4a0b2e"/>
+        <path d="M-24 -11 h40" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/>
+      </g>
+      <!-- borla -->
+      <g transform="translate(-40,-24)"><path d="M0 -10 v8" stroke="#d9a93c" stroke-width="1.5"/><circle cy="-1" r="3" fill="#d9a93c"/><path d="M-4 1 L-5 14 M-2 1 L-2 15 M0 1 L0 16 M2 1 L2 15 M4 1 L5 14" stroke="#d9a93c" stroke-width="1.3"/></g>
+    </g>
+
+    <g id="ilEsp">
+      <ellipse cx="0" cy="48" rx="56" ry="7" fill="#622707" opacity=".25"/>
+      <!-- tigela de trás: açafrão/cúrcuma -->
+      <g transform="translate(0,-8)">
+        <path d="M-22 4 Q-20 -26 0 -30 Q20 -26 22 4 Z" fill="#f2b51c"/>
+        <path d="M-10 -20 Q0 -28 8 -22" stroke="#ffe27a" stroke-width="2" fill="none"/>
+        <path d="M-26 2 h52 Q24 22 0 24 Q-24 22 -26 2Z" fill="url(#mLatao)" stroke="#6a4507" stroke-width="1.2"/>
+        <ellipse cx="0" cy="2" rx="26" ry="4" fill="#f6dc8a" stroke="#6a4507" stroke-width="1"/>
+      </g>
+      <!-- esquerda: pimenta -->
+      <g transform="translate(-30,20)">
+        <path d="M-20 2 Q-18 -24 0 -28 Q18 -24 20 2 Z" fill="#c62b1d"/>
+        <path d="M-8 -18 Q0 -25 6 -20" stroke="#ff7a5c" stroke-width="2" fill="none"/>
+        <g fill="#7a120a"><circle cx="-6" cy="-8" r="1.3"/><circle cx="4" cy="-12" r="1.3"/><circle cx="8" cy="-4" r="1.3"/><circle cx="-10" cy="-2" r="1.3"/></g>
+        <path d="M-24 0 h48 Q22 20 0 22 Q-22 20 -24 0Z" fill="url(#mLatao)" stroke="#6a4507" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="24" ry="4" fill="#f6dc8a" stroke="#6a4507" stroke-width="1"/>
+        <path d="M-16 10 h32" stroke="#6a4507" stroke-width="1" stroke-dasharray="2 2"/>
+      </g>
+      <!-- direita: canela/cravo marrom -->
+      <g transform="translate(30,20)">
+        <path d="M-20 2 Q-18 -22 0 -26 Q18 -22 20 2 Z" fill="#8a4a1c"/>
+        <path d="M-12 -6 l20 -8 M-10 -1 l22 -8" stroke="#5a2c0c" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-24 0 h48 Q22 20 0 22 Q-22 20 -24 0Z" fill="url(#mLatao)" stroke="#6a4507" stroke-width="1.2"/>
+        <ellipse cx="0" cy="0" rx="24" ry="4" fill="#f6dc8a" stroke="#6a4507" stroke-width="1"/>
+        <path d="M-16 10 h32" stroke="#6a4507" stroke-width="1" stroke-dasharray="2 2"/>
+      </g>
+      <!-- anis estrelado -->
+      <g transform="translate(46,-26)" fill="#6e3410" stroke="#3a1a06" stroke-width=".8">
+        <path d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2Z"/><path d="M6 -6 L1.5 -1 M-6 6 L-1.5 1 M6 6 L1.5 1 M-6 -6 L-1.5 -1" stroke-width="2.5"/>
+      </g>
+      <g transform="translate(-48,-22) rotate(20)"><ellipse rx="3" ry="7" fill="#e94b2a"/><path d="M0 -7 q2 -4 5 -4" stroke="#3a7a2a" stroke-width="1.6" fill="none"/></g>
+    </g>
+
+    <g id="ilCouro">
+      <ellipse cx="0" cy="48" rx="50" ry="7" fill="#3a1d09" opacity=".25"/>
+      <!-- bolsa -->
+      <path d="M-38 -8 Q-40 40 -30 42 L30 42 Q40 40 38 -8 Z" fill="url(#mCouro)" stroke="#3a1d09" stroke-width="1.6"/>
+      <path d="M-34 -4 Q-36 36 -27 38 L27 38 Q36 36 34 -4" fill="none" stroke="#e8c39a" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <!-- alça -->
+      <path d="M-26 -10 C-26 -46 26 -46 26 -10" fill="none" stroke="#3a1d09" stroke-width="8"/>
+      <path d="M-26 -10 C-26 -46 26 -46 26 -10" fill="none" stroke="#9a5a2a" stroke-width="5"/>
+      <!-- aba -->
+      <path d="M-40 -10 L40 -10 L36 14 Q0 26 -36 14 Z" fill="#8a4f24" stroke="#3a1d09" stroke-width="1.6"/>
+      <path d="M-35 -6 L35 -6 L32 11 Q0 22 -32 11 Z" fill="none" stroke="#e8c39a" stroke-width="1.1" stroke-dasharray="3 3"/>
+      <!-- relevo na aba -->
+      <path d="M-14 2 Q0 -6 14 2 Q0 10 -14 2Z" fill="none" stroke="#5a2c0c" stroke-width="1.4"/>
+      <!-- fecho -->
+      <rect x="-7" y="12" width="14" height="16" rx="3" fill="url(#mLatao)" stroke="#5a3a05" stroke-width="1.2"/>
+      <rect x="-3" y="16" width="6" height="8" rx="1.5" fill="#5a3a05"/>
+      <path d="M-30 -4 Q-20 -8 -10 -6" stroke="#f0c896" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+      <!-- tira de couro solta -->
+      <path d="M40 24 C52 26 54 38 46 46" fill="none" stroke="#6e3d1a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <g id="ilCamelo">
+      <ellipse cx="0" cy="50" rx="56" ry="6" fill="#5a2a0c" opacity=".3"/>
+      <!-- pernas de trás (sombra) -->
+      <g fill="#8d5a2a">
+        <path d="M-30 14 L-27 50 L-22 50 L-22 14Z"/><path d="M24 14 L28 50 L33 50 L31 14Z"/>
+      </g>
+      <!-- corpo com corcova -->
+      <path d="M-48 10 C-50 -4 -40 -12 -30 -12 C-24 -38 4 -40 12 -14 C20 -12 28 -8 32 -2 C34 -14 36 -28 44 -36 C48 -40 56 -40 60 -36 L66 -33 C68 -31 67 -28 64 -28 L58 -27 C54 -20 50 -4 44 8 C40 16 32 18 22 18 L-36 18 C-44 18 -48 16 -48 10Z" fill="url(#mCamelo)" stroke="#5a3412" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- pernas da frente -->
+      <g fill="url(#mCamelo)" stroke="#5a3412" stroke-width="1.2">
+        <path d="M-40 14 L-38 50 L-32 50 L-33 14Z"/><path d="M14 14 L16 50 L22 50 L22 14Z"/>
+      </g>
+      <g fill="#3a1d09"><rect x="-39" y="49" width="8" height="3" rx="1"/><rect x="15" y="49" width="8" height="3" rx="1"/><rect x="-28" y="49" width="7" height="3" rx="1"/><rect x="27" y="49" width="7" height="3" rx="1"/></g>
+      <!-- rabo -->
+      <path d="M-48 2 C-54 8 -54 16 -52 22" stroke="#5a3412" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <!-- manta -->
+      <path d="M-30 -10 C-24 -30 4 -32 10 -12 L14 8 L-32 8 Z" fill="#a8204f" stroke="#4a0b2e" stroke-width="1.2"/>
+      <path d="M-31 -2 L13 -2" stroke="#f1c75a" stroke-width="2.4"/>
+      <path d="M-32 5 L14 5" stroke="#1d6b72" stroke-width="2.2"/>
+      <path d="M-26 -14 C-20 -26 2 -28 7 -14" stroke="#f1c75a" stroke-width="1.6" fill="none" stroke-dasharray="2 3"/>
+      <g fill="#f1c75a"><circle cx="-30" cy="12" r="2.2"/><circle cx="-20" cy="12" r="2.2"/><circle cx="-10" cy="12" r="2.2"/><circle cx="0" cy="12" r="2.2"/><circle cx="10" cy="12" r="2.2"/></g>
+      <!-- rédea e cabeça -->
+      <path d="M58 -30 C50 -24 40 -14 34 -4" stroke="#a8204f" stroke-width="1.6" fill="none"/>
+      <circle cx="56" cy="-33" r="1.8" fill="#2a1405"/>
+      <path d="M60 -38 l2 -5 l3 4" fill="#c8945a" stroke="#5a3412" stroke-width="1"/>
+      <path d="M-20 -30 C-10 -36 2 -34 6 -26" stroke="#fff3d8" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+    </g>
+
+    <!-- ornamento: roseta -->
+    <g id="roseta">
+      <g fill="none" stroke="#b7882a" stroke-width="1">
+        <circle r="7"/><circle r="3" fill="#b7882a"/>
+        <path d="M0 -12 Q4 -7 0 -3 Q-4 -7 0 -12Z M0 12 Q4 7 0 3 Q-4 7 0 12Z M-12 0 Q-7 4 -3 0 Q-7 -4 -12 0Z M12 0 Q7 4 3 0 Q7 -4 12 0Z"/>
+      </g>
+    </g>
+    <!-- elefante (selo) -->
+    <g id="elefante">
+      <path d="M-14 6 C-16 -6 -8 -14 2 -14 C10 -14 16 -8 16 0 L16 4 C20 4 22 8 20 14 C19 10 17 9 15 9 L14 14 L10 14 L10 8 L-4 8 L-4 14 L-8 14 L-8 8 C-12 10 -14 9 -14 6Z" fill="currentColor"/>
+      <path d="M-6 -10 C-12 -10 -14 -2 -8 0" fill="none" stroke="#7a0f12" stroke-width="1.4"/>
+      <circle cx="9" cy="-4" r="1.2" fill="#7a0f12"/>
+    </g>
+  </defs>
+</svg>
+<div id="palco">
+<section class="tela tv" id="capa" style="position:absolute;left:0;top:0">
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#140a2a"/><stop offset=".38" stop-color="#3b1a52"/>
+        <stop offset=".62" stop-color="#a8325a"/><stop offset=".80" stop-color="#e9853b"/><stop offset="1" stop-color="#f6c35e"/>
+      </linearGradient>
+      <radialGradient id="sol" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4cc"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb05a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="duna1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9572e"/><stop offset="1" stop-color="#6a2618"/></linearGradient>
+      <linearGradient id="duna2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2c2a"/><stop offset="1" stop-color="#2c0f1e"/></linearGradient>
+      <clipPath id="arcoClip"><path d="M560 1000 V430 C560 300 660 240 760 210 C860 180 930 130 960 70 C990 130 1060 180 1160 210 C1260 240 1360 300 1360 430 V1000 Z"/></clipPath>
+      <filter id="brilhoG" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
+      <filter id="brilhoP" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+      <linearGradient id="lanterna" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#e98a2a"/></linearGradient>
+    </defs>
+    <!-- fundo externo -->
+    <rect width="1920" height="1080" fill="#160d2b"/>
+    <rect width="1920" height="1080" fill="url(#padJali)" opacity=".09"/>
+    <!-- cena dentro do arco -->
+    <g clip-path="url(#arcoClip)">
+      <rect x="540" y="40" width="840" height="980" fill="url(#ceu)"/>
+      <g fill="#fff6dc" opacity=".8">
+        <circle cx="700" cy="300" r="1.6"/><circle cx="820" cy="250" r="1.2"/><circle cx="1210" cy="290" r="1.8"/><circle cx="1100" cy="230" r="1.1"/><circle cx="640" cy="420" r="1.2"/><circle cx="1290" cy="400" r="1.3"/><circle cx="960" cy="190" r="1.5"/><circle cx="1010" cy="330" r="1"/>
+      </g>
+      <circle cx="960" cy="760" r="210" fill="url(#sol)"/>
+      <circle cx="960" cy="770" r="92" fill="#fff0c0" opacity=".95"/>
+      <!-- colinas distantes -->
+      <path d="M540 760 C640 730 720 745 800 735 C900 722 1000 740 1100 728 C1200 716 1300 735 1380 725 V900 H540Z" fill="#8a3a5a" opacity=".55"/>
+      <!-- palácio -->
+      <g transform="translate(0,78)">
+        <g fill="#4a1a46">
+          <rect x="760" y="640" width="400" height="200"/>
+          <path d="M880 640 C880 560 930 520 960 500 C990 520 1040 560 1040 640Z"/>
+          <rect x="956" y="470" width="8" height="34"/><circle cx="960" cy="466" r="6"/>
+          <path d="M790 640 C790 600 810 584 822 576 C834 584 854 600 854 640Z"/>
+          <path d="M1066 640 C1066 600 1086 584 1098 576 C1110 584 1130 600 1130 640Z"/>
+          <rect x="716" y="540" width="26" height="300"/><path d="M712 540 C712 516 729 506 729 496 C729 506 746 516 746 540Z"/>
+          <rect x="1178" y="540" width="26" height="300"/><path d="M1174 540 C1174 516 1191 506 1191 496 C1191 506 1208 516 1208 540Z"/>
+          <rect x="708" y="600" width="42" height="8"/><rect x="1170" y="600" width="42" height="8"/>
+          <rect x="740" y="636" width="440" height="10"/>
+        </g>
+        <path d="M880 640 C880 560 930 520 960 500" fill="none" stroke="#ff9f6a" stroke-width="2.5" opacity=".7"/>
+        <path d="M1040 640 C1040 560 990 520 960 500" fill="none" stroke="#ffd08a" stroke-width="2.5" opacity=".8"/>
+        <g fill="#ffcf6a">
+          <path d="M934 700 v-24 a26 26 0 0 1 52 0 v24z" opacity=".65"/>
+          <rect x="800" y="680" width="14" height="22" rx="7"/><rect x="830" y="680" width="14" height="22" rx="7"/><rect x="1076" y="680" width="14" height="22" rx="7"/><rect x="1106" y="680" width="14" height="22" rx="7"/>
+          <rect x="724" y="620" width="10" height="16" rx="5" opacity=".7"/><rect x="1186" y="620" width="10" height="16" rx="5" opacity=".7"/>
+        </g>
+      </g>
+      <!-- dunas -->
+      <path d="M540 820 C700 770 820 810 960 795 C1100 780 1240 760 1380 805 V1020 H540Z" fill="url(#duna1)"/>
+      <path d="M540 820 C700 770 820 810 960 795 C1100 780 1240 760 1380 805" fill="none" stroke="#f0a060" stroke-width="2" opacity=".6"/>
+      <!-- caravana -->
+      <g fill="#2c0f1e">
+        <g transform="translate(1060,800) scale(.8)"><path d="M-48 10 C-50 -4 -40 -12 -30 -12 C-24 -38 4 -40 12 -14 C20 -12 28 -8 32 -2 C34 -14 36 -28 44 -36 C48 -40 56 -40 60 -36 L66 -33 C68 -31 67 -28 64 -28 L58 -27 C54 -20 50 -4 44 8 C40 16 32 18 22 18 L-36 18 C-44 18 -48 16 -48 10Z M-40 14 L-38 50 L-32 50 L-33 14Z M14 14 L16 50 L22 50 L22 14Z M-30 14 L-27 50 L-22 50 L-22 14Z M24 14 L28 50 L33 50 L31 14Z"/><path d="M-6 -38 l0 -16 l6 0 l0 16" /><circle cx="-3" cy="-58" r="6"/></g>
+        <g transform="translate(1150,792) scale(.62)"><path d="M-48 10 C-50 -4 -40 -12 -30 -12 C-24 -38 4 -40 12 -14 C20 -12 28 -8 32 -2 C34 -14 36 -28 44 -36 C48 -40 56 -40 60 -36 L66 -33 C68 -31 67 -28 64 -28 L58 -27 C54 -20 50 -4 44 8 C40 16 32 18 22 18 L-36 18 C-44 18 -48 16 -48 10Z M-40 14 L-38 50 L-32 50 L-33 14Z M14 14 L16 50 L22 50 L22 14Z M-30 14 L-27 50 L-22 50 L-22 14Z M24 14 L28 50 L33 50 L31 14Z"/></g>
+        <g transform="translate(1222,786) scale(.48)"><path d="M-48 10 C-50 -4 -40 -12 -30 -12 C-24 -38 4 -40 12 -14 C20 -12 28 -8 32 -2 C34 -14 36 -28 44 -36 C48 -40 56 -40 60 -36 L66 -33 C68 -31 67 -28 64 -28 L58 -27 C54 -20 50 -4 44 8 C40 16 32 18 22 18 L-36 18 C-44 18 -48 16 -48 10Z M-40 14 L-38 50 L-32 50 L-33 14Z M14 14 L16 50 L22 50 L22 14Z M-30 14 L-27 50 L-22 50 L-22 14Z M24 14 L28 50 L33 50 L31 14Z"/></g>
+      </g>
+      <!-- palmeiras -->
+      <g fill="#2a0d22">
+        <path d="M640 900 C646 840 650 800 662 760 L668 762 C658 800 654 840 652 900Z"/>
+        <path d="M664 760 C640 740 610 742 590 756 C612 748 636 752 664 764Z M664 760 C650 732 628 720 604 722 C628 730 648 742 664 764Z M664 760 C676 730 700 720 722 726 C700 732 682 746 666 764Z M664 760 C690 748 716 752 734 768 C712 760 690 760 666 764Z M664 760 C664 736 676 716 690 708 C680 724 672 742 666 764Z"/>
+        <path d="M1290 910 C1284 860 1282 830 1272 790 L1266 792 C1274 830 1278 860 1280 910Z"/>
+        <path d="M1270 790 C1294 770 1322 772 1342 786 C1320 778 1298 782 1270 794Z M1270 790 C1284 762 1306 750 1330 752 C1306 760 1286 772 1270 794Z M1270 790 C1258 760 1234 750 1212 756 C1234 762 1252 776 1268 794Z M1270 790 C1244 778 1218 782 1200 798 C1222 790 1244 790 1268 794Z"/>
+      </g>
+      <path d="M540 890 C720 852 900 905 1080 880 C1200 864 1300 872 1380 890 V1020 H540Z" fill="url(#duna2)"/>
+      <!-- bazar em primeiro plano -->
+      <g id="frente"></g>
+    </g>
+    <!-- moldura do arco -->
+    <path d="M560 1000 V430 C560 300 660 240 760 210 C860 180 930 130 960 70 C990 130 1060 180 1160 210 C1260 240 1360 300 1360 430 V1000" fill="none" stroke="url(#gOuroBorda)" stroke-width="14"/>
+    <path d="M530 1010 V420 C530 280 640 214 748 182 C850 152 922 100 960 30 C998 100 1070 152 1172 182 C1280 214 1390 280 1390 420 V1010" fill="none" stroke="url(#gOuroBorda)" stroke-width="4"/>
+    <path d="M545 1005 V425 C545 290 650 227 754 196 C855 166 926 115 960 50 C994 115 1065 166 1166 196 C1270 227 1375 290 1375 425 V1005" fill="none" stroke="url(#padBorda)" stroke-width="14"/>
+    <g transform="translate(960,30)"><circle r="16" fill="url(#gOuroBorda)"/><circle r="7" fill="#a8204f"/></g>
+    <!-- colunas laterais decorativas -->
+    <g fill="url(#gOuroBorda)">
+      <rect x="500" y="980" width="920" height="10"/>
+      <rect x="490" y="995" width="940" height="85" fill="#24153f"/>
+    </g>
+    <!-- lanternas -->
+    <g>
+      <g transform="translate(300,0)">
+        <path d="M0 0 V170" stroke="#d9a93c" stroke-width="2"/>
+        <circle cx="0" cy="250" r="90" fill="#ffb347" opacity=".18" filter="url(#brilho)"/>
+        <path d="M-26 180 h52 l-8 -14 h-36z" fill="url(#gOuroBorda)"/>
+        <path d="M-30 180 C-44 220 -40 270 -22 300 H22 C40 270 44 220 30 180Z" fill="url(#lanterna)" stroke="#8a6416" stroke-width="3"/>
+        <path d="M-10 182 C-16 220 -16 270 -8 298 M10 182 C16 220 16 270 8 298 M-28 240 h56" stroke="#8a6416" stroke-width="2" fill="none"/>
+        <path d="M-22 300 h44 l-6 14 h-32z" fill="url(#gOuroBorda)"/>
+        <path d="M0 314 v24" stroke="#a8204f" stroke-width="4"/><circle cx="0" cy="342" r="5" fill="#a8204f"/>
+      </g>
+      <g transform="translate(1620,0) scale(.85)">
+        <path d="M0 0 V120" stroke="#d9a93c" stroke-width="2"/>
+        <circle cx="0" cy="200" r="90" fill="#ffb347" opacity=".18" filter="url(#brilho)"/>
+        <path d="M-26 130 h52 l-8 -14 h-36z" fill="url(#gOuroBorda)"/>
+        <path d="M-30 130 C-44 170 -40 220 -22 250 H22 C40 220 44 170 30 130Z" fill="url(#lanterna)" stroke="#8a6416" stroke-width="3"/>
+        <path d="M-10 132 C-16 170 -16 220 -8 248 M10 132 C16 170 16 220 8 248 M-28 190 h56" stroke="#8a6416" stroke-width="2" fill="none"/>
+        <path d="M-22 250 h44 l-6 14 h-32z" fill="url(#gOuroBorda)"/>
+        <path d="M0 264 v24" stroke="#1d6b72" stroke-width="4"/><circle cx="0" cy="292" r="5" fill="#1d6b72"/>
+      </g>
+      <g transform="translate(140,0) scale(.6)" opacity=".8">
+        <path d="M0 0 V320" stroke="#d9a93c" stroke-width="2"/>
+        <path d="M-30 330 C-44 370 -40 420 -22 450 H22 C40 420 44 370 30 330Z" fill="url(#lanterna)" stroke="#8a6416" stroke-width="3"/>
+        <path d="M-26 330 h52 l-8 -14 h-36z" fill="url(#gOuroBorda)"/>
+      </g>
+      <g transform="translate(1780,0) scale(.6)" opacity=".8">
+        <path d="M0 0 V420" stroke="#d9a93c" stroke-width="2"/>
+        <path d="M-30 430 C-44 470 -40 520 -22 550 H22 C40 520 44 470 30 430Z" fill="url(#lanterna)" stroke="#8a6416" stroke-width="3"/>
+        <path d="M-26 430 h52 l-8 -14 h-36z" fill="url(#gOuroBorda)"/>
+      </g>
+    </g>
+    <!-- cartas em leque à esquerda e à direita -->
+    <g id="leqEsq" transform="translate(250,560)"></g>
+    <g id="leqDir" transform="translate(1670,560)"></g>
+    <!-- título -->
+    <g>
+      <rect x="610" y="300" width="700" height="210" rx="18" fill="#160d2b" opacity=".0"/>
+      <ellipse cx="960" cy="400" rx="360" ry="100" fill="#ffb347" opacity=".35" filter="url(#brilhoG)"/>
+      <text x="960" y="452" text-anchor="middle" font-family="Gabriola,'Palatino Linotype',serif" font-size="210" fill="#2a1405" opacity=".6" transform="translate(4,7)">Bazar Real</text>
+      <text x="960" y="452" text-anchor="middle" font-family="Gabriola,'Palatino Linotype',serif" font-size="210" fill="url(#gOuroTxt)" stroke="#6a4507" stroke-width="1.5">Bazar Real</text>
+      <g transform="translate(960,492)">
+        <path d="M-240 0 H-40 M40 0 H240" stroke="url(#gOuroBorda)" stroke-width="2.5"/>
+        <circle cx="-250" r="4" fill="#d9a93c"/><circle cx="250" r="4" fill="#d9a93c"/>
+        <path d="M-30 0 L0 -12 L30 0 L0 12Z" fill="#a8204f" stroke="#f1c75a" stroke-width="2"/>
+      </g>
+      <text x="960" y="545" text-anchor="middle" font-family="'Palatino Linotype',serif" font-size="34" letter-spacing="10" fill="#fff1cf" style="font-variant:small-caps">a duel of merchants</text>
+    </g>
+    <!-- rodapé -->
+    <text id="chamada" x="960" y="1050" text-anchor="middle" font-family="'Palatino Linotype',serif" font-size="30" letter-spacing="3" fill="#f6dc8a"></text>
+  </svg>
+</section>
+<section class="tela tv fundo-noite" id="mesa" style="position:absolute;left:0;top:0">
+  <svg class="jali" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#padJali)"/></svg>
+  <!-- tapete central -->
+  <svg style="position:absolute;left:0;top:0" width="1920" height="1080">
+    <defs>
+      <linearGradient id="tapete" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1238"/><stop offset="1" stop-color="#4c0a26"/></linearGradient>
+      <pattern id="padTapete" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M24 4 L44 24 L24 44 L4 24Z" fill="none" stroke="#e9a23b" stroke-width="1.2" opacity=".35"/>
+        <circle cx="24" cy="24" r="4" fill="#e9a23b" opacity=".3"/>
+      </pattern>
+    </defs>
+    <rect x="96" y="262" width="1328" height="556" rx="26" fill="url(#tapete)"/>
+    <rect x="96" y="262" width="1328" height="556" rx="26" fill="url(#padTapete)"/>
+    <rect x="112" y="278" width="1296" height="524" rx="18" fill="none" stroke="#e9a23b" stroke-width="2" opacity=".7"/>
+    <rect x="124" y="290" width="1272" height="500" rx="14" fill="none" stroke="url(#padBorda)" stroke-width="10" opacity=".9"/>
+    <rect x="96" y="262" width="1328" height="556" rx="26" fill="none" stroke="url(#gOuroBorda)" stroke-width="3"/>
+    <!-- franjas -->
+    <g stroke="#e9a23b" stroke-width="2" opacity=".75">
+      <path id="franja" d="M120 818 v16 M136 818 v16"/>
+    </g>
+  </svg>
+  <div id="franjas"></div>
+
+  <!-- jogador de cima: Tata -->
+  <div class="painel" style="left:96px;top:28px;width:1328px;height:206px"></div>
+  <div id="topo" style="position:absolute;left:96px;top:28px;width:1328px;height:206px"></div>
+
+  <!-- mercado -->
+  <div style="position:absolute;left:96px;top:300px;width:1328px;text-align:center">
+    <span class="rotulo" style="font-size:24px;background:#4c0a26;padding:0 18px">the market</span>
+  </div>
+  <div id="mercado" style="position:absolute;left:330px;top:350px;display:flex;gap:22px"></div>
+  <div id="baralho" style="position:absolute;left:150px;top:350px"></div>
+  <div id="descarte" style="position:absolute;left:1224px;top:350px"></div>
+
+  <div id="aviso" style="position:absolute;left:330px;top:620px;width:860px;text-align:center"></div>
+  <!-- Angelo -->
+  <div class="painel" style="left:96px;top:846px;width:1328px;height:206px"></div>
+  <div id="baixo" style="position:absolute;left:96px;top:846px;width:1328px;height:206px"></div>
+
+  <!-- coluna das fichas -->
+  <div class="painel" style="left:1460px;top:28px;width:432px;height:1024px"></div>
+  <div id="banca" style="position:absolute;left:1460px;top:28px;width:432px;height:1024px"></div>
+  <div id="pc-acoes"></div>
+  <div id="vez-t" class="vezbrilho" style="top:28px"></div><div id="vez-a" class="vezbrilho" style="top:846px"></div>
+  <div class="vinheta" style="opacity:.6"></div>
+</section>
+<div id="sobre"></div>
+<div id="pc-capa"></div>
+</div>
+<script>
+const TIPOS = {
+  rubi:   {nome:'Ruby',        il:'ilRubi',   jan:'jRubi',   mol:'fRubi',   cor:'#c21d40', fichas:[7,7,5,5,5],            qtd:6},
+  ouro:   {nome:'Gold',        il:'ilOuro',   jan:'jOuro',   mol:'fOuro',   cor:'#d9a93c', fichas:[6,6,5,5,5],            qtd:6},
+  prata:  {nome:'Silver',       il:'ilPrata',  jan:'jPrata',  mol:'fPrata',  cor:'#8b9aab', fichas:[5,5,5,5,5],            qtd:6},
+  seda:   {nome:'Silk',        il:'ilSeda',   jan:'jSeda',   mol:'fSeda',   cor:'#b02a66', fichas:[5,3,3,2,2,1,1],        qtd:8},
+  esp:    {nome:'Spices', il:'ilEsp',    jan:'jEsp',    mol:'fEsp',    cor:'#d4692a', fichas:[5,3,3,2,2,1,1],        qtd:8},
+  couro:  {nome:'Leather',       il:'ilCouro',  jan:'jCouro',  mol:'fCouro',  cor:'#8a4f24', fichas:[4,3,2,1,1,1,1,1,1],    qtd:10},
+  camelo: {nome:'Camel',      il:'ilCamelo', jan:'jCamelo', mol:'fCamelo', cor:'#1d6b72', fichas:[],                     qtd:11},
+};
+const ARCO = 'M28 170 V86 C28 62 44 50 62 44 C80 38 92 30 100 16 C108 30 120 38 138 44 C156 50 172 62 172 86 V170 Z';
+
+function carta(tipo, w=200, extra=''){
+  const t = TIPOS[tipo]; const h = w*1.5;
+  return `<svg class="carta" ${extra} width="${w}" height="${h}" viewBox="0 0 200 300">
+    <rect x="1" y="1" width="198" height="298" rx="16" fill="url(#${t.mol})"/>
+    <rect x="4" y="4" width="192" height="292" rx="13" fill="none" stroke="url(#gOuroBorda)" stroke-width="2.5"/>
+    <rect x="10" y="10" width="180" height="280" rx="10" fill="url(#gPapel)" filter="url(#papel)"/>
+    <rect x="14" y="14" width="172" height="272" rx="8" fill="none" stroke="${t.cor}" stroke-width="1" opacity=".55"/>
+    <path d="${ARCO}" fill="url(#${t.jan})"/>
+    <path d="${ARCO}" fill="url(#padJali)" opacity=".12"/>
+    <g transform="translate(100,112)" filter="url(#sombra)"><use href="#${t.il}"/></g>
+    <path d="${ARCO}" fill="none" stroke="url(#gOuroBorda)" stroke-width="3.2"/>
+    <path d="M22 176 V86 C22 58 40 44 60 38 C78 32 90 24 100 8 C110 24 122 32 140 38 C160 44 178 58 178 86 V176" fill="none" stroke="${t.cor}" stroke-width="1" opacity=".6"/>
+    <circle cx="100" cy="11" r="4" fill="url(#gOuroBorda)"/>
+    <rect x="28" y="170" width="144" height="8" fill="url(#gOuroBorda)"/>
+    <rect x="22" y="190" width="156" height="40" rx="6" fill="url(#${t.mol})"/>
+    <rect x="25" y="193" width="150" height="34" rx="4" fill="none" stroke="url(#gOuroBorda)" stroke-width="1.2"/>
+    <path d="M22 210 l-8 -8 v16z M178 210 l8 -8 v16z" fill="url(#${t.mol})"/>
+    <text x="100" y="218" text-anchor="middle" font-family="'Palatino Linotype',serif" font-size="${t.nome.length>8?19:23}" letter-spacing="2.5" fill="#fbe8a6" style="font-variant:small-caps">${t.nome}</text>
+    <g transform="translate(100,256)"><use href="#roseta"/></g>
+    <path d="M36 256 H80 M120 256 H164" stroke="#b7882a" stroke-width="1"/>
+    <circle cx="36" cy="256" r="2" fill="#b7882a"/><circle cx="164" cy="256" r="2" fill="#b7882a"/>
+    <g transform="translate(30,30)"><circle r="11" fill="url(#${t.mol})" stroke="url(#gOuroBorda)" stroke-width="2"/><g transform="scale(.16)"><use href="#${t.il}"/></g></g>
+    <g transform="translate(170,30)"><circle r="11" fill="url(#${t.mol})" stroke="url(#gOuroBorda)" stroke-width="2"/><g transform="scale(.16)"><use href="#${t.il}"/></g></g>
+  </svg>`;
+}
+function verso(w=200, extra=''){
+  const h=w*1.5;
+  return `<svg class="carta" ${extra} width="${w}" height="${h}" viewBox="0 0 200 300">
+    <rect x="1" y="1" width="198" height="298" rx="16" fill="#24153f"/>
+    <rect x="4" y="4" width="192" height="292" rx="13" fill="none" stroke="url(#gOuroBorda)" stroke-width="2.5"/>
+    <rect x="12" y="12" width="176" height="276" rx="9" fill="#33205a"/>
+    <rect x="12" y="12" width="176" height="276" rx="9" fill="url(#padVerso)"/>
+    <rect x="12" y="12" width="176" height="276" rx="9" fill="none" stroke="#d9a93c" stroke-width="1.2"/>
+    <g transform="translate(100,150)">
+      <circle r="58" fill="#24153f" stroke="url(#gOuroBorda)" stroke-width="3"/>
+      <circle r="50" fill="none" stroke="#d9a93c" stroke-width="1" stroke-dasharray="3 4"/>
+      ${[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M0 -46 Q9 -30 0 -18 Q-9 -30 0 -46Z" fill="#a8204f" stroke="#f1c75a" stroke-width="1.2"/>`).join('')}
+      <circle r="16" fill="url(#gOuroBorda)"/>
+      <text y="7" text-anchor="middle" font-family="Gabriola,serif" font-size="24" fill="#4a2a05">BR</text>
+    </g>
+    <path d="M100 26 l8 12 h-16z M100 274 l8 -12 h-16z" fill="#d9a93c"/>
+  </svg>`;
+}
+function ficha(tipo, valor, d=86){
+  const t=TIPOS[tipo];
+  return `<svg width="${d}" height="${d}" viewBox="-50 -50 100 100" style="filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))">
+    <circle r="48" fill="url(#gOuroBorda)"/>
+    <circle r="44" fill="${t.cor}"/>
+    <circle r="44" fill="url(#padVerso)" opacity=".35"/>
+    <circle r="36" fill="url(#${t.mol})" stroke="#fbe8a6" stroke-width="1.2" stroke-dasharray="2 3"/>
+    <g transform="translate(0,-20) scale(.2)"><use href="#${t.il}"/></g>
+    <text y="24" text-anchor="middle" font-family="'Palatino Linotype',serif" font-weight="bold" font-size="34" fill="#fff4cf" stroke="#3a1d09" stroke-width=".8">${valor}</text>
+  </svg>`;
+}
+function fichaBonus(n, d=86){
+  const cores={3:'#1d6b72',4:'#6a2c8c',5:'#a8204f'};
+  return `<svg width="${d}" height="${d}" viewBox="-50 -50 100 100" style="filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))">
+    <path d="M0 -48 L34 -34 L48 0 L34 34 L0 48 L-34 34 L-48 0 L-34 -34Z" fill="url(#gOuroBorda)"/>
+    <path d="M0 -42 L30 -30 L42 0 L30 30 L0 42 L-30 30 L-42 0 L-30 -30Z" fill="${cores[n]}"/>
+    <path d="M0 -34 L24 -24 L34 0 L24 24 L0 34 L-24 24 L-34 0 L-24 -24Z" fill="none" stroke="#fbe8a6" stroke-width="1" stroke-dasharray="2 3"/>
+    <text y="4" text-anchor="middle" font-family="'Palatino Linotype',serif" font-weight="bold" font-size="40" fill="#fff4cf">?</text>
+    <text y="27" text-anchor="middle" font-family="'Palatino Linotype',serif" font-size="11" font-weight="bold" fill="#fbe8a6">${n} cards</text>
+  </svg>`;
+}
+function fichaCamelo(d=110){
+  return `<svg width="${d}" height="${d*0.72}" viewBox="-70 -50 140 100" style="filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))">
+    <ellipse rx="68" ry="48" fill="url(#gOuroBorda)"/>
+    <ellipse rx="63" ry="43" fill="#1d6b72"/>
+    <ellipse rx="55" ry="35" fill="url(#jCamelo)" stroke="#fbe8a6" stroke-width="1" stroke-dasharray="2 3"/>
+    <g transform="translate(-16,2) scale(.4)"><use href="#ilCamelo"/></g>
+    <text x="34" y="12" text-anchor="middle" font-family="'Palatino Linotype',serif" font-weight="bold" font-size="26" fill="#12474c">+5</text>
+  </svg>`;
+}
+function selo(d=90, apagado=false){
+  return `<svg width="${d}" height="${d}" viewBox="-50 -50 100 100" style="${apagado?'opacity:.28;filter:grayscale(1)':'filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))'}">
+    <path d="M0 -46 C10 -48 14 -40 22 -40 C32 -42 34 -32 40 -26 C48 -20 42 -10 46 0 C48 10 40 14 40 22 C42 32 32 34 26 40 C20 48 10 42 0 46 C-10 48 -14 40 -22 40 C-32 42 -34 32 -40 26 C-48 20 -42 10 -46 0 C-48 -10 -40 -14 -40 -22 C-42 -32 -32 -34 -26 -40 C-20 -48 -10 -42 0 -46Z" fill="#9c1a22"/>
+    <circle r="34" fill="#b8242d" stroke="#6e0f14" stroke-width="2"/>
+    <circle r="28" fill="none" stroke="#e8696f" stroke-width="1" stroke-dasharray="2 2"/>
+    <g transform="translate(0,-4) scale(1.2)" style="color:#f6c9a0"><use href="#elefante"/></g>
+    <path d="M-22 18 Q0 26 22 18" fill="none" stroke="#f6c9a0" stroke-width="1.2"/>
+    <path d="M-20 -26 Q-6 -34 10 -30" stroke="#ff9aa0" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+  </svg>`;
+}
+function rebanho(n, w=52){
+  return `<div style="display:flex;align-items:center;gap:10px">
+    <div style="position:relative;width:${w+26}px;height:${w*1.5}px">
+      ${[0,1,2].map(i=>`<div style="position:absolute;left:${i*13}px;top:${i*-2}px;transform:rotate(${(i-1)*5}deg)">${carta('camelo',w)}</div>`).join('')}
+    </div>
+    <div><div class="rotulo" style="font-size:16px">camels</div><div style="font-family:var(--serif);font-size:38px;color:#fff1cf;line-height:1">${n}</div></div>
+  </div>`;
+}
+function avatar(nome, cor){
+  return `<div style="width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 30%, ${cor}, #1a0b1f);border:3px solid #d9a93c;box-shadow:0 0 0 4px rgba(217,169,60,.25);display:flex;align-items:center;justify-content:center;font-family:Gabriola,serif;font-size:58px;color:#fff1cf;padding-top:8px">${nome[0]}</div>`;
+}
+function pilhaFichas(tipo){
+  const vals = TIPOS[tipo].fichas.slice().reverse();
+  return `<div style="position:relative;width:86px;height:158px">${vals.map((v,i)=>`<div style="position:absolute;left:0;top:${i*9}px">${ficha(tipo,v,86)}</div>`).join('')}</div>`;
+}
+document.getElementById('leqEsq').innerHTML = `
+  <g transform="rotate(-16) translate(-150,-160)"><foreignObject width="200" height="300"></foreignObject></g>`;
+(function(){
+  const mk=(id, tipos, base)=>{
+    const g=document.getElementById(id);
+    g.innerHTML = tipos.map((t,i)=>{
+      const a = base + i*12;
+      return `<g transform="rotate(${a}) translate(-100,-330)">${carta(t,200).replace('<svg class="carta"','<svg')}</g>`;
+    }).join('');
+  };
+  mk('leqEsq',['seda','rubi','ouro'],-24);
+  mk('leqDir',['esp','camelo','couro'],0);
+  document.getElementById('leqEsq').setAttribute('transform','translate(260,900) scale(.95)');
+  document.getElementById('leqDir').setAttribute('transform','translate(1660,900) scale(.95)');
+})();
+/* ---------- CAPA: barracas do bazar ---------- */
+(function(){
+  const f=document.getElementById('frente'); if(!f) return;
+  function tenda(x0,w,c1,c2,conteudo){
+    let o='';
+    o+=`<path d="M${x0-8} 846 L${x0+26} 808 L${x0+w-26} 808 L${x0+w+8} 846Z" fill="${c2}"/>`;
+    o+=`<path d="M${x0+26} 808 L${x0+w-26} 808" stroke="#f1c75a" stroke-width="3"/>`;
+    o+=`<rect x="${x0+10}" y="846" width="9" height="170" fill="#3a1d09"/><rect x="${x0+w-19}" y="846" width="9" height="170" fill="#3a1d09"/>`;
+    const n=Math.round(w/26), sw=(w+16)/n;
+    for(let i=0;i<n;i++){
+      const x=x0-8+i*sw, c=i%2?'#f6ead2':c1;
+      o+=`<rect x="${x}" y="846" width="${sw+0.5}" height="30" fill="${c}"/>`;
+      o+=`<path d="M${x} 875 a${sw/2} ${sw/2.4} 0 0 0 ${sw} 0Z" fill="${c}"/>`;
+    }
+    o+=`<rect x="${x0-8}" y="842" width="${w+16}" height="7" fill="url(#gOuroBorda)"/>`;
+    o+=`<path d="M${x0-8} 876 H${x0+w+8}" stroke="#2a0d22" stroke-width="1" opacity=".35"/>`;
+    o+=conteudo;
+    o+=`<rect x="${x0}" y="958" width="${w}" height="62" fill="#4a240e"/><rect x="${x0}" y="954" width="${w}" height="9" fill="#8a5a2a"/>`;
+    for(let x=x0+16;x<x0+w-10;x+=28) o+=`<path d="M${x} 976 l8 10 l-8 10 l-8 -10z" fill="none" stroke="#d9a93c" stroke-width="1.4" opacity=".7"/>`;
+    return o;
+  }
+  // barraca de especiarias (esquerda)
+  let esp='';
+  const montes=[['#c62b1d',590],['#f2b51c',640],['#e07a1a',690],['#8a4a1c',740]];
+  montes.forEach(([c,x])=>{ esp+=`<path d="M${x-22} 956 Q${x} 912 ${x+22} 956Z" fill="${c}"/><path d="M${x-8} 930 Q${x} 920 ${x+6} 928" stroke="#fff" stroke-width="2" opacity=".35" fill="none"/><path d="M${x-26} 954 h52 v8 q-26 10 -52 0z" fill="url(#mLatao)"/>`; });
+  esp+=`<g><path d="M600 876 v26" stroke="#d9a93c" stroke-width="1.5"/><path d="M590 902 h20 l-4 18 h-12z" fill="#7a3a12"/>
+        <path d="M740 876 v18" stroke="#d9a93c" stroke-width="1.5"/><circle cx="740" cy="904" r="10" fill="#c62b1d"/><circle cx="736" cy="900" r="3" fill="#ff8a6a"/></g>`;
+  // barraca de tecidos (direita)
+  let tec='';
+  [['#a8204f',1150],['#1d6b72',1190],['#e9a23b',1230],['#6a2c8c',1270],['#c2306d',1310],['#1d6b72',1346]].forEach(([c,x],i)=>{
+    const h=58+((i*17)%30);
+    tec+=`<path d="M${x-14} 876 h28 v${h} l-7 6 l-7 -6 l-7 6 l-7 -6z" fill="${c}"/><path d="M${x-14} ${886+h/3} h28" stroke="#f1c75a" stroke-width="2"/><path d="M${x-8} 880 v${h-6}" stroke="#fff" stroke-width="2" opacity=".18"/>`;
+  });
+  tec+=`<g><ellipse cx="1180" cy="946" rx="22" ry="14" fill="url(#mLatao)"/><rect x="1172" y="926" width="16" height="10" fill="url(#mLatao)"/><ellipse cx="1240" cy="944" rx="16" ry="16" fill="url(#mPrata)"/><rect x="1290" y="926" width="50" height="30" rx="4" fill="#a8204f"/><rect x="1290" y="934" width="50" height="5" fill="#f1c75a"/></g>`;
+  let o='';
+  o+=tenda(560,232,'#a8204f','#7a1238',esp);
+  o+=tenda(1128,236,'#1d6b72','#12474c',tec);
+  // fio de luzes entre as barracas
+  o+=`<path d="M792 850 Q960 930 1128 850" fill="none" stroke="#2a0d22" stroke-width="2"/>`;
+  for(let i=1;i<12;i++){ const t=i/12, x=792+336*t, y=850+2*80*t*(1-t)*1.0*1; const yy=(1-t)*(1-t)*850+2*(1-t)*t*930+t*t*850;
+    o+=`<circle cx="${x}" cy="${yy+6}" r="9" fill="#ffcf6a" opacity=".55" filter="url(#brilhoP)"/><circle cx="${x}" cy="${yy+6}" r="4" fill="#fff0c0"/>`; }
+  o+=`<rect x="540" y="1012" width="840" height="20" fill="#1a0b1f"/>`;
+  f.innerHTML=o;
+})();
+(function(){let fr='';for(let x=120;x<=1400;x+=16){fr+='<path d="M'+x+' 818 v14" />';}document.getElementById('franja').outerHTML=fr;})();
+/* ===================== PARTE VIVA (estado do servidor) ===================== */
+const T = new URLSearchParams(location.search).get("t");
+const PC = new URLSearchParams(location.search).get("pc") === "1";
+const NOME = { angelo: "You", tata: "Nono" };
+const COR = { angelo: "#1d6b72", tata: "#a8204f" };
+const BENS = ["rubi", "ouro", "prata", "seda", "esp", "couro"];
+const PLURAL = { rubi: "Rubies", ouro: "Gold", prata: "Silver", seda: "Silk", esp: "Spices", couro: "Leather", camelo: "Camels" };
+const nq = (t, n) => n + " " + (n === 1 ? TIPOS[t].nome : PLURAL[t]);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+let E = null, olhando = null, mercadoAnt = [];
+function escala() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); const p = document.getElementById("palco"); p.style.transform = "scale(" + s + ")"; p.style.left = (innerWidth - 1920 * s) / 2 + "px"; p.style.top = (innerHeight - 1080 * s) / 2 + "px"; }
+addEventListener("resize", escala); escala();
+if (/[?&]pc=1(&|$)/.test(location.search)) { /* Nono do PC: a mesa fica num iframe dentro de uma janela com zoom; o tamanho às vezes muda sem "resize" (zoom que chega depois, painel, maximizar). Confere sempre e reajusta. */ let ultTam = ""; const confTam = () => { const k = innerWidth + "x" + innerHeight; if (k !== ultTam) { ultTam = k; escala(); } }; try { new ResizeObserver(confTam).observe(document.documentElement); } catch (_) {} if (window.visualViewport) visualViewport.addEventListener("resize", confTam); addEventListener("load", () => { ultTam = ""; confTam(); }); setInterval(confTam, 400); }
+const de = (q) => NOME[q] === "Nono" ? "Nono's" : "your";
+
+function maoVersos(n) {
+  if (!n) return '<div style="width:90px;height:120px;display:flex;align-items:center;justify-content:center;color:#8f7fae;font-size:18px">empty</div>';
+  return '<div style="position:relative;width:' + (60 + n * 30) + 'px;height:120px">' + Array.from({ length: n }).map((_, i) => '<div style="position:absolute;left:' + i * 30 + 'px;top:' + Math.abs(i - (n - 1) / 2) * 4 + 'px;transform:rotate(' + (i - (n - 1) / 2) * 5 + 'deg)">' + verso(80) + "</div>").join("") + "</div>";
+}
+function linhaJog(e, q) {
+  const j = e.jog[q], ativo = e.fase === "jogo" && e.vez === q;
+  const sub = ativo ? "playing now…" : e.fase === "jogo" ? "waiting for turn" : "";
+  const selos = [0, 1].map((k) => selo(66, k >= e.selos[q])).join("");
+  const bonus = j.nBonus ? '<div style="position:relative;width:' + (58 + (Math.min(j.nBonus, 5) - 1) * 14) + 'px;height:58px">' + Array.from({ length: Math.min(j.nBonus, 5) }).map((_, i) => '<div style="position:absolute;left:' + i * 14 + 'px">' + fichaBonusLiso(58) + "</div>").join("") + "</div>" : '<div style="width:58px;height:58px;border-radius:50%;border:2px dashed rgba(217,169,60,.45)"></div>';
+  return '<div style="display:flex;align-items:center;height:100%;padding:0 34px;gap:30px">' + avatar(NOME[q], COR[q]) +
+    '<div style="min-width:230px"><div class="titulo-orn" style="font-size:54px;line-height:1">' + esc(NOME[q]) + '</div><div style="font-size:20px;color:' + (ativo ? "#f6dc8a" : "#bfaed8") + ';margin-top:4px">' + sub + "</div></div>" +
+    '<div style="text-align:center;min-width:230px">' + maoVersos(j.maoN) + '<div class="rotulo" style="font-size:15px;margin-top:14px">' + j.maoN + (j.maoN === 1 ? " card" : " cards") + " in hand</div></div>" +
+    '<div class="sep"></div>' + rebanho(j.camelos) + '<div class="sep"></div>' +
+    '<div style="text-align:center"><div style="display:flex;gap:6px">' + selos + '</div><div class="rotulo" style="font-size:15px;margin-top:4px">seals</div></div>' +
+    '<div style="text-align:center"><div style="display:flex;justify-content:center">' + bonus + '</div><div class="rotulo" style="font-size:15px;margin-top:4px">' + (j.nBonus ? j.nBonus + " bonus" : "bonus") + "</div></div>" +
+    '<div style="text-align:center"><div style="font-size:40px;color:#fff1cf;line-height:1">' + j.nFichas + '</div><div class="rotulo" style="font-size:15px;margin-top:6px">tokens</div></div></div>';
+}
+function fichaBonusLiso(d) { return fichaBonus(3, d).replace("#1d6b72", "#6a2c8c").replace(/<text[^>]*font-size="11"[^>]*>[^<]*<\/text>/, ""); }
+
+function avisoTexto(e) {
+  const u = e.ultima; if (!u) return e.log.length ? esc(e.log[e.log.length - 1]) : "";
+  const n = "<b>" + esc(NOME[u.quem]) + "</b>";
+  if (u.tipo === "pegar") return n + ' took <b style="color:#f6dc8a">' + TIPOS[u.cartas[0]].nome + "</b> from the market";
+  if (u.tipo === "camelos") return n + ' took <b style="color:#f6dc8a">' + nq("camelo", u.n) + "</b> from the market";
+  if (u.tipo === "trocar") return n + " swapped " + u.cartas.length + ' cards: took <b style="color:#f6dc8a">' + u.cartas.map((t) => TIPOS[t].nome).join(", ") + "</b>";
+  if (u.tipo === "vender") return n + ' sold <b style="color:#f6dc8a">' + nq(u.t, u.n) + "</b>" + (u.valores.length ? " for " + u.valores.reduce((s, v) => s + v, 0) : "") + (u.bonus ? " and earned a bonus token" : "");
+  return "";
+}
+
+function mesa(e) {
+  document.getElementById("vez-a").style.display = e.fase === "jogo" && e.vez === "angelo" ? "block" : "none";
+  document.getElementById("vez-t").style.display = e.fase === "jogo" && e.vez === "tata" ? "block" : "none";
+  document.getElementById("topo").innerHTML = linhaJog(e, "tata");
+  document.getElementById("baixo").innerHTML = linhaJog(e, "angelo");
+  const sel = olhando && olhando.mercado || [], cs = olhando ? COR[olhando.quem] : "#f6dc8a";
+  const novo = e.mercado.map((t, i) => mercadoAnt[i] !== t); mercadoAnt = [...e.mercado];
+  document.getElementById("mercado").innerHTML = e.mercado.map((t, i) => '<div class="' + (novo[i] ? "mc" : "") + '" style="position:relative;animation-delay:' + i * 0.05 + 's">' + carta(t, 152) +
+    (sel.includes(i) ? '<div style="position:absolute;inset:-8px;border-radius:16px;box-shadow:0 0 0 3px #f6dc8a,0 0 34px 8px ' + cs + 'cc"></div>' : "") + "</div>").join("");
+  document.getElementById("baralho").innerHTML = '<div style="position:relative;width:160px;height:240px">' + [0, 1, 2, 3].slice(0, Math.max(1, Math.min(4, Math.ceil(e.baralho / 8)))).map((i) => '<div style="position:absolute;left:' + i * 2 + "px;top:" + -i * 2 + 'px">' + verso(152) + "</div>").join("") + "</div>" +
+    '<div style="text-align:center;margin-top:16px;width:156px"><div class="rotulo" style="font-size:16px">deck</div><div style="font-size:34px;color:#fff1cf;line-height:1.1">' + e.baralho + "</div></div>";
+  const top = e.topoDescarte || [];
+  document.getElementById("descarte").innerHTML = '<div style="position:relative;width:160px;height:240px">' + (top.length ? top.map((t, k) => '<div style="position:absolute;transform:rotate(' + (k ? 5 : -7) + "deg) translate(" + (k ? 4 : 0) + "px," + (k ? 2 : 0) + 'px)">' + carta(t, 152) + "</div>").join("") : '<div style="width:152px;height:228px;border-radius:14px;border:2px dashed rgba(217,169,60,.45)"></div>') + "</div>" +
+    '<div style="text-align:center;margin-top:16px;width:156px"><div class="rotulo" style="font-size:16px">sold</div><div style="font-size:34px;color:#fff1cf;line-height:1.1">' + e.descarte + "</div></div>";
+  document.getElementById("aviso").innerHTML = avisoTexto(e) ? '<div style="display:inline-flex;align-items:center;gap:14px;padding:12px 28px;border-radius:40px;background:rgba(22,13,43,.82);border:1.5px solid #d9a93c;box-shadow:0 8px 24px rgba(0,0,0,.4)"><span style="width:12px;height:12px;border-radius:50%;background:#f6dc8a;box-shadow:0 0 12px #f6dc8a"></span><span style="font-size:26px;color:#fff1cf">' + avisoTexto(e) + "</span></div>" : "";
+  // banca
+  const esg = e.esgotadas || [];
+  document.getElementById("banca").innerHTML =
+    '<div style="text-align:center;padding-top:22px"><div class="titulo-orn" style="font-size:52px;line-height:1">The Bank</div><div class="rotulo" style="font-size:16px;opacity:.85">value drops with each sale</div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 10px;padding:20px 26px 0;justify-items:center;height:356px">' +
+    BENS.map((t) => { const v = e.fichas[t]; return '<div style="text-align:center">' + (v.length ? '<div style="position:relative;width:86px;height:' + (86 + (v.length - 1) * 8) + 'px">' + v.slice().reverse().map((x, i) => '<div style="position:absolute;left:0;top:' + i * 8 + 'px">' + ficha(t, x, 86) + "</div>").join("") + "</div>" : '<div style="width:86px;height:86px;border-radius:50%;border:2px dashed rgba(217,169,60,.4);display:flex;align-items:center;justify-content:center;color:#8f7fae;font-size:15px">empty</div>') + '<div class="rotulo" style="font-size:14px;margin-top:6px">' + TIPOS[t].nome + "</div></div>"; }).join("") + "</div>" +
+    '<div style="margin:10px 30px 0;height:2px;background:linear-gradient(90deg,transparent,#d9a93c,transparent)"></div>' +
+    '<div style="display:flex;justify-content:space-around;padding:18px 20px 0">' + [3, 4, 5].map((n) => { const r = e.bonusRestam[n]; return '<div style="text-align:center"><div style="position:relative;width:76px;height:92px;opacity:' + (r ? 1 : 0.3) + '">' + [0, 1, 2].slice(0, Math.max(1, Math.min(3, r))).map((i) => '<div style="position:absolute;top:' + i * 7 + 'px">' + fichaBonus(n, 76) + "</div>").join("") + '</div><div style="font-size:14px;color:#bfaed8">left: ' + r + "</div></div>"; }).join("") + "</div>" +
+    '<div style="display:flex;justify-content:center;align-items:center;gap:26px;padding-top:14px">' + fichaCamelo(124) + '<div style="text-align:left"><div class="rotulo" style="font-size:15px">round</div><div class="titulo-orn" style="font-size:52px;line-height:.9">' + e.rodada + " of 3</div></div></div>" +
+    '<div style="margin:20px 30px 0;height:2px;background:linear-gradient(90deg,transparent,#d9a93c,transparent)"></div>' +
+    '<div style="text-align:center;padding-top:18px"><div class="rotulo" style="font-size:16px">empty piles</div><div style="display:flex;justify-content:center;gap:16px;margin-top:12px">' +
+    [0, 1, 2].map((k) => esg[k] ? '<div title="' + TIPOS[esg[k]].nome + '" style="width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,' + TIPOS[esg[k]].cor + ',#1a0b1f);border:2.5px solid #d9a93c;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.4)"><svg width="30" height="30" viewBox="-15 -15 30 30"><path d="M-8 -8 L8 8 M8 -8 L-8 8" stroke="#fff1cf" stroke-width="3" stroke-linecap="round"/></svg></div>' : '<div style="width:58px;height:58px;border-radius:50%;border:2px dashed rgba(217,169,60,.55)"></div>').join("") + "</div>" +
+    '<div style="font-size:17px;color:#bfaed8;margin-top:12px;line-height:1.35;padding:0 34px">A round ends when three piles<br>run out or the deck runs out.</div></div>' +
+    '<div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:16px;color:#8f7fae;padding:0 30px">Scores stay hidden<br>until the end of the round.</div>';
+  if (PC) pcDecorar();
+}
+
+function placarRodada(e) {
+  const f = e.fimRodada, v = f.vencedor;
+  const lado = (q) => { const p = f.pontos[q], det = f.detalhe[q]; return '<div class="painel" style="position:relative;width:640px;padding:30px 36px;display:flex;flex-direction:column;' + (q === v ? "box-shadow:0 0 0 3px #f6dc8a,0 0 60px rgba(246,220,138,.35),0 30px 60px rgba(0,0,0,.55)" : "") + '">' +
+    '<div style="display:flex;align-items:center;gap:22px">' + avatar(NOME[q], COR[q]) + '<div><div class="titulo-orn" style="font-size:60px;line-height:1">' + esc(NOME[q]) + '</div><div class="rotulo" style="font-size:17px">' + (q === v ? "won the seal" : "&nbsp;") + "</div></div>" + (q === v ? '<div style="margin-left:auto">' + selo(96) + "</div>" : "") + "</div>" +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:24px 0 8px;min-height:62px">' + det.fichas.map((x) => ficha(x.t, x.v, 54)).join("") + "</div>" +
+    linhaP("Goods tokens", p.fichas) + linhaP("Sale bonus" + (det.bonus.length ? " (" + det.bonus.join(" + ") + ")" : ""), p.bonus) + linhaP("Camel token · " + f.camelos[q] + " camels", p.camelo) + '<div style="height:14px"></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:14px;border-top:1.5px solid rgba(217,169,60,.5)"><span class="rotulo" style="font-size:22px">total</span><span class="titulo-orn" style="font-size:72px;line-height:.8">' + p.total + "</span></div></div>"; };
+  const linhaP = (t, n) => '<div style="display:flex;justify-content:space-between;font-size:22px;color:#e9dcc4;padding:6px 0"><span>' + t + '</span><b style="color:#fff1cf">' + n + "</b></div>";
+  return '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:60px">' +
+    '<div class="titulo-orn" style="font-size:96px;line-height:1">' + (v ? esc(NOME[v]) + " won round " + f.rodada : "Round " + f.rodada + " tied") + "</div>" +
+    '<div class="rotulo" style="font-size:24px;margin-top:6px">' + (f.motivo === "fichas" ? "three token piles ran out" : "the deck ran out") + (f.desempate ? " · tiebreak: number of " + (f.desempate === "bonus" ? "bonus tokens" : "tokens") : "") + "</div>" +
+    '<div style="display:flex;gap:60px;margin-top:46px">' + lado("angelo") + lado("tata") + "</div>" +
+    '<div style="margin-top:40px;display:flex;align-items:center;gap:22px"><span class="rotulo" style="font-size:22px">seals</span>' + ["angelo", "tata"].map((q) => '<span style="font-size:26px;color:#fff1cf">' + esc(NOME[q]) + " " + e.selos[q] + "</span>").join('<span style="color:#d9a93c">·</span>') + "</div>" +
+    '<div style="margin-top:18px;font-size:22px;color:#bfaed8">' + (e.fase === "fim" ? "" : "Start the next round from your hand.") + "</div></div>";
+}
+function telaFim(e) {
+  const v = e.resultado.vencedor;
+  return '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
+    '<div class="rotulo" style="font-size:28px">the maharaja has chosen a merchant</div>' +
+    '<div class="titulo-orn" style="font-size:170px;line-height:1.05;text-shadow:0 8px 30px rgba(0,0,0,.6)">' + esc(NOME[v]) + " won!</div>" +
+    '<div style="display:flex;gap:16px;margin:22px 0 30px">' + selo(130) + selo(130) + "</div>" +
+    '<div style="display:flex;gap:44px;font-size:28px;color:#fff1cf">' + e.rodadas.map((r) => '<div style="text-align:center"><div class="rotulo" style="font-size:18px">round ' + r.rodada + '</div><div>' + r.pontos.angelo + " × " + r.pontos.tata + "</div></div>").join("") + "</div>" +
+    '<div style="margin-top:34px;font-size:24px;color:#bfaed8">Games: ' + esc(NOME.angelo) + " " + e.partidas.angelo + " × " + e.partidas.tata + " " + esc(NOME.tata) + "</div></div>";
+}
+
+function tela(e) {
+  E = e;
+  const capa = document.getElementById("capa"), mesaEl = document.getElementById("mesa"), sobre = document.getElementById("sobre");
+  if (e.fase === "inicio" || !e.jog) {
+    capa.style.display = "block"; mesaEl.style.display = "none"; sobre.style.display = "none";
+    document.getElementById("chamada").textContent = "Press Start to play";
+    if (PC) pcTela(e);
+    return;
+  }
+  capa.style.display = "none"; mesaEl.style.display = "block";
+  if (PC) pcChave = ""; // estado novo: a escolha do mercado recomeça
+  if (e.fase === "rodada" || e.fase === "fim") {
+    sobre.style.display = "block";
+    sobre.innerHTML = '<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(36,21,63,.94),rgba(10,5,20,.97))"></div><svg class="jali" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#padJali)"/></svg>' + (e.fase === "fim" ? telaFim(e) : placarRodada(e));
+  } else sobre.style.display = "none";
+  mesa(e);
+  if (PC) pcTela(e);
+}
+
+/* ===================== MODO PC (?pc=1): o Angelo joga clicando na mesa ===================== */
+// Contrato: a mesa só conta o clique; a mão do PC (nono-pc/ui/maos/bazar.js) faz a jogada.
+function nonoMesa(msg) { msg.nono = "mesa"; if (window.parent !== window) parent.postMessage(msg, "*"); else if (window.__TAURI__) window.__TAURI__.event.emit("mesa", msg); }
+let pcSel = [], pcCam = false, pcChave = "";
+const PC_EU = "angelo";
+const pcVez = () => !!(E && E.jog && E.fase === "jogo" && E.vez === PC_EU);
+const PC_OK = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#3a1d09" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function pcZerarSe() {
+  const j = E.jog[PC_EU] || {};
+  const chave = E.mercado.join() + "|" + E.vez + "|" + E.fase + "|" + j.maoN + "|" + j.camelos;
+  if (chave !== pcChave) { pcChave = chave; pcSel = []; pcCam = false; }
+}
+function pcDecorar() {
+  if (!E || !E.jog) return;
+  pcZerarSe();
+  const vez = pcVez(), merc = E.mercado;
+  [...document.getElementById("mercado").children].forEach((d, i) => {
+    const t = merc[i];
+    d.dataset.i = i;
+    if (!d.querySelector(".pc-aro")) d.insertAdjacentHTML("beforeend", '<div class="pc-aro"></div><div class="pc-ok">' + PC_OK + "</div>");
+    d.classList.toggle("pode", vez);
+    d.classList.toggle("sel", vez && (t === "camelo" ? pcCam : pcSel.includes(i)));
+    d.title = vez ? (t === "camelo" ? "Take the camels from the market" : TIPOS[t].nome + ": take or swap") : "";
+  });
+  const baixo = document.getElementById("baixo");
+  if (!baixo.querySelector(".pc-ver")) baixo.insertAdjacentHTML("beforeend", '<div class="pc-ver">view your hand ›</div>');
+  baixo.title = "Open your hand";
+  pcAcoes();
+}
+function pcAcoes() {
+  const el = document.getElementById("pc-acoes");
+  if (!pcVez()) { el.innerHTML = ""; return; }
+  const merc = E.mercado, j = E.jog[PC_EU] || {}, cam = merc.filter((t) => t === "camelo").length;
+  const b = (acao, txt, ouro, off) => '<button class="pc-bt' + (ouro ? " ouro" : "") + '" data-pc="' + acao + '"' + (off ? " disabled" : "") + ">" + txt + "</button>";
+  let h = "";
+  if (pcCam) h = b("camelos", "Take " + nq("camelo", cam), true) + b("cancelar", "Cancel");
+  else if (pcSel.length === 1) {
+    const cheia = j.maoN >= 7;
+    h = b("pegar", cheia ? "Hand full (7)" : "Take " + TIPOS[merc[pcSel[0]]].nome, true, cheia) + b("cancelar", "Cancel") + (cheia ? '<span class="pc-dica">Click one more to swap</span>' : "");
+  } else if (pcSel.length >= 2) h = b("trocar", "Swap " + pcSel.length + " cards", true) + b("cancelar", "Cancel");
+  else h = '<span class="pc-dica">Click the market: 1 card to take, 2 or more to swap</span>' + (cam ? b("camelos-ver", "Take " + nq("camelo", cam)) : "") + b("vender", "Sell");
+  el.innerHTML = h;
+}
+function pcOlhando(m) {
+  // Eco da seleção vinda da mão do PC (ex.: cancelou no painel).
+  if (!E || !E.jog) return;
+  pcZerarSe();
+  pcSel = (Array.isArray(m.mercado) ? m.mercado : []).filter((i) => Number.isInteger(i) && E.mercado[i] && E.mercado[i] !== "camelo");
+  if (pcSel.length) pcCam = false;
+  if (E.fase === "jogo") pcDecorar();
+}
+function pcTela(e) {
+  const capa = document.getElementById("pc-capa");
+  if (e.fase === "inicio" || !e.jog) {
+    document.getElementById("chamada").textContent = "";
+    capa.style.display = "flex"; capa.innerHTML = '<button class="pc-bt ouro" data-pc="comecar" style="font-size:32px;padding:14px 60px">Start</button>';
+    return;
+  }
+  capa.style.display = "none";
+  const sobre = document.getElementById("sobre");
+  if (e.fase === "rodada" || e.fase === "fim") {
+    const acao = e.fase === "fim" ? "nova" : "proxima", txt = e.fase === "fim" ? "Play again" : "Next round";
+    sobre.insertAdjacentHTML("beforeend", '<div style="position:absolute;left:0;right:0;bottom:' + (e.fase === "fim" ? 90 : 34) + 'px;display:flex;justify-content:center;gap:18px;z-index:2">' +
+      '<button class="pc-bt ouro" data-pc="' + acao + '" style="font-size:30px;padding:14px 52px">' + txt + "</button></div>");
+    sobre.innerHTML = sobre.innerHTML.replace("Start the next round from your hand.", "");
+  }
+}
+if (PC) {
+  document.body.classList.add("pc");
+  document.getElementById("mercado").addEventListener("click", (ev) => {
+    const d = ev.target.closest("#mercado>div"); if (!d || !pcVez()) return;
+    const i = +d.dataset.i, t = E.mercado[i];
+    if (t === "camelo") { pcCam = !pcCam; pcSel = []; }
+    else { pcCam = false; const k = pcSel.indexOf(i); if (k >= 0) pcSel.splice(k, 1); else pcSel.push(i); }
+    nonoMesa({ acao: "mercado", sel: pcSel.slice(), camelos: pcCam });
+    pcDecorar();
+  });
+  document.getElementById("baixo").addEventListener("click", () => nonoMesa({ acao: "painel", abrir: true }));
+  document.getElementById("palco").addEventListener("click", (ev) => {
+    const bt = ev.target.closest("[data-pc]"); if (!bt || bt.disabled) return;
+    const a = bt.dataset.pc;
+    if (a === "cancelar") { pcSel = []; pcCam = false; nonoMesa({ acao: "mercado", sel: [], camelos: false }); return pcDecorar(); }
+    if (a === "camelos-ver") { pcCam = true; pcSel = []; nonoMesa({ acao: "mercado", sel: [], camelos: true }); return pcDecorar(); }
+    if (a === "pegar") return nonoMesa({ acao: "pegar", i: pcSel[0], tipo: E.mercado[pcSel[0]] });
+    if (a === "trocar") return nonoMesa({ acao: "trocar", sel: pcSel.slice(), tipos: pcSel.map((i) => E.mercado[i]) });
+    if (a === "camelos") return nonoMesa({ acao: "camelos" });
+    if (a === "vender") return nonoMesa({ acao: "vender" });
+    nonoMesa({ acao: a }); // comecar | proxima | nova
+  });
+}
+
+let ws;
+function conectar() {
+  ws = new WebSocket(location.origin.replace("http", "ws") + "/tvws?t=" + encodeURIComponent(T) + "&j=bazar");
+  ws.onmessage = (m) => { try { const e = JSON.parse(m.data); if (e.t === "estado") { if (e.robo) NOME[e.robo] = "Nono"; olhando = null; tela(e); } else if (e.t === "olhando") { if (PC && e.quem === "angelo") return pcOlhando(e); olhando = e.mercado && e.mercado.length ? e : null; if (E && E.fase === "jogo") mesa(E); } } catch (_) {} };
+  ws.onclose = () => { document.getElementById("chamada").textContent = "reconnecting…"; setTimeout(conectar, 3000); };
+}
+setInterval(() => { try { ws.send('{"t":"ping"}'); } catch (_) {} }, 10000);
+document.getElementById("chamada").textContent = "connecting…";
+if (T) conectar();
+
+</script></body></html>

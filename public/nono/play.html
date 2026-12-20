@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play vs Nono</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0A0A0F; color: #F2F1F7; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; overflow: hidden; }
+  #top { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #23232D; box-sizing: border-box; }
+  #top button { height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #23232D; background: transparent; color: #F2F1F7; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  #top button:hover { background: #1C1C25; }
+  #name { font-size: 17px; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #area { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; overflow: hidden; background: #000; }
+  #mesa { position: absolute; inset: 0; border: 0; width: 100%; height: 100%; background: #0A0A0F; }
+  #painel { position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(620px, calc(100% - 24px)); background: #0E0E14f5; border: 1px solid #23232D; border-radius: 22px; box-shadow: 0 20px 60px #000a; transform: translateX(calc(100% + 40px)); transition: transform .28s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; overflow: hidden; z-index: 3; }
+  #painel.on { transform: translateX(0); }
+  #mao { flex: 1; min-height: 0; overflow-y: auto; }
+  #maoBtn { position: absolute; right: 20px; bottom: 20px; height: 50px; padding: 0 22px; border-radius: 25px; border: 0; background: #7B6CFF; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 30px #0009; z-index: 4; }
+  #carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9C9BB0; font-size: 15px; }
+</style>
+</head><body>
+<div id="top">
+  <button id="voltar">‹ Back</button>
+  <span id="name"></span>
+  <button id="nova" title="Start a new match">New match</button>
+</div>
+<div id="area">
+  <div id="carregando">Setting up the table…</div>
+  <iframe id="mesa" title="Game table"></iframe>
+  <aside id="painel"><div id="mao"></div></aside>
+  <button id="maoBtn">Your hand</button>
+</div>
+<script type="module">
+import { Robo } from './engine/robo.js';
+
+const NOMES = { bazar: 'Bazar Real', duelo: 'Duelo das Eras', mata: 'Mata Viva', coroa: 'Coroa do Sul', estrelas: 'Mensageiro das Estrelas' };
+const g = new URLSearchParams(location.search).get('g');
+if (!NOMES[g]) throw new Error('game?');
+document.getElementById('name').textContent = NOMES[g] + ' · vs Nono';
+document.title = NOMES[g] + ' · vs Nono';
+
+const fechar = () => parent !== window ? parent.postMessage({ nonoGame: 'close' }, '*') : history.back();
+document.getElementById('voltar').onclick = fechar;
+addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+
+// painel com a mão e o diário (abre por cima da mesa)
+const painelEl = document.getElementById('painel'), maoBtn = document.getElementById('maoBtn');
+let aberto = false;
+const painel = (abrir) => { aberto = abrir == null ? !aberto : !!abrir; painelEl.classList.toggle('on', aberto); maoBtn.textContent = aberto ? 'Close' : 'Your hand'; };
+maoBtn.onclick = () => painel();
+
+// carrega a mão (script clássico que se registra em window.nonoMaos)
+await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = `./maos/${g}.js`; s.onload = ok; s.onerror = erro; document.head.append(s); });
+const mao = window.nonoMaos[g];
+const [mod, rob] = await Promise.all([import(`./engine/${g}.js`), import(`./engine/robos/${g}.js`)]);
+const Jogo = Object.values(mod).find((v) => typeof v === 'function' && v.ID === g);
+
+const mesa = document.getElementById('mesa'), el = document.getElementById('mao');
+const nomear = (txt) => txt.replace(/\bTata\b/g, 'Nono');
+const depois = (f) => setTimeout(f, 0);
+
+// a "sala": o mesmo papel do servidor do Nono, mas aqui no navegador
+const sala = {
+  conexoes: new Map([['angelo', 1], ['tv', 1]]), solo: 'angelo',
+  on: () => true,
+  async ler(k) { try { const v = localStorage.getItem('nono-solo:' + k); return v == null ? undefined : JSON.parse(v); } catch { return undefined; } },
+  async gravar(k, v) { try { localStorage.setItem('nono-solo:' + k, JSON.stringify(v)); } catch {} },
+  avisarVez() {},
+  mandar(q, msg) {
+    if (q === 'tata') return sala.robo.ver(msg);
+    if (msg && msg.t === 'estado') msg = { ...msg, robo: 'tata' };
+    const txt = nomear(JSON.stringify(msg));
+    if (q === 'angelo') depois(() => mao.receber(el, JSON.parse(txt), mandar, ctx));
+    else if (q === 'tv') depois(() => mesa.contentWindow && mesa.contentWindow.postMessage({ nonoTvMsg: txt }, '*'));
+  },
+  mandarTodos(msg) { sala.mandar('angelo', msg); sala.mandar('tv', msg); sala.robo.ver(msg); },
+};
+sala.robo = new Robo(sala, 'tata', rob[g]);
+sala.jogo = new Jogo(sala);
+await sala.jogo.carregar?.();
+
+const mandar = (m) => { if (!m || m.t === 'ping') return; depois(async () => { try { await sala.jogo.mensagem('angelo', m); } catch (e) { console.log('move failed', e); } }); };
+const ctx = { mandar, el, painel };
+const enviar = () => sala.jogo.enviar ? sala.jogo.enviar() : sala.mandarTodos({ t: 'estado' });
+
+document.getElementById('nova').onclick = async () => {
+  if (!confirm('Start a new match? This one will be lost.')) return;
+  sala.robo.cancelar(); await sala.jogo.recomecar(); sala.robo = new Robo(sala, 'tata', rob[g]); enviar();
+};
+
+// mesa (a página da TV em modo PC, clicável)
+addEventListener('message', (e) => {
+  const m = e.data; if (!m || e.source !== mesa.contentWindow) return;
+  if (m.nonoTv === 'open') { document.getElementById('carregando').remove(); enviar(); return; }
+  if (m.nonoTv === 'send') { let x; try { x = JSON.parse(m.d); } catch { return; } if (x.t === 'ping') return mesa.contentWindow.postMessage({ nonoTvMsg: '{"t":"pong"}' }, '*'); depois(() => sala.jogo.mensagem('tv', x)); return; }
+  if (m.nono === 'mesa') { if (m.acao === 'painel') return painel(m.abrir); mao.mesa && mao.mesa(m, ctx); }
+});
+mao.montar && mao.montar(el, mandar);
+mesa.src = `./tv/${g}-tv.html?t=site&pc=1`;
+</script>
+</body></html>

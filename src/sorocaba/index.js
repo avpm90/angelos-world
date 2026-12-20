@@ -252,12 +252,22 @@ export function setupSorocaba({ scene, ui, player, girl }) {
   document.body.append(panel);
   const now = panel.querySelector('.gnow');
   panel.addEventListener('click', e => {
+    const p = e.target.closest('.gplay'); if (p) { openGame(p.dataset.g); return; }
     const b = e.target.closest('.gi'); if (!b) return;
-    game = +b.dataset.i; sfx.start(); now.innerHTML = `<b>${GAMES[game].name}</b> ${GAMES[game].text}`;
+    game = +b.dataset.i; sfx.start(); now.innerHTML = `<b>${GAMES[game].name}</b> ${GAMES[game].text}` + (GAMES[game].play ? `<button class="gplay" data-g="${GAMES[game].play}">▶ PLAY NOW · vs Nono</button>` : '');
     panel.querySelectorAll('.gi').forEach(x => x.classList.toggle('on', x === b));
     if (player.lying && player.lying.sofa) player.lying.pose = 'play';
   });
   panel.querySelector('#gClose').onclick = () => panel.classList.remove('on');
+  // jogo de verdade: abre a mesa do Nono por cima do mundo (tela cheia); "Back" ou Esc fecha
+  let gameFrame = null;
+  const closeGame = () => { if (gameFrame) { gameFrame.remove(); gameFrame = null; } };
+  function openGame(id) {
+    closeGame(); sfx.start();
+    gameFrame = document.createElement('iframe'); gameFrame.id = 'nonoGame'; gameFrame.title = 'Game'; gameFrame.src = './nono/play.html?g=' + id;
+    document.body.append(gameFrame); gameFrame.focus();
+  }
+  addEventListener('message', e => { if (e.data && e.data.nonoGame === 'close' && gameFrame && e.source === gameFrame.contentWindow) closeGame(); });
 
   let want2 = null;   // 'bed' | 'sofa' | 'out' | 'in'
   const withTata = () => girl.state === 'with' && girl.npc.scale === 1;

@@ -135,16 +135,17 @@ export function setupBatlloInside({ scene, ui, player, girl, building }) {
   wall(148, 50, 151.5, 50, 1.7, lobbyTiles); wall(153.1, 50, 156, 50, 1.7, lobbyTiles);                  // parede de azulejos com a passagem para o poço de luz
   for (const x of [149.3, 155]) { const t = new THREE.Mesh(new THREE.SphereGeometry(.42, 16, 10), mat('#c9a86a', { transparent: true, opacity: .75, roughness: .2 })); t.scale.set(1.2, .55, .5); t.position.set(x, 1.95, 50.15); g.add(t); }   // claraboias de "casco de tartaruga"
   wall(148, 59, 156, 59, .45, '#ddd0b6');
-  wall(156, 50, 156, 55.6, .9, '#e6dccb'); wall(156, 57.4, 156, 59, .9, '#e6dccb');                     // passagem para o andar nobre
+  wall(156, 50, 156, 59, .9, '#e6dccb');                                                               // o andar nobre fica em cima: sobe pela escada
   // escada de madeira com o corrimão em forma de espinha (subindo para o norte)
-  for (let i = 0; i < 9; i++) at(box(2.0, .1 + i * .13, .45, i % 2 ? '#8a5a32' : '#9a6a3a', .02), 154.85, (.1 + i * .13) / 2 + .08, 54.4 - i * .45, g);
+  const stairs = new THREE.Group(); g.add(stairs);
+  for (let i = 0; i < 9; i++) at(box(2.0, .1 + i * .13, .45, i % 2 ? '#8a5a32' : '#9a6a3a', .02), 154.85, (.1 + i * .13) / 2 + .08, 54.4 - i * .45, stairs);
   rects.push([153.85, 50.55, 155.85, 54.65]);
-  for (let i = 0; i < 18; i++) { const z = 54.5 - i * .22, y = .75 + i * .065; at(ball(.06, '#6b3f22'), 153.8, y, z, g); at(cyl(.025, .03, y - .1, '#7a4a2a', 6), 153.8, (y - .1) / 2 + .08, z, g); }   // "vértebras" do corrimão
+  for (let i = 0; i < 18; i++) { const z = 54.5 - i * .22, y = .75 + i * .065; at(ball(.06, '#6b3f22'), 153.8, y, z, stairs); at(cyl(.025, .03, y - .1, '#7a4a2a', 6), 153.8, (y - .1) / 2 + .08, z, stairs); }   // "vértebras" do corrimão
   at(box(.7, .9, .06, '#e2d6bf', .2), 150.5, .53, 58.85, g);                                              // grade da entrada (detalhe)
 
   /* ================= ANDAR NOBRE (x 156-168, z 50-59) ================= */
   floor(156, 50, 168, 59, new THREE.MeshStandardMaterial({ map: parquet, roughness: .65 }));
-  wall(156, 50, 162.2, 50, 1.5, '#ece2d0'); wall(163.4, 50, 168, 50, 1.5, '#ece2d0');                       // parede norte com as portas de carvalho
+  wall(156, 50, 168, 50, 1.5, '#ece2d0');                                                              // parede norte com as portas de carvalho
   for (const x of [158.3, 165.4]) {                                                                       // portas de carvalho com vidrinhos coloridos
     at(box(1.7, 1.35, .06, '#a8743e', .1), x, .76, 50.1, g);
     for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(.07 + (i % 3) * .02, 12), mat(['#4f8fd0', '#e8c46a', '#7cc6a4', '#e6a1c0', '#9fd0e6'][i % 5], { emissive: '#3a4a5a', emissiveIntensity: .35 })); d.position.set(x - .6 + i * .15, 1.02 + Math.sin(i) * .14, 50.15); g.add(d); }
@@ -174,7 +175,7 @@ export function setupBatlloInside({ scene, ui, player, girl, building }) {
   /* ================= SALA DE JANTAR E PÁTIO (x 168-180, z 50-59) ================= */
   floor(168, 50, 173.2, 59, new THREE.MeshStandardMaterial({ map: parquet, roughness: .65 }));
   floor(173.2, 50, 180, 59, new THREE.MeshStandardMaterial({ map: hydraulic, roughness: .7 }));
-  wall(168, 50, 169.6, 50, 1.4, '#ece2d0'); wall(171.2, 50, 173.2, 50, 1.4, '#ece2d0');                   // passagem da sala de jantar para o terraço
+  wall(168, 50, 173.2, 50, 1.4, '#ece2d0');
   wall(173.2, 50, 173.2, 53.6, .55, mat('#cfe3ec', { transparent: true, opacity: .55 })); wall(173.2, 55.4, 173.2, 59, .55, mat('#cfe3ec', { transparent: true, opacity: .55 }));   // vidraça para o pátio
   wall(168, 59, 180, 59, .35, '#ddd0b6'); wall(180, 50, 180, 59, .45, '#ddd0b6');
   at(box(2.4, .07, 1.1, '#7a4a2a', .03), 170.6, .78, 55, g); at(cyl(.12, .2, .7, '#6b3f22', 8), 170.6, .43, 55, g);
@@ -203,7 +204,7 @@ export function setupBatlloInside({ scene, ui, player, girl, building }) {
     const s = 1 - fl * .28; at(box(.8 * s, .9 * s, .05, '#8a6a3a', .05), x, .65 + fl * .85, 41.1, g); at(box(.62 * s, .7 * s, .06, '#cfe3ec', .03), x, .65 + fl * .85, 41.12, g);
   }
   for (let fl = 0; fl < 3; fl++) for (const z of [43, 46.5]) { const s = 1 - fl * .28; at(box(.05, .9 * s, .8 * s, '#8a6a3a', .05), 148.1, .65 + fl * .85, z, g); at(box(.06, .7 * s, .62 * s, '#cfe3ec', .03), 148.12, .65 + fl * .85, z, g); }
-  wall(156, 41, 156, 45, .55, '#ece2d0'); wall(156, 46.6, 156, 50, .55, '#ece2d0');                       // passagem para o sótão
+  wall(156, 41, 156, 50, .55, '#ece2d0');
   const lift = new THREE.Group();
   at(box(1.3, 2.3, 1.3, '#7a4a2a', .06), 0, 1.23, 0, lift);
   for (const [x, z, ry] of [[0, .66, 0], [0, -.66, 0], [.66, 0, Math.PI / 2], [-.66, 0, Math.PI / 2]]) { const p = box(.85, 1.4, .03, '#cfe3ec', .03, { transparent: true, opacity: .55 }); p.position.set(x, 1.25, z); p.rotation.y = ry; lift.add(p); }
@@ -242,12 +243,27 @@ export function setupBatlloInside({ scene, ui, player, girl, building }) {
   const tw = tower(1.5); tw.position.set(178.9, .08, 42.2); g.add(tw); circles.push([178.9, 42.2, .42]);
   for (const x of [175.2, 176.6]) { at(box(.9, 1.3, .9, '#f4f1ea', .2), x, .73, 48.6, g); at(box(.4, .8, .05, '#f4f1ea', .1), x, .48, 49.08, g); rects.push([x - .45, 48.15, x + .45, 49.05]); }   // casinhas brancas da saída do terraço
 
+  /* ================= ANDARES: escada (térreo ↔ andar nobre) e elevador (todos) ================= */
+  // chegada da escada no andar nobre: o vão com os últimos degraus e o corrimão de espinha
+  const down = new THREE.Group(); g.add(down);
+  at(box(.85, .03, 1.8, '#2a1d18'), 156.55, .1, 56.5, down);
+  for (let i = 0; i < 4; i++) at(box(.2, .05, 1.6, i % 2 ? '#8a5a32' : '#9a6a3a', .01), 156.9 - i * .2, .1 - i * .012, 56.5, down);
+  for (let i = 0; i < 9; i++) { const z = 55.6 + i * .225; at(ball(.06, '#6b3f22'), 156.55, .72 + Math.sin(i * .7) * .04, z, down); }
+  for (const z of [55.6, 57.4]) at(cyl(.025, .03, .6, '#7a4a2a', 6), 156.55, .4, z, down);
+  rects.push([156.1, 55.55, 157.0, 57.45]);
+  // elevador de madeira: o grande do poço de luz e um igual, menor, no andar nobre e no sótão
+  const liftN = lift.clone(); liftN.scale.setScalar(.7); liftN.position.set(166.9, 0, 51.2); g.add(liftN); rects.push([166.45, 50.75, 167.35, 51.65]);
+  const liftA = lift.clone(); liftA.scale.setScalar(.7); liftA.position.set(158.05, 0, 46.6); g.add(liftA); rects.push([157.6, 46.15, 158.5, 47.05]);
+  // parapeito baixo na frente do sótão e do terraço (no andar de cima a parede alta do andar nobre some)
+  const parapet = wall(156, 50, 180, 50, .25, '#fbf9f4', false);
+
   /* ---------- escuridão em volta, legendas ---------- */
   const vm = new THREE.MeshBasicMaterial({ color: '#15171d' }), voidG = new THREE.Group(), R = 70;
   for (const [cx, cz, w, d] of [[(X0 + X1) / 2, Z0 - R / 2, X1 - X0 + 2 * R, R], [(X0 + X1) / 2, Z1 + R / 2, X1 - X0 + 2 * R, R], [X0 - R / 2, (Z0 + Z1) / 2, R, Z1 - Z0], [X1 + R / 2, (Z0 + Z1) / 2, R, Z1 - Z0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, .02, d), vm); m.position.set(cx, .06, cz); voidG.add(m); }
   voidG.visible = false; scene.add(voidG);
-  for (const [t, x, y, z] of [['Lobby', 151.8, 2.4, 57], ['Noble Floor', 162.8, 2.6, 54.5], ["Mr. Batlló's Office", 157.6, 2.0, 52.2], ['Dining Room', 170.6, 1.9, 55], ['Inner Courtyard', 176.9, 2.6, 55], ['Light Well', 152, 3.3, 45.6], ['Attic', 162, 3.0, 45.6], ['Rooftop', 174, 2.6, 45.6]]) ui.label(t, new THREE.Vector3(x, y, z), { range: 8 });
-  ui.label('Exit · back to the street', new THREE.Vector3(148.2, 1.6, 54.9), { range: 7 });
+  const labels = [];
+  for (const [t, x, y, z, f] of [['Lobby', 151.8, 2.4, 57, 0], ['Noble Floor', 162.8, 2.6, 54.5, 1], ["Mr. Batlló's Office", 157.6, 2.0, 52.2, 1], ['Dining Room', 170.6, 1.9, 55, 1], ['Inner Courtyard', 176.9, 2.6, 55, 1], ['Light Well', 152, 3.3, 45.6, 0], ['Attic', 162, 3.0, 45.6, 2], ['Rooftop', 174, 2.6, 45.6, 2],
+    ['Exit · back to the street', 148.2, 1.6, 54.9, 0], ['Stairs · up to the Noble Floor', 154.85, 1.9, 52.6, 0], ['Stairs · down to the Lobby', 156.55, 1.3, 56.5, 1], ['Lift', 152, 3.0, 46.3, 0], ['Lift', 166.9, 2.0, 51.2, 1], ['Lift', 158.05, 2.0, 46.6, 2]]) labels.push({ it: ui.label(t, new THREE.Vector3(x, y, z), { range: 8 }), f });
 
   /* ---------- paredes e móveis duros + caminho fino lá dentro ---------- */
   const segD = (x, z, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz; let k = L ? ((x - ax) * dx + (z - az) * dz) / L : 0; k = Math.max(0, Math.min(1, k)); return Math.hypot(x - ax - dx * k, z - az - dz * k); };
@@ -295,18 +311,67 @@ export function setupBatlloInside({ scene, ui, player, girl, building }) {
     setTimeout(() => { if (fade) fade.classList.remove('on'); busy = false; }, 760);
   };
   const inside = () => player.x > X0 - 1 && player.x < X1 + 1 && player.z > Z0 - 1 && player.z < Z1 + 1;
+  // três andares: 0 térreo (saguão + poço de luz), 1 andar nobre (salas, jantar, pátio), 2 em cima (sótão + terraço).
+  // Só o andar em que o Angelo está aparece; os outros ficam escuros.
+  const FL = [[148, 41, 156, 59], [156, 50, 180, 59], [156, 41, 180, 50]];
+  const FLOOR_NAME = ['Ground Floor', 'Noble Floor', 'Attic & Rooftop'];
+  const floorAt = (x, z) => x < 156 ? 0 : z >= 50 ? 1 : 2;
+  const bb = new THREE.Box3(), cv = new THREE.Vector3();
+  const parts = [...g.children].map(o => {
+    if (o === parapet) return { o, f: [2] };
+    bb.setFromObject(o).getCenter(cv);
+    if (Math.abs(cv.z - 50) < .25 && cv.x > 156.2) return { o, f: [1] };   // parede alta entre o andar nobre e o sótão: só do andar nobre
+    return { o, f: FL.map(([a, b, c, d], i) => cv.x > a - .25 && cv.x < c + .25 && cv.z > b - .25 && cv.z < d + .25 ? i : -1).filter(i => i >= 0) };
+  });
+  const covers = FL.map(([a, b, c, d]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(c - a, .02, d - b), vm); m.position.set((a + c) / 2, .13, (b + d) / 2); m.visible = false; scene.add(m); return m; });
+  let shown = -1;
+  const showFloor = (f) => {
+    if (f === shown) return; shown = f;
+    for (const p of parts) p.o.visible = f < 0 || p.f.includes(f);
+    covers.forEach((c, i) => { c.visible = f >= 0 && i !== f; });
+    for (const l of labels) l.it.el.style.display = f < 0 || l.f === f ? '' : 'none';
+  };
+  // pontos de chegada de cada andar (na frente do elevador / da escada)
+  const LIFT_AT = [{ x: 152, z: 46.7 }, { x: 166.9, z: 52.1 }, { x: 158.05, z: 47.55 }];
+  const STAIR_LOW = { x: 154.85, z: 55.25 }, STAIR_TOP = { x: 157.55, z: 56.5 };
+  const choice = document.getElementById('choice');
+  let menuAt = null;
+  const closeMenu = () => { if (menuAt) { menuAt = null; choice.classList.remove('on'); } };
+  const openLift = (f) => {
+    menuAt = LIFT_AT[f]; sfx.pop();
+    choice.innerHTML = '<h2>Lift · which floor?</h2>';
+    for (const k of [2, 1, 0]) {
+      if (k === f) continue;
+      const b = document.createElement('button'); b.textContent = FLOOR_NAME[k];
+      b.onclick = () => { closeMenu(); sfx.bell(); go(LIFT_AT[k].x, LIFT_AT[k].z, 0); };
+      choice.append(b);
+    }
+    choice.classList.add('on');
+  };
   // porta da rua: um arco escuro na frente do térreo, com a plaquinha
   const outDoor = new THREE.Mesh(new THREE.BoxGeometry(.7, .8, .06), mat('#3a2a22')); outDoor.position.set(171.5, .45, 7.76); scene.add(outDoor);
   ui.label('Go inside', new THREE.Vector3(171.5, 1.4, 8.0), { range: 5 });
   return {
     get inside() { return inside(); }, findPath, bounds: { X0, Z0, X1, Z1 },
+    get floorName() { return FLOOR_NAME[floorAt(player.x, player.z)]; },
+    // centro do andar atual (a câmera se inclina para ele)
+    get center() { const [a, b, c, d] = FL[floorAt(player.x, player.z)]; return { x: (a + c) / 2, z: (b + d) / 2 }; },
     targets: [
       { group: outDoor, to: OUT_DOOR, onClick: () => { want = 'in'; } },
       ...(building ? [{ group: building, to: OUT_DOOR, onClick: () => { want = 'in'; } }] : []),
       { group: door, to: EXIT_TO, onClick: () => { want = 'out'; } },
+      { group: stairs, to: STAIR_LOW, onClick: () => { if (floorAt(player.x, player.z) === 0) want = 'up'; } },
+      { group: down, to: STAIR_TOP, onClick: () => { if (floorAt(player.x, player.z) === 1) want = 'down'; } },
+      ...[lift, liftN, liftA].map((l, f) => ({ group: l, to: LIFT_AT[f], onClick: () => { if (inside() && floorAt(player.x, player.z) === f) want = 'lift' + f; } })),
     ],
     update(dt, t) {
       voidG.visible = inside();
+      showFloor(inside() ? floorAt(player.x, player.z) : -1);
+      if (!inside() && want && want.startsWith('lift')) want = null;
+      if (want === 'up' && Math.hypot(player.x - STAIR_LOW.x, player.z - STAIR_LOW.z) < .7) { want = null; go(STAIR_TOP.x, STAIR_TOP.z, Math.PI / 2); }
+      if (want === 'down' && Math.hypot(player.x - STAIR_TOP.x, player.z - STAIR_TOP.z) < .7) { want = null; go(STAIR_LOW.x, STAIR_LOW.z, 0); }
+      if (want && want.startsWith('lift')) { const f = +want[4]; if (Math.hypot(player.x - LIFT_AT[f].x, player.z - LIFT_AT[f].z) < .7) { want = null; openLift(f); } }
+      if (menuAt && Math.hypot(player.x - menuAt.x, player.z - menuAt.z) > 1.8) closeMenu();
       fire.scale.y = 1 + Math.sin(t * 9) * .12; chand.rotation.y = t * .2;
       if (want === 'in' && Math.hypot(player.x - OUT_DOOR.x, player.z - OUT_DOOR.z) < .7) { want = null; go(IN_SPOT.x + .5, IN_SPOT.z, Math.PI / 2); }
       if (want === 'out' && Math.hypot(player.x - EXIT_TO.x, player.z - EXIT_TO.z) < .9) { want = null; go(OUT_DOOR.x, OUT_DOOR.z + .2, 0); }

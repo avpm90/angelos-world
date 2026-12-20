@@ -165,3 +165,8 @@ body.touch #mapBtn { font-size:10px; padding:11px 12px 10px; }
 #games .gi:hover, #games .gi.on { border-color:var(--ink); }
 #games .gi i { width:64px; height:64px; border-radius:50%; background-size:304.7% 123.1%; background-position:94.66% 50%; background-color:#1d1b2e; }
 @media (max-width: 720px) { #games { top:auto; bottom:14px; translate:0 20px; max-height:46vh; right:14px; } #games.on { translate:0 0; } #games .glist { grid-template-columns:repeat(4, 1fr); } #games .gi i { width:48px; height:48px; } }
+
+/* jogo do Nono por cima do mundo */
+#nonoGame { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:60; background:#0A0A0F; }
+#games .gplay { display:block; margin-top:8px; width:100%; font-family:var(--pix); font-size:10px; color:var(--ink); background:var(--sun); border:3px solid var(--ink); border-radius:8px; padding:10px 8px 8px; cursor:pointer; box-shadow:0 3px 0 rgba(29,36,51,.3); }
+#games .gplay:hover { background:#fff; }
