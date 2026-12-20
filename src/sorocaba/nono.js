@@ -39,6 +39,8 @@ export function setupNono({ scene, ui, player, girl, inside, findPath }) {
   let wasInside = false, greetStep = 0;
 
   const walkTo = (x, z) => { N.path = findPath(N.x, N.z, x, z); };
+  // desce da cama/sofá/cadeira num pulinho, de volta ao chão de onde subiu
+  const climbDown = () => { N.down = { fx: N.x, fz: N.z, fy: N.y, tx: (N.ground || N).x, tz: (N.ground || N).z, k: 0 }; N.up = 0; N.hop = .5; N.path = null; };
   const step = (dt, speed) => {
     if (!N.path || !N.path.length) return false;
     const p = N.path[0], dx = p.x - N.x, dz = p.z - N.z, d = Math.hypot(dx, dz);
@@ -67,7 +69,12 @@ export function setupNono({ scene, ui, player, girl, inside, findPath }) {
       wasInside = isIn;
 
       let moving = false;
-      if (N.state === 'wander') {
+      if (N.down) {
+        const D = N.down; D.k = Math.min(1, D.k + dt * 2.5);
+        N.x = D.fx + (D.tx - D.fx) * D.k; N.z = D.fz + (D.tz - D.fz) * D.k; N.y = D.fy * (1 - D.k);
+        if (D.k >= 1) N.down = null;
+        moving = true;
+      } else       if (N.state === 'wander') {
         if (N.path && N.path.length) moving = step(dt, .9);
         else if ((N.wait -= dt) <= 0) { N.wait = 2 + Math.random() * 3; walkTo(6 + Math.random() * 11, 89 + Math.random() * 11); }
       } else if (N.state === 'greet') {
@@ -85,17 +92,20 @@ export function setupNono({ scene, ui, player, girl, inside, findPath }) {
       } else if (N.state === 'follow' && perchFor(player.lying)) {
         // vai até o pé da cama / sofá / cadeira e sobe num pulinho
         const P = perchFor(player.lying);
+        const key = P.p.x + ',' + P.p.z;
+        if (N.up > 0 && N.perch !== key) climbDown();
+        N.perch = key;
         if (N.up <= 0) {
           const d = Math.hypot(P.g.x - N.x, P.g.z - N.z);
-          if (d > .12) { if ((N.repath -= dt) <= 0) { N.repath = .5; walkTo(P.g.x, P.g.z); } moving = step(dt, 2) || d > .3; if (!N.path || !N.path.length) { const s = Math.min(d, 2 * dt); N.x += (P.g.x - N.x) / d * s; N.z += (P.g.z - N.z) / d * s; } }
-          else { N.up = .001; N.hop = .6; N.from = { x: N.x, z: N.z }; sfx.pop(); }
+          if (d > .12) { if ((N.repath -= dt) <= 0) { N.repath = .5; walkTo(P.g.x, P.g.z); } moving = step(dt, 2) || d > .3; if ((!N.path || !N.path.length) && d < .5) { const s = Math.min(d, 2 * dt); N.x += (P.g.x - N.x) / d * s; N.z += (P.g.z - N.z) / d * s; } }
+          else { N.up = .001; N.hop = .6; N.from = { x: N.x, z: N.z }; N.ground = { x: P.g.x, z: P.g.z }; sfx.pop(); }
         } else {
           N.up = Math.min(1, N.up + dt * 2.2);
           const k = N.up; N.x = N.from.x + (P.p.x - N.from.x) * k; N.z = N.from.z + (P.p.z - N.from.z) * k; N.y = P.y * Math.min(1, k * 1.4);
           N.heading = angleLerp(N.heading, P.h, Math.min(1, dt * 8));
         }
       } else if (N.state === 'follow') {
-        if (N.up > 0) { N.up = 0; N.y = 0; N.hop = .5; N.path = null; }   // desce quando eles levantam
+        if (N.up > 0) climbDown();   // desce quando eles levantam
         const f = followSpot(), d = Math.hypot(f.x - N.x, f.z - N.z);
         if (d > .35 && (N.repath -= dt) <= 0) { N.repath = .5; walkTo(f.x, f.z); }
         if (d > .2) moving = step(dt, d > 2 ? 2.6 : 1.7);

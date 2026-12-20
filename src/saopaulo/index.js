@@ -40,10 +40,13 @@ export function setupSaoPaulo({ scene, ui, player }) {
         tata.person.pose = dist(player, tata) < 5 ? 'wave' : 'none';
         if (dist(player, tata) < 7) tata.faceTo(player, dt); else tata.face(0, dt, 4);
         if (player.enabled && dist(player, tata) < 1.3) { ts = 'with'; tt = 0; sfx.heart(); heart.visible = true; }
+      } else if (ts === 'with' && girl.walk) {
+        tata.tilt = 0; tata.lift = 0; tata.person.pose = 'none'; tata.person.holding = player.person.holding = false;
+        tata.moveTo(girl.walk.x, girl.walk.z, 2.4, dt); tata.update(dt); return;
       } else if (ts === 'with') {
         // anda ao lado dele, de mãos dadas (e entra no ônibus junto)
         if (player.lying && player.lying.tata && player.lying.tata.walk) { const M = player.lying.tata; tata.tilt = 0; tata.lift = 0; tata.person.pose = 'none'; tata.person.holding = player.person.holding = false; tata.moveTo(M.x, M.z, 2.2, dt); tata.update(dt); return; }
-        if (player.lying) { const L = player.lying, M = L.tata || {}; tata.x = M.x ?? L.mx ?? L.x + 1.15; tata.z = M.z ?? L.mz ?? L.z; tata.heading = M.heading ?? L.heading ?? 0; tata.tilt = M.tilt ?? L.tilt ?? -1.25; tata.lift = M.lift ?? L.lift ?? .34; tata.person.pose = M.pose || L.pose || 'none'; if (player.person.pose.startsWith('hold')) player.person.pose = 'none'; tata.update(dt); return; }
+        if (player.lying) { const L = player.lying, M = L.tata || {}; { const tx = M.x ?? L.mx ?? L.x + 1.15, tz = M.z ?? L.mz ?? L.z, dd = Math.hypot(tx - tata.x, tz - tata.z), st = Math.min(dd, 2.5 * dt); if (dd > .001) { tata.x += (tx - tata.x) / dd * st; tata.z += (tz - tata.z) / dd * st; } } /* sobe na cama/sofá num passinho, sem pular de lugar */ tata.heading = M.heading ?? L.heading ?? 0; tata.tilt = M.tilt ?? L.tilt ?? -1.25; tata.lift = M.lift ?? L.lift ?? .34; tata.person.pose = M.pose || L.pose || 'none'; if (player.person.pose.startsWith('hold')) player.person.pose = 'none'; tata.update(dt); return; }
         tata.tilt = 0; tata.lift = 0;
         // no abraço da família ela fica na frente dele (embaixo na tela), abraçando também
         if (player.hugSpot && Math.hypot(player.x - player.hugSpot.x, player.z - player.hugSpot.z) < 1) {
@@ -58,7 +61,7 @@ export function setupSaoPaulo({ scene, ui, player }) {
         girl.side = side;   // a Tata fica do lado esquerdo dele (mão esquerda dele na mão dela), a não ser que não tenha chão
         const tx = player.x + Math.cos(h) * .5 * girl.side, tz = player.z - Math.sin(h) * .5 * girl.side;
         const d = Math.hypot(tx - tata.x, tz - tata.z);
-        if (d > .03) { const s = Math.min(d, Math.max(d * 9, 2) * dt); tata.x += (tx - tata.x) / d * s; tata.z += (tz - tata.z) / d * s; }
+        if (d > .03) { const s = Math.min(d, (d > 1.5 ? 2.6 : Math.max(d * 9, 2)) * dt); tata.x += (tx - tata.x) / d * s; tata.z += (tz - tata.z) / d * s; }
         tata.heading = angleLerp(tata.heading, h, Math.min(1, dt * 12));
         tata.going = player.moving || (d > .15 ? 1 : 0);
         tata.person.pose = girl.treat > 0 ? (girl.side > 0 ? 'eatL' : 'eatR') : girl.side > 0 ? 'holdL' : 'holdR';

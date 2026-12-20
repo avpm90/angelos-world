@@ -75,7 +75,7 @@ const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => x > 146 && x < 182 && z > 39 && z < 61 ? 'Casa Batlló · ' + (islands.bat ? islands.bat.floorName : 'Barcelona') : z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
-const hints = setupHints({ ui, player, regionOf, scene, homeNono: soro.nono });   // botão de dica: o Nono aparece e fala
+const hints = setupHints({ player, regionOf });   // botão de dica: cardzinho do Nono no canto
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -203,6 +203,7 @@ function step(dt) {
   player.update(dt);
   // com a Tata junto e a playlist tocando, ela também põe o fone (rosa) e balança a cabeça
   saopaulo.girl.npc.person.headphones(player.person.listening && saopaulo.girl.state === 'with');
+  barueri.family.night = dayNight.night;   // à noite o pai entra na madeireira
   barueri.update(dt, t, camera);
   saopaulo.update(dt, t, camera);
   storage.update(dt, t);

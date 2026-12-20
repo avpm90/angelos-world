@@ -171,11 +171,18 @@ body.touch #mapBtn { font-size:10px; padding:11px 12px 10px; }
 #games .gplay { display:block; margin-top:8px; width:100%; font-family:var(--pix); font-size:10px; color:var(--ink); background:var(--sun); border:3px solid var(--ink); border-radius:8px; padding:10px 8px 8px; cursor:pointer; box-shadow:0 3px 0 rgba(29,36,51,.3); }
 #games .gplay:hover { background:#fff; }
 
-/* balão da dica: quebra a linha (cabe no celular) */
-.bubble.hint { white-space:normal; width:max-content; max-width:min(300px, 80vw); text-align:center; }
 
 /* botão de dica: igual aos outros do topo */
 #hintBtn { pointer-events:auto; font-family:var(--pix); font-size:9px; color:var(--ink); background:var(--cream); border:3px solid var(--ink); border-radius:8px; padding:8px 10px 7px; cursor:pointer; box-shadow:0 3px 0 rgba(29,36,51,.3); }
 #hintBtn span { font-family:system-ui, sans-serif; font-size:13px; line-height:0; vertical-align:-1px; }
 #hintBtn:active { translate:0 2px; box-shadow:0 1px 0 rgba(29,36,51,.3); }
 body.touch #hintBtn { font-size:10px; padding:11px 12px 10px; }
+
+/* dica: cardzinho do Nono no canto de baixo, à direita, com o balão dele */
+#nonoTip { position:fixed; right:18px; bottom:18px; z-index:9; display:flex; align-items:flex-end; gap:6px; pointer-events:none; opacity:0; translate:0 24px; transition:opacity .25s, translate .3s cubic-bezier(.3,1.5,.5,1); cursor:pointer; }
+#nonoTip.on { opacity:1; translate:0 0; pointer-events:auto; }
+#nonoTip img { width:84px; height:84px; flex:none; filter:drop-shadow(0 4px 0 rgba(29,36,51,.25)); animation:nonoBob 1.6s ease-in-out infinite; }
+#nonoTip .tipBubble { position:relative; max-width:min(260px, calc(100vw - 140px)); margin-bottom:46px; font-family:var(--pix); font-size:10px; line-height:1.6; color:var(--ink); background:#fff; border:3px solid var(--ink); border-radius:10px; padding:10px 12px 8px; box-shadow:0 4px 0 rgba(29,36,51,.3); }
+#nonoTip .tipBubble::after { content:; position:absolute; right:-10px; bottom:14px; width:12px; height:12px; background:#fff; border-right:3px solid var(--ink); border-bottom:3px solid var(--ink); rotate:-45deg; }
+@keyframes nonoBob { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-5px) } }
+@media (max-width: 720px) { #nonoTip { bottom:calc(150px + env(safe-area-inset-bottom)); right:12px; } #nonoTip img { width:64px; height:64px; } }

@@ -254,6 +254,11 @@ export function setupBarueri({ scene, ui, player }) {
         if (ms2 === 'pop') { dad.n.scale = Math.min(1, dad.n.scale + dt * 4); if (dad.n.scale === 1) ms2 = 'stand'; }
         else if (ms2 === 'stand') { if (dist(player, DAD) < 6) dad.n.faceTo(player, dt); else dad.n.face(0, dt, 4); }
         else if (ms2 === 'wave') { dtt += dt; dad.n.faceTo(player, dt); if (dtt > 2.2) { ms2 = 'stand'; dad.n.person.pose = 'none'; } }
+        // à noite o pai entra na madeireira (não fica na rua); quando amanhece, sai de novo
+        if ((ms2 === 'stand' || ms2 === 'wave') && (family.night || 0) > .5) { ms2 = 'toMill'; dad.n.person.pose = 'none'; }
+        else if (ms2 === 'toMill') { if (!dad.n.leg) { if (dad.n.moveTo(54, 70.9, 1.4, dt)) dad.n.leg = 1; } else if (dad.n.moveTo(54, 69.1, 1.4, dt)) { dad.n.scale = Math.max(0, dad.n.scale - dt * 5); if (dad.n.scale === 0) { ms2 = 'inMill'; dad.n.leg = 0; } } }
+        else if (ms2 === 'inMill' && (family.night || 0) < .3) { ms2 = 'fromMill'; dad.n.x = 54; dad.n.z = 69.1; }
+        else if (ms2 === 'fromMill') { dad.n.scale = Math.min(1, dad.n.scale + dt * 5); if (!dad.n.leg) { if (dad.n.moveTo(54, 70.9, 1.4, dt)) dad.n.leg = 1; } else if (dad.n.moveTo(DAD.x, DAD.z, 1.4, dt)) { ms2 = 'stand'; dad.n.leg = 0; } }
         // Maira: quando o bonequinho volta para Barueri, às vezes ela chega de SUV
         const dHome = dist(player, famCenter);
         if (dHome > 18) away = true;
