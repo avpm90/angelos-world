@@ -80,8 +80,8 @@ export function createPerson(o = {}) {
 
   // fone de ouvido (aparece quando a playlist está tocando)
   const phones = new THREE.Group(); phones.visible = false; head.add(phones);
-  { const band = mesh(new THREE.TorusGeometry(R * 1.2, .045, 8, 20, Math.PI), '#1db954'); band.position.set(0, cy, -.01); phones.add(band);
-    for (const sx of [-1, 1]) { const cup = at(sph(.13, '#1db954'), sx * R * 1.12, cy - .01, -.01, phones); cup.scale.set(.6, 1.1, 1.1); const dot = at(sph(.07, '#f2f2f2'), sx * R * 1.22, cy - .01, -.01, phones); dot.scale.set(.5, 1, 1); } }
+  { const band = mesh(new THREE.TorusGeometry(R * 1.2, .045, 8, 20, Math.PI), o.phones || '#1db954'); band.position.set(0, cy, -.01); phones.add(band);
+    for (const sx of [-1, 1]) { const cup = at(sph(.13, o.phones || '#1db954'), sx * R * 1.12, cy - .01, -.01, phones); cup.scale.set(.6, 1.1, 1.1); const dot = at(sph(.07, '#f2f2f2'), sx * R * 1.22, cy - .01, -.01, phones); dot.scale.set(.5, 1, 1); } }
 
   // cabelo: uma calota por cima da cabeça, inclinada para trás para aparecer a testa
   const st = o.hairStyle || 'short';
@@ -164,6 +164,6 @@ export const LOOKS = {
   mom: { skin: '#f3d3bd', hair: '#6b4630', hairStyle: 'bob', shirt: '#e8785e', skirt: '#e8785e', pants: '#f3d3bd', shoes: '#8a4b3a', blush: true, scale: .86 },
   dad: { skin: '#d8a884', hair: '#4a3526', eyes: '#4f9a52', hairStyle: 'short', shirt: '#4b7fb8', pants: '#b59d74', shoes: '#4a3a2c', scale: 1.08 },
   sister: { skin: '#e9c1a3', hair: '#ecc866', hairStyle: 'long', shirt: '#5fb3a8', pants: '#5a7fb0', shoes: '#f4f4f4', blush: true, scale: .95 },
-  tata: { skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, coat: '#b9895a', scarf: '#f3efe4', swim: '#7b1f3a', bikini: true, shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
+  tata: { phones: '#f28dbb', skin: '#f3d3bd', hair: '#3a2820', eyes: '#3a2417', hairStyle: 'long', freckles: true, coat: '#b9895a', scarf: '#f3efe4', swim: '#7b1f3a', bikini: true, shirt: '#7b1f3a', skirt: '#7b1f3a', pants: '#f3d3bd', shoes: '#2c2226', scale: .9 },
   student: { skin: '#e0b08c', hair: '#2e2420', hairStyle: 'short', shirt: '#ffffff', pants: '#2f4f8a', shoes: '#d94f4f', backpack: '#e0503f', blush: true, scale: .68 },
 };

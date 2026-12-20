@@ -197,6 +197,8 @@ function frame() { requestAnimationFrame(frame); const dt = Math.min(clock.getDe
 function step(dt) {
   t += dt;
   player.update(dt);
+  // com a Tata junto e a playlist tocando, ela também põe o fone (rosa) e balança a cabeça
+  saopaulo.girl.npc.person.headphones(player.person.listening && saopaulo.girl.state === 'with');
   barueri.update(dt, t, camera);
   saopaulo.update(dt, t, camera);
   storage.update(dt, t);

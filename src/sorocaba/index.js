@@ -233,7 +233,7 @@ export function setupSorocaba({ scene, ui, player, girl }) {
       c.fillStyle = '#1b1830'; c.fillRect(0, 0, W, H);
       if (im.complete && im.naturalWidth) c.drawImage(im, 620, 37, 320, 320, 30, 34, 220, 220);
       c.fillStyle = '#ffffff'; c.font = 'bold 30px system-ui, sans-serif'; c.fillText(gm.name, 270, 120, 230);
-      c.fillStyle = '#ffd95a'; c.font = 'bold 20px system-ui, sans-serif'; c.fillText('Angelo & Tata', 270, 160);
+      c.fillStyle = '#ffd95a'; c.font = 'bold 20px system-ui, sans-serif'; c.fillText(withTata() ? 'Angelo & Tata' : 'Angelo vs Nono', 270, 160);
       c.fillStyle = '#9fe6a0'; c.fillText(Math.sin(t * 4) > 0 ? '▶ playing...' : '', 270, 196);
     } else {
       // canal qualquer: céu, sol e mar balançando
@@ -291,7 +291,11 @@ export function setupSorocaba({ scene, ui, player, girl }) {
       if (want2 === 'sofa' && dist(player, 13.6, 98.95) < .6) {
         want2 = null; sfx.pop(); tvOn = true;
         player.lying = { x: 13.15, z: 99.8, mx: 14.05, mz: 99.8, lift: .12, tilt: 0, heading: Math.PI, pose: 'sit', sofa: true, ready: false };
-        if (withTata()) { panel.classList.add('on'); game = null; now.textContent = 'Pick a game to play together.'; panel.querySelectorAll('.gi').forEach(x => x.classList.remove('on')); }
+        // com a Tata: todos os jogos do casal; sozinho: só os que dá para jogar contra o Nono
+        const tw = withTata(); panel.classList.add('on'); game = null;
+        panel.querySelector('.gh span').textContent = tw ? 'PLAY WITH TATA' : 'PLAY VS NONO';
+        now.textContent = tw ? 'Pick a game to play together.' : 'Pick a game to play against Nono.';
+        panel.querySelectorAll('.gi').forEach(x => { x.classList.remove('on'); x.style.display = tw || GAMES[+x.dataset.i].play ? '' : 'none'; });
       }
       const onSofa = player.lying && player.lying.sofa;
       if (!onSofa && tvOn) { tvOn = false; game = null; panel.classList.remove('on'); drawTV(t); }
