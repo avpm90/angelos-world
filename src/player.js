@@ -22,7 +22,7 @@ export class Player {
   }
   lock(t) { this.locked = t; this.path = null; }
   goTo(path) { if (path && path.length) this.path = path; }
-  sync() { this.obj.position.set(this.x, this.y + this.air, this.z); this.obj.rotation.y = this.heading + this.spin; }
+  sync() { this.obj.position.set(this.x, this.y + this.air + (this.bike ? .22 : 0), this.z); this.obj.rotation.y = this.heading + this.spin; }
   // tranco: joga o bonequinho para o lado com um pulinho
   knock(vx, vz) { this.kx = vx; this.kz = vz; this.hop = 0; this.lock(.55); }
   // empurrão sem tranco (encostou em algo parado)
@@ -41,7 +41,7 @@ export class Player {
         if (L.pose) this.person.pose = L.pose; this.person.update(dt, 0);
         this.obj.position.set(this.x, this.y + (L.lift ?? .34), this.z); this.obj.rotation.set(L.tilt ?? -1.25, this.heading, 0, 'YXZ'); return; }
     }
-    let ix = 0, iz = 0, speed = (this.run || this.runLock) ? 7 : 4.2;
+    let ix = 0, iz = 0, speed = ((this.run || this.runLock) ? 7 : 4.2) * (this.bike ? 1.5 : 1);
     if (this.locked > 0) this.locked -= dt;
     else if (this.enabled) {
       for (const k of this.keys) { ix += DIR[k][0]; iz += DIR[k][1]; }
@@ -70,7 +70,7 @@ export class Player {
       this.heading = angleLerp(this.heading, Math.atan2(ix, iz), 1 - Math.exp(-14 * dt));
     }
     this.moving = going;
-    if (going) { this.stepT -= dt * going; if (this.stepT <= 0) { this.stepT = .26; sfx.step(); } }
+    if (going && !this.bike) { this.stepT -= dt * going; if (this.stepT <= 0) { this.stepT = .26; sfx.step(); } }
     this.y = damp(this.y, groundY(this.x, this.z), 16, dt);
     this.person.update(dt, going || this.walkAnim || 0); this.walkAnim = 0;
     this.sync();

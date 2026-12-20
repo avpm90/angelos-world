@@ -5,21 +5,21 @@ import { W as MW, H as MH } from './world/map.js';
 
 const STORY = [
   { n: 1, at: [48.4, 70.5], place: 'Home · Barueri', title: 'Where it all began',
-    text: 'A loving, supportive family that believed in every step, and still cheers for every new one.' },
+    text: 'A loving supportive family that was always there to guide and cherish all the struggles, and all the victories together, love you guys.' },
   { n: 2, at: [12, 58], place: 'Pizza Tomate · São Paulo', title: 'Owner / Manager · 2009–2019',
     text: 'Ten years running my own pizzeria. A big part of who I became as an adult: responsibility, resilience and taking care of a team and its customers.' },
   { n: 3, at: [35.9, 73.5], place: 'Oxford Institute · Barueri', title: 'English Teacher · 2012–2015',
     text: 'My first steps into education. Preparing classes and watching students grow, I discovered how much I love teaching.' },
   { n: 4, at: [114.5, 47], place: 'Rio de Janeiro', title: 'Tour Guide / Translator · 2012',
-    text: 'Guiding travelers from all over the world showed me how much every culture has to teach, and how much a connection depends on good communication.' },
+    text: 'Guiding travelers from all over the world showed me how much every culture has to teach, and how important communicating really is.' },
   { n: 5, at: [20, 52.5], place: 'São Paulo', title: 'Paid Traffic Ads Manager · 2021–2025',
     text: 'After the hard lessons of my own business, a new dream: helping other people make their businesses grow.' },
   { n: 6, at: [46.5, 45], place: 'Seeds Educação', title: 'COO · 2025–today',
-    text: 'Where I found where I belong. I love what I do, and I love being part of a project that can improve so many lives.' },
+    text: 'To the place I belong. I love what I do, and I love being part of a project that can improve so many lives.' },
   { n: 7, at: [30, 20], place: 'Northeast · Brazil', title: 'Beaches',
     text: 'The beaches of the Brazilian Northeast: Aracaju, my favorite city in the world, and Porto de Galinhas, where I go back every year. Sun, warm sea and my favorite way to recharge.' },
   { n: 8, at: [148, 9], place: 'Europe', title: 'Traveling',
-    text: 'Traveling is one of my favorite hobbies. Rome, Milan, Venice, Paris, Barcelona, London, Amsterdam and Brussels, so far.' },
+    text: 'Traveling is one of my favorite hobbies, still so many places to see, hope to have the opportunity to know more places.' },
 ];
 
 export function setupMap({ renderer, scene, canvas, onOpen, onClose }) {

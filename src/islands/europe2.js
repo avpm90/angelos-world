@@ -86,8 +86,9 @@ function amsterdam(scene) {
     at(box(.22, .14, .16, '#8a5a36', .02), -.38, .44, 0, b);                               // cestinha
     return b;
   };
+  const bikes = [];
   [[151, '#2b3a5c'], [152, '#c8102e'], [153, '#e9dcc0'], [158.2, '#2f4a3a'], [159.2, '#1d1d22'], [160.2, '#c8102e']].forEach(([x, c], i) => {
-    const b = bike(c); b.rotation.y = Math.PI / 2 + (i % 2 ? .12 : -.1); at(b, x, 0, 9.1, g); addObstacle(x, 9.1, .3);
+    const b = bike(c); b.rotation.y = Math.PI / 2 + (i % 2 ? .12 : -.1); at(b, x, 0, 9.1, g); addObstacle(x, 9.1, .3); bikes.push({ b, x, c });
   });
   // canteiro de tulipas
   const tulipC = ['#e23d2e', '#ffd95a', '#e45d8f', '#ff7a3d', '#ffffff'];
@@ -95,7 +96,7 @@ function amsterdam(scene) {
     at(box(n * .28 + .2, .2, .42, '#7a5233', .02), x0 + n * .14, .1, 10.2, g);
     for (let i = 0; i < n; i++) { at(box(.02, .28, .02, '#3f8a45'), x0 + .14 + i * .28, .34, 10.2, g); at(ball(.08, tulipC[i % 5]), x0 + .14 + i * .28, .5, 10.2, g).scale.set(1, 1.35, 1); }
   }
-  scene.add(g); return g;
+  scene.add(g); return { g, bikes, make: bike };
 }
 
 /* ---------------- Grand-Place de Bruxelas: casas das guildas e a prefeitura com a torre ---------------- */
@@ -256,12 +257,30 @@ export function setupEurope2({ scene, ui, player, girl }) {
   // waffle: clicou na barraquinha, o bonequinho vai até lá e come
   // waffle na mão direita do Angelo e na mão livre da Tata
   let wantWaffle = false, eat = 0; const wf = handWaffle(); wf.visible = false; wf.position.set(0, -.34, .08); player.person.arms[0].add(wf);
+  // bicicletas de Amsterdam: clicou numa, os dois pegam bike (somem do bicicletário) e pedalam pela Europa, mais rápido.
+  // Clicar no bicicletário de novo devolve; sair da Europa (avião, Casa Batlló por dentro) também devolve.
+  let wantBike = null, riding = [];
+  const myBike = am.make('#c8102e'), herBike = am.make('#2b3a5c');
+  for (const [bk, who] of [[myBike, player.obj], [herBike, girl && girl.npc.person.root]]) { if (!who) continue; bk.rotation.y = -Math.PI / 2; bk.position.y = -.22; bk.visible = false; who.add(bk); }
+  const mount = (i) => {
+    const take = [i]; const withHer = girl && girl.state === 'with' && girl.npc.scale === 1;
+    if (withHer) { const j = am.bikes.map((b, k) => k).filter(k => k !== i).sort((a, b) => Math.abs(am.bikes[a].x - am.bikes[i].x) - Math.abs(am.bikes[b].x - am.bikes[i].x))[0]; take.push(j); }
+    riding = take; take.forEach(k => { am.bikes[k].b.visible = false; });
+    player.bike = true; myBike.visible = true; sfx.pop();
+    if (withHer) { girl.bike = true; herBike.visible = true; }
+  };
+  const park = () => {
+    riding.forEach(k => { am.bikes[k].b.visible = true; }); riding = [];
+    player.bike = false; myBike.visible = herBike.visible = false; if (girl) girl.bike = false;
+    if (player.person.pose === 'bike') player.person.pose = 'none';
+  };
   const wf2 = handWaffle(); wf2.visible = false; wf2.position.set(0, -.34, .08); if (girl) girl.npc.person.arms[1].add(wf2);
 
   return {
     targets: [
       { group: ve.gon, get to() { return { x: Math.max(123.5, Math.min(141.5, ve.gon.position.x)), z: 16.3 }; }, onClick: () => { if (sing <= 0) { sing = 3.6; sfx.gondola(); bubble = ui.bubble('♪ ♪ ♪', () => new THREE.Vector3(ve.gon.position.x, 1.75, 18), { hold: 2.6, speed: 0 }); } } },
       { group: ws, to: { x: 153.7, z: 15.0 }, onClick: () => { wantWaffle = true; } },
+      ...am.bikes.map(({ b, x }, i) => ({ group: b, to: { x, z: 9.75 }, onClick: () => { wantBike = player.bike ? 'park' : i; } })),
     ],
     update(dt, t) {
       // gôndola: desliza devagar, balança um pouquinho e vira nas pontas
@@ -269,6 +288,17 @@ export function setupEurope2({ scene, ui, player, girl }) {
       ve.gon.position.x = gx; ve.gon.position.y = Math.sin(t * 1.7) * .03; ve.gon.rotation.y += ((gdir > 0 ? Math.PI / 2 : -Math.PI / 2) - ve.gon.rotation.y) * Math.min(1, dt * 2);
       ve.man.rotation.z = Math.sin(t * 1.4) * .06;
       if (sing > 0) { sing -= dt; ve.man.rotation.y = Math.sin(t * 5) * .2; } else ve.man.rotation.y = 0;
+      // bicicletas
+      if (wantBike !== null && player.z > 9.3 && player.z < 10.3 && Math.abs(player.x - (wantBike === 'park' ? player.x : am.bikes[wantBike].x)) < .7 && player.x > 150 && player.x < 161) {
+        if (wantBike === 'park') park(); else if (!player.bike) mount(wantBike);
+        wantBike = null;
+      }
+      if (player.bike) {
+        const inEurope = player.z < 22 && player.x > 100 && !player.lying && !player.riding;
+        if (!inEurope) park();
+        else if (player.person.pose === 'none' || player.person.pose.startsWith('hold')) player.person.pose = 'bike';
+        if (girl && girl.bike && girl.state !== 'with') { girl.bike = false; herBike.visible = false; }
+      }
       // waffle
       if (wantWaffle && eat <= 0 && dist(player, 153.7, 15.0) < 1.2) {
         wantWaffle = false; eat = 3.2; wf.visible = true; wf.scale.setScalar(1); sfx.pop(); setTimeout(() => sfx.munch(), 500); setTimeout(() => sfx.munch(), 1700);

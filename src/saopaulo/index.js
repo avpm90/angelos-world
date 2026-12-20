@@ -59,13 +59,14 @@ export function setupSaoPaulo({ scene, ui, player }) {
         const h = player.heading; let side = 1;
         if (!walkable(player.x + Math.cos(h) * .55, player.z - Math.sin(h) * .55) && walkable(player.x - Math.cos(h) * .55, player.z + Math.sin(h) * .55)) side = -1;
         girl.side = side;   // a Tata fica do lado esquerdo dele (mão esquerda dele na mão dela), a não ser que não tenha chão
-        const tx = player.x + Math.cos(h) * .5 * girl.side, tz = player.z - Math.sin(h) * .5 * girl.side;
+        const gap = girl.bike ? .85 : .5, tx = player.x + Math.cos(h) * gap * girl.side, tz = player.z - Math.sin(h) * gap * girl.side;   /* de bike, um pouco mais longe */
         const d = Math.hypot(tx - tata.x, tz - tata.z);
         if (d > .03) { const s = Math.min(d, (d > 1.5 ? 2.6 : Math.max(d * 9, 2)) * dt); tata.x += (tx - tata.x) / d * s; tata.z += (tz - tata.z) / d * s; }
         tata.heading = angleLerp(tata.heading, h, Math.min(1, dt * 12));
         tata.going = player.moving || (d > .15 ? 1 : 0);
         tata.person.pose = girl.treat > 0 ? (girl.side > 0 ? 'eatL' : 'eatR') : girl.side > 0 ? 'holdL' : 'holdR';
         tata.person.holding = player.person.holding = true;
+        if (girl.bike) { tata.person.pose = 'bike'; tata.person.holding = player.person.holding = false; tata.lift = .22; }
         if (player.person.pose === 'none' || player.person.pose.startsWith('hold')) player.person.pose = girl.side > 0 ? 'holdR' : 'holdL';
         // ela segue junto pelo mapa todo (decisão do Angelo)
       } else if (ts === 'bye') {

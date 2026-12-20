@@ -128,14 +128,16 @@ export function createPerson(o = {}) {
       P.t += dt; P.phase += dt * (7 + speed * 3.5) * Math.min(speed, 1.6);
       const sw = Math.sin(P.phase) * .75 * Math.min(speed, 1.3);
       const seated = P.pose === 'sit' || P.pose === 'play';   // sentado: pernas para a frente
-      legs[0].rotation.x = damp(legs[0].rotation.x, seated ? -1.45 : sw, 18, dt);
-      legs[1].rotation.x = damp(legs[1].rotation.x, seated ? -1.45 : -sw, 18, dt);
+      const ped = P.pose === 'bike' ? Math.sin(P.t * (speed > .05 ? 11 : 0)) * .45 : 0;   // pedalando
+      legs[0].rotation.x = damp(legs[0].rotation.x, P.pose === 'bike' ? -1.0 + ped : seated ? -1.45 : sw, 18, dt);
+      legs[1].rotation.x = damp(legs[1].rotation.x, P.pose === 'bike' ? -1.0 - ped : seated ? -1.45 : -sw, 18, dt);
       const bob = speed > .05 ? Math.abs(Math.sin(P.phase)) * .045 : Math.sin(P.t * 2.2) * .008;
       body.position.y = damp(body.position.y, bob, 20, dt);
       body.rotation.z = damp(body.rotation.z, speed > .05 ? Math.sin(P.phase) * .04 : 0, 12, dt);
 
       let ax = [-sw * .9, sw * .9], az = [0, 0], hx = 0;
       if (P.pose === 'hug') { ax = [-1.35, -1.35]; az = [.55, -.55]; hx = .12; }
+      else if (P.pose === 'bike') { ax = [-1.15, -1.15]; az = [.15, -.15]; }
       else if (P.pose === 'wave') { az[1] = 2.55 + Math.sin(P.t * 13) * .32; ax[1] = 0; hx = -.05; }
       else if (P.pose === 'holdR') { az[1] = .6; ax[1] = sw * .25; }      // de mãos dadas (braço do lado +x)
       else if (P.pose === 'holdL') { az[0] = -.6; ax[0] = -sw * .25; }
