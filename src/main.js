@@ -17,6 +17,7 @@ import { initAudio, audio, sfx, unlockClips } from './audio/audio.js';
 import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
 import { setupCV } from './cv.js';
+import { setupMap } from './mapview.js';
 import { applyStyle } from './styles.js';
 import { setupFX } from './fx.js';
 
@@ -142,12 +143,15 @@ function begin() {
 // CV simples: sempre a um clique (no HUD, na tela inicial, ou pelo endereço terminando em #cv)
 const cv = setupCV({ onOpen() { player.keys.clear(); player.cvPause = true; }, onClose() { player.cvPause = false; } });
 document.getElementById('cvBtn').addEventListener('click', e => { cv.show(); e.currentTarget.blur(); });
+// mapa com a história do Angelo
+const map = setupMap({ renderer, scene, canvas, onOpen() { player.keys.clear(); player.cvPause = true; }, onClose() { player.cvPause = false; } });
+document.getElementById('mapBtn').addEventListener('click', e => { map.show(); e.currentTarget.blur(); });
 document.getElementById('cvLink').addEventListener('click', e => { e.stopPropagation(); cv.show(); });
 if (location.hash === '#cv') cv.show();
 addEventListener('hashchange', () => { if (location.hash === '#cv' && !cv.open) cv.show(); });
 title.addEventListener('click', begin);
 addEventListener('keydown', e => {
-  if (cv.open) return;
+  if (cv.open || map.open) return;
   if (!started && (e.code === 'Enter' || e.code === 'Space')) begin();
   else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyR') toggleRun();
@@ -186,7 +190,7 @@ const clock = new THREE.Clock(), look = new THREE.Vector3(), off = new THREE.Vec
 let t = 0, camLift = 0, cardShift = 0;
 const cardEl = document.getElementById('card');
 // com o CV aberto o mundo para de desenhar (deixa o CV e o Matrix leves)
-function frame() { requestAnimationFrame(frame); const dt = Math.min(clock.getDelta(), .05); if (!cv.open) step(dt); }
+function frame() { requestAnimationFrame(frame); const dt = Math.min(clock.getDelta(), .05); if (!cv.open && !map.open) step(dt); }
 function step(dt) {
   t += dt;
   player.update(dt);
