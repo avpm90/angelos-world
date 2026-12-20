@@ -291,11 +291,11 @@ export function setupSorocaba({ scene, ui, player, girl }) {
       if (want2 === 'sofa' && dist(player, 13.6, 98.95) < .6) {
         want2 = null; sfx.pop(); tvOn = true;
         player.lying = { x: 13.15, z: 99.8, mx: 14.05, mz: 99.8, lift: .12, tilt: 0, heading: Math.PI, pose: 'sit', sofa: true, ready: false };
-        // com a Tata: todos os jogos do casal; sozinho: só os que dá para jogar contra o Nono
+        // lista completa sempre (os que dá para jogar contra o Nono ficam em cima)
         const tw = withTata(); panel.classList.add('on'); game = null;
         panel.querySelector('.gh span').textContent = tw ? 'PLAY WITH TATA' : 'PLAY VS NONO';
         now.textContent = tw ? 'Pick a game to play together.' : 'Pick a game to play against Nono.';
-        panel.querySelectorAll('.gi').forEach(x => { x.classList.remove('on'); x.style.display = tw || GAMES[+x.dataset.i].play ? '' : 'none'; });
+        panel.querySelectorAll('.gi').forEach(x => { x.classList.remove('on');  });
       }
       const onSofa = player.lying && player.lying.sofa;
       if (!onSofa && tvOn) { tvOn = false; game = null; panel.classList.remove('on'); drawTV(t); }
