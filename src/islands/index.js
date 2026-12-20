@@ -196,7 +196,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
           if (k === 'duomo' || k === 'bigben') sfx.bell();
           if (k === 'eiffel' && !croissant) say('Crrroissant !', 'fr-FR', { pitch: .55, rate: .62, male: true });
           if (k === 'guell' && !liz.visible) { liz.visible = true; lizLeg = 1; liz.position.set(lizRoute[0][0], 0, lizRoute[0][1]); liz.rotation.y = 0; sfx.pop(); }
-          if (k === 'palace') { gate = 4.2; sfx.swords(); ui.bubble('No, no!', () => marks[3].pos.set(185, 1.9, 10), { hold: 1.4, speed: 0 }); }
+          if (k === 'palace') { gate = 4.2; sfx.swords(true); ui.bubble('No, no!', () => marks[3].pos.set(185, 1.9, 10), { hold: 1.4, speed: 0 }); }
         }
         if (photo.t > 1.5) {
           if (photo.m.key === 'palace') ui.bubble('The book is on the table', () => headPos.set(player.x, player.y + 1.25, player.z), { hold: 2.2, speed: 17, onChar: () => sfx.blip(620) });

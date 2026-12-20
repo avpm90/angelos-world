@@ -23,8 +23,8 @@ export function initAudio() {
 // unlockClips() é chamado no Press Start. O volume vai por um ganho do Web Audio, porque o iPhone ignora el.volume.
 const clips = [];
 const blades = {};
-function loadBlade(n) { if (blades[n] !== undefined || !ctx) return; blades[n] = null; fetch(`./sounds/kenney/${n}.ogg`).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { blades[n] = b; }).catch(() => { delete blades[n]; }); }
-export function preloadSwords() { for (const n of ['drawKnife1', 'knifeSlice', 'drawKnife3']) loadBlade(n); }
+function loadBlade(n) { if (blades[n] !== undefined || !ctx) return; blades[n] = null; fetch(n === 'colosseum' ? './sounds/colosseum.mp3' : `./sounds/kenney/${n}.ogg`).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { blades[n] = b; }).catch(() => { delete blades[n]; }); }
+export function preloadSwords() { for (const n of ['colosseum', 'drawKnife1', 'knifeSlice', 'drawKnife3']) loadBlade(n); }
 export function clip(url, gainValue = 1, loop = false) {
   const el = new Audio(url); el.loop = loop; el.preload = 'auto';
   const c = { el, gain: null, value: gainValue, set(v, k = .2) { c.value = v; if (c.gain) c.gain.gain.setTargetAtTime(v, ctx.currentTime, k); } };
@@ -98,8 +98,10 @@ export const sfx = {
   },
   shutter() { if (!on()) return; const t = ctx.currentTime; noise(sfxBus, { t, d: .03, v: .3, f: 5000, q: 1 }); noise(sfxBus, { t: t + .09, d: .05, v: .25, f: 2500, q: 1 }); tone(sfxBus, { f: 1800, t, d: .02, type: 'square', v: .05 }); },
   // espadas (Coliseu): sons de lâmina do pacote RPG Audio do Kenney (CC0, public/sounds/kenney); sem eles, o som feito em código
-  swords() {
+  swords(guards = false) {
     if (!on()) return; const t = ctx.currentTime;
+    // som de batalha escolhido pelo Angelo (public/sounds/colosseum.mp3); sem ele, as espadas do Kenney
+    if (!guards && blades.colosseum) { const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = blades.colosseum; g.gain.value = .9; b.connect(g).connect(sfxBus); b.start(t); return; }
     const seq = [['drawKnife1', 0], ['knifeSlice', .3], ['drawKnife3', .58]];
     if (seq.every(([n]) => blades[n])) { for (const [n, k] of seq) { const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = blades[n]; g.gain.value = .9; b.connect(g).connect(sfxBus); b.start(t + k); } return; }
     for (const [n] of seq) loadBlade(n);
