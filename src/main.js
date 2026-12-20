@@ -21,6 +21,8 @@ import { setupMap } from './mapview.js';
 import { setupSorocaba } from './sorocaba/index.js';
 import { applyStyle } from './styles.js';
 import { setupFX } from './fx.js';
+import { setupDayNight } from './daynight.js';
+import { setupHints } from './hints.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -48,6 +50,7 @@ Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, n
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = TOUCH ? 2 : 4; sun.shadow.blurSamples = 16;
 scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-24, 22, 15);
+const dayNight = setupDayNight(scene);   // ciclo de dia e noite (postes acendem à noite)
 
 const terrain = buildTerrain(scene);
 buildStreet(scene);
@@ -72,6 +75,7 @@ const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
 const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
 const regionOf = (x, z) => x > 146 && x < 182 && z > 39 && z < 61 ? 'Casa Batlló · ' + (islands.bat ? islands.bat.floorName : 'Barcelona') : z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 && x > 100 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 95 ? 'Rio de Janeiro' : '';
+setupHints({ ui, player, regionOf });   // botão de dica
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -206,8 +210,10 @@ function step(dt) {
   rio.update(dt, t);
   islands.update(dt, t); soro.update(dt, t);
   // tempo: fecha quando chove no Cristo
-  sun.intensity = SUN - rio.rain * 2.4; hemi.intensity = HEMI - rio.rain * .35;
-  scene.background.copy(skyClear).lerp(skyRain, rio.rain); scene.fog.color.copy(scene.background);
+  dayNight.update(dt, skyClear);
+  sun.intensity = (SUN - rio.rain * 2.4) * (1 - dayNight.night * .72); hemi.intensity = (HEMI - rio.rain * .35) * (1 - dayNight.night * .5);
+  sun.color.copy(dayNight.sunColor); hemi.color.copy(dayNight.hemiColor);
+  scene.background.copy(dayNight.sky).lerp(skyRain, rio.rain * (1 - dayNight.night)); scene.fog.color.copy(scene.background);
   const rg = regionOf(player.x, player.z); if (regionEl.textContent !== rg) regionEl.textContent = rg;
   music.setTrack(rg === 'Rio de Janeiro' && !player.riding ? 'samba' : 'main');   // no Rio toca um sambinha
   terrain.update(t);
@@ -233,4 +239,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, soro, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, music, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { dayNight, player, cam, soro, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, music, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };

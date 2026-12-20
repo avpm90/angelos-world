@@ -170,3 +170,6 @@ body.touch #mapBtn { font-size:10px; padding:11px 12px 10px; }
 #nonoGame { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:60; background:#0A0A0F; }
 #games .gplay { display:block; margin-top:8px; width:100%; font-family:var(--pix); font-size:10px; color:var(--ink); background:var(--sun); border:3px solid var(--ink); border-radius:8px; padding:10px 8px 8px; cursor:pointer; box-shadow:0 3px 0 rgba(29,36,51,.3); }
 #games .gplay:hover { background:#fff; }
+
+/* balão da dica: quebra a linha (cabe no celular) */
+.bubble.hint { white-space:normal; width:max-content; max-width:min(300px, 80vw); text-align:center; }

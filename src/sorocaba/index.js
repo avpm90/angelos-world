@@ -7,6 +7,7 @@ import { walkable } from '../world/map.js';
 import { sfx } from '../audio/audio.js';
 import { addBlocker } from '../world/map.js';
 import { GAMES } from './games.js';
+import { setupNono } from './nono.js';
 
 const cyl = (rt, rb, h, color, seg = 12, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const dist = (a, x, z) => Math.hypot(a.x - x, a.z - z);
@@ -54,7 +55,7 @@ function buildApartment() {
   const g = new THREE.Group();
   const floor = (x0, y0, x1, y1, c) => at(box(X(x1) - X(x0), .03, Z(y1) - Z(y0), c, .01), (X(x0) + X(x1)) / 2, .085, (Z(y0) + Z(y1)) / 2, g).castShadow = false;
   const WOOD = '#caa47c', TILE = '#e7ecef', HALL = '#e9e2d6';
-  floor(305, 220, 605, 440, WOOD); floor(605, 220, 757, 553, WOOD); floor(537, 553, 757, 735, WOOD);         // quartos
+  floor(305, 220, 605, 440, WOOD); floor(605, 220, 757, 553, '#f2c9d6');   // quarto 2 rosinha floor(537, 553, 757, 735, WOOD);         // quartos
   floor(140, 418, 305, 597, TILE); floor(305, 440, 450, 673, TILE); floor(140, 597, 303, 975, TILE);       // lavanderia, banheiros, cozinha
   floor(450, 440, 537, 673, HALL); floor(303, 673, 760, 975, WOOD); floor(537, 735, 760, 760, WOOD);       // corredor e sala
   floor(760, 738, 915, 975, '#d8ccb4');                                                                     // varanda
@@ -88,10 +89,12 @@ function buildApartment() {
   F(bed, 10.3, .08, 89.4);
   for (const x of [8.85, 11.75]) { F(box(.5, .45, .45, '#8a6a4a', .05), x, .3, 88.55); F(cyl(.1, .14, .25, '#e8d9a8', 10), x, .65, 88.55); }
   // quarto 2: cama de solteiro e guarda-roupa
-  F(box(1.0, .4, 2.0, '#b8a08a', .06), 14.65, .28, 89.5); F(box(.9, .1, 1.2, '#e0a06a', .04), 14.65, .52, 89.9);
+  F(box(1.0, .4, 2.0, '#e8b4c4', .06), 14.65, .28, 89.5); F(box(.9, .1, 1.2, '#f28dbb', .04), 14.65, .52, 89.9); F(box(.6, .1, .32, '#ffffff', .05), 14.65, .53, 88.75);
+  F(box(1.3, .02, .9, '#f7a8c4', .01), 14.0, .1, 91.2).castShadow = false;   // tapetinho rosa
   F(box(1.6, 1.4, .55, '#8a6a4a', .03), 13.4, .78, 88.45);
   // quarto 3: escritório com computador
-  F(box(2.2, .08, .7, '#6b4a30', .02), 13.6, .78, 94.1); for (const x of [12.6, 14.6]) F(box(.06, .7, .6, '#3b3f48'), x, .43, 94.1);
+  const desk = new THREE.Group(); F(desk, 0, 0, 0);
+  at(box(2.2, .08, .7, '#6b4a30', .02), 13.6, .78, 94.1, desk); for (const x of [12.6, 14.6]) F(box(.06, .7, .6, '#3b3f48'), x, .43, 94.1);
   F(box(.95, .55, .05, '#1d1f24', .02), 13.6, 1.12, 93.9); F(box(.85, .45, .06, '#4b7fb8', .02, { emissive: '#4b7fb8', emissiveIntensity: .4 }), 13.6, 1.12, 93.93);
   F(box(.55, .5, .55, '#2b2f38', .08), 13.6, .35, 94.9);
   // banheiros
@@ -108,7 +111,8 @@ function buildApartment() {
   F(box(.85, .8, 2.1, '#d9cdb8', .04), 7.58, .48, 97.55); F(box(.95, .06, 2.2, '#f4f1ea', .02), 7.58, .9, 97.55);
   for (const z of [96.9, 97.6, 98.3]) F(cyl(.18, .16, .65, '#2b2f38', 10), 8.3, .4, z);
   // sala: mesa de jantar
-  F(box(1.4, .06, .9, '#8a6a4a', .02), 10.3, .72, 98.4); for (const [x, z] of [[9.8, 97.7], [10.8, 97.7], [9.8, 99.1], [10.8, 99.1]]) F(box(.4, .45, .4, '#6b4a30', .05), x, .3, z);
+  const table = new THREE.Group(); F(table, 0, 0, 0);
+  at(box(1.4, .06, .9, '#8a6a4a', .02), 10.3, .72, 98.4, table); for (const [x, z] of [[9.8, 97.7], [10.8, 97.7], [9.8, 99.1], [10.8, 99.1]]) F(box(.4, .45, .4, '#6b4a30', .05), x, .3, z);
   F(cyl(.04, .04, .7, '#4a4f58', 6), 10.3, .43, 98.4);
   // painel da TV e a TV (tela com textura)
   F(box(3.0, 1.5, .1, '#5a4636', .02), 13.6, .9, Z(745) + .08);
@@ -145,7 +149,7 @@ function buildApartment() {
     [5.15, 91.65, 5.9, 92.35], [6.25, 91.45, 6.95, 92.05], [5.1, 95.2, 5.8, 98.8], [7.1, 96.45, 8.05, 98.65], [9.55, 97.9, 11.05, 98.9],
     [12.5, T + .05, 14.7, T + .55], [13.05, 98.0, 14.15, 98.5], [12.3, 99.25, 14.9, 100.25], [X(890) - .3, Z(815) - .97, X(890) + .3, Z(815) + .97]];
   const circles = [[16.4, 99.7, .45], [11.3, 100.3, .25], [15.0, 97.2, .25]];
-  return { g, bed, sofa, door, screen, tvCanvas, tvTex, voidG, segs, rects, circles };
+  return { g, bed, sofa, table, desk, door, screen, tvCanvas, tvTex, voidG, segs, rects, circles };
 }
 
 export function setupSorocaba({ scene, ui, player, girl }) {
@@ -193,6 +197,7 @@ export function setupSorocaba({ scene, ui, player, girl }) {
     return out.length ? out : null;
   }
   ui.label('Exit · back to the street', new THREE.Vector3(IN_DOOR.x, 1.4, 100.75), { range: 9 });
+  const nono = setupNono({ scene, ui, player, girl, inside, findPath: aptPath });
 
   /* ---------- tela escura para entrar e sair ---------- */
   const fade = document.createElement('div'); fade.id = 'fade'; document.body.append(fade);
@@ -278,16 +283,20 @@ export function setupSorocaba({ scene, ui, player, girl }) {
       { group: tower, to: TOWER_DOOR, onClick: () => { want2 = 'in'; } },
       { group: apt.door, to: IN_DOOR, onClick: () => { want2 = 'out'; } },
       { group: apt.bed, to: { x: 10.3, z: 91.15 }, onClick: () => { want2 = 'bed'; } },
+      nono.target,
+      { group: apt.table, to: { x: 10.8, z: 99.6 }, onClick: () => { want2 = 'table'; } },
+      { group: apt.desk, to: { x: 13.6, z: 95.45 }, onClick: () => { want2 = 'pc'; } },
       { group: apt.sofa, to: { x: 13.6, z: 98.95 }, onClick: () => { want2 = 'sofa'; } },
     ],
     get inside() { return inside(); },
-    findPath: aptPath,
+    findPath: aptPath, nono,
     update(dt, t) {
       apt.voidG.visible = inside();
+      nono.update(dt, t);
       // entrar / sair do apartamento e deitar / sentar quando chega no lugar
       if (want2 === 'in' && dist(player, TOWER_DOOR.x, TOWER_DOOR.z) < .6) { want2 = null; go(IN_DOOR.x, IN_DOOR.z - .3, Math.PI); }
       if (want2 === 'out' && dist(player, IN_DOOR.x, IN_DOOR.z) < .85) { want2 = null; go(TOWER_DOOR.x, TOWER_DOOR.z + .3, 0); }
-      if (want2 === 'bed' && dist(player, 10.3, 91.15) < .6) { want2 = null; sfx.pop(); player.lying = { x: 9.85, z: 90.25, mx: 10.75, mz: 90.25, lift: .5, tilt: -1.25, heading: 0, ready: false }; }
+      if (want2 === 'bed' && dist(player, 10.3, 91.15) < .6) { want2 = null; sfx.pop(); player.lying = { x: 9.85, z: 89.72, mx: 10.75, mz: 89.82, lift: .52, tilt: -1.25, heading: 0, bed: true, ready: false }; }
       if (want2 === 'sofa' && dist(player, 13.6, 98.95) < .6) {
         want2 = null; sfx.pop(); tvOn = true;
         player.lying = { x: 13.15, z: 99.8, mx: 14.05, mz: 99.8, lift: .12, tilt: 0, heading: Math.PI, pose: 'sit', sofa: true, ready: false };
@@ -297,6 +306,13 @@ export function setupSorocaba({ scene, ui, player, girl }) {
         now.textContent = tw ? 'Pick a game to play together.' : 'Pick a game to play against Nono.';
         panel.querySelectorAll('.gi').forEach(x => { x.classList.remove('on');  });
       }
+      if (want2 === 'table' && dist(player, 10.8, 99.6) < .6) { want2 = null; sfx.pop(); player.lying = { x: 10.8, z: 99.15, mx: 9.8, mz: 99.15, lift: .1, tilt: 0, heading: Math.PI, pose: 'sit', ready: false }; }
+      if (want2 === 'pc' && dist(player, 13.6, 95.45) < .6) {
+        // no computador: ele senta na cadeira e a Tata vai deitar no quarto 2 (o rosinha)
+        want2 = null; sfx.pop(); player.lying = { x: 13.6, z: 95.0, lift: .14, tilt: 0, heading: Math.PI, pose: 'sit', ready: false, tata: { x: 14.65, z: 89.65, lift: .5, tilt: -1.25, heading: 0, pose: 'none' } };
+      }
+      // na cama os dois tiram o tênis
+      const bare = !!(player.lying && player.lying.bed); player.person.barefoot(bare); if (girl.npc) girl.npc.person.barefoot(bare || !!(player.lying && player.lying.tata));
       const onSofa = player.lying && player.lying.sofa;
       if (!onSofa && tvOn) { tvOn = false; game = null; panel.classList.remove('on'); drawTV(t); }
       if (tvOn && (tvT += dt) > .08) { tvT = 0; drawTV(t); }

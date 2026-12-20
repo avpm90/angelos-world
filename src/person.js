@@ -17,10 +17,11 @@ export function createPerson(o = {}) {
   const body = new THREE.Group(); root.add(body);
 
   // pernas
+  const shoes = [];
   const legs = [-1, 1].map(sx => {
     const pivot = at(new THREE.Group(), sx * .085, .3, 0, body);
     legMeshes.push(at(cap(.07, .13, o.pants || '#3f5d86'), 0, -.12, 0, pivot));
-    const shoe = at(sph(.085, o.shoes || '#2c2f36'), 0, -.255, .035, pivot); shoe.scale.set(.95, .6, 1.45);
+    const shoe = at(sph(.085, o.shoes || '#2c2f36'), 0, -.255, .035, pivot); shoe.scale.set(.95, .6, 1.45); shoes.push(shoe);
     return pivot;
   });
   const skirt = o.skirt ? at(mesh(new THREE.CylinderGeometry(.15, .25, .22, 16), o.skirt), 0, .31, 0, body) : null;
@@ -107,6 +108,8 @@ export function createPerson(o = {}) {
   const P = {
     camera, burn: 0, beach: false, listening: false,
     headphones(on) { P.listening = on; phones.visible = on; },
+    // descalço: o tênis vira pezinho (cor da pele, menor)
+    barefoot(on) { for (const sh of shoes) { sh.material.color.set(on ? skin : (o.shoes || '#2c2f36')); sh.scale.set(on ? .7 : .95, on ? .5 : .6, on ? 1.1 : 1.45); } },
     outfit(name) {
       for (const m of winter) m.visible = name === 'europe';
       P.beach = name === 'beach'; for (const m of swim) m.visible = P.beach; if (skirt) skirt.visible = !P.beach;
