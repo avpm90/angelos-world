@@ -6,7 +6,7 @@ import { blockTile, addObstacle } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
-import { duomo, rijks, setupEurope2 } from './europe2.js';
+import { duomo, rijks, grandPlace, setupEurope2 } from './europe2.js';
 
 const cyl = (rt, rb, h, color, seg = 16, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -105,7 +105,7 @@ function palace(scene) {
   g.position.set(67, 0, 7.1); scene.add(g); return g;
 }
 
-const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand'];
+const SKIP = ['EU Airport', 'NE Airport', 'Colosseum', 'Eiffel Tower', 'Park Güell', 'Buckingham Palace', 'Duomo di Milano', 'Rijksmuseum', 'Canal Houses', 'Venice Houses', 'Waffle Stand', 'Grand-Place'];
 export const ISLAND_PLACES = SKIP;
 
 export function setupIslands({ scene, ui, player, plane, tata }) {
@@ -133,8 +133,9 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     { key: 'eiffel', g: eiffel(scene), name: 'Eiffel Tower · Paris', at: [41, 8.6, 6.8] },
     { key: 'guell', g: guell(scene), name: 'Park Güell · Barcelona', at: [52, 4.6, 7.4] },
     { key: 'palace', g: palace(scene), name: 'Buckingham Palace · London', at: [67, 5.2, 7.1] },
-    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [78, 7.3, 6.5] },
-    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [51.5, 6.2, 19.3] },
+    { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [23, 5.6, 6.6] },
+    { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [46.5, 6.2, 16.6] },
+    { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [64, 8.3, 19.5] },
   ];
   const e2 = setupEurope2({ scene, ui, player });
   for (const m of marks) {
