@@ -27,7 +27,7 @@ export function npc(scene, look, x, z) {
     update(dt) {
       person.root.visible = n.scale > .02;
       person.root.position.set(n.x, groundY(n.x, n.z) + (n.lift || 0), n.z);
-      person.root.rotation.y = n.heading; person.root.rotation.x = n.tilt || 0;
+      person.root.rotation.order = 'YXZ'; person.root.rotation.y = n.heading; person.root.rotation.x = n.tilt || 0;
       person.root.scale.setScalar((look.scale || 1) * Math.max(n.scale, .001));
       person.update(dt, n.going); n.going = 0;
       n.headPos.set(n.x, groundY(n.x, n.z) + 1.18 * (look.scale || 1), n.z);

@@ -383,7 +383,7 @@ export function setupIslands({ scene, ui, player, plane, tata }) {
     update(dt, t) {
       flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); ne2.update(dt, t); beach.update(dt, t);
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
-      const look = player.lying ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
+      const look = player.lying && beach.in() ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
       if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }
     },
   };

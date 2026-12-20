@@ -1,6 +1,7 @@
 // Botão MAP: o mundo inteiro visto de cima (foto tirada do próprio modelinho na hora) com marcadores,
 // e do lado a história do Angelo, um texto por lugar.
 import * as THREE from 'three';
+import { W as MW, H as MH } from './world/map.js';
 
 const STORY = [
   { n: 1, at: [48.4, 70.5], place: 'Home · Barueri', title: 'Where it all began',
@@ -34,8 +35,8 @@ export function setupMap({ renderer, scene, canvas, onOpen, onClose }) {
   document.body.append(root);
   const img = root.querySelector('img'), pins = root.querySelector('.pins'), list = root.querySelector('ol');
 
-  // câmera de cima, mostrando o mapa inteiro (96 x 84), norte para cima
-  const W = 96, H = 84, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 300);
+  // câmera de cima, mostrando o mapa inteiro, norte para cima
+  const W = MW, H = MH, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 300);
   cam.position.set(W / 2, 120, H / 2); cam.up.set(0, 0, -1); cam.lookAt(W / 2, 0, H / 2);
 
   const K = (W + 2) / (H + 2), out = document.createElement('canvas'); out.width = 980; out.height = Math.round(980 / K);

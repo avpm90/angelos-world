@@ -124,8 +124,9 @@ export function createPerson(o = {}) {
     update(dt, speed = 0) {
       P.t += dt; P.phase += dt * (7 + speed * 3.5) * Math.min(speed, 1.6);
       const sw = Math.sin(P.phase) * .75 * Math.min(speed, 1.3);
-      legs[0].rotation.x = damp(legs[0].rotation.x, sw, 18, dt);
-      legs[1].rotation.x = damp(legs[1].rotation.x, -sw, 18, dt);
+      const seated = P.pose === 'sit' || P.pose === 'play';   // sentado: pernas para a frente
+      legs[0].rotation.x = damp(legs[0].rotation.x, seated ? -1.45 : sw, 18, dt);
+      legs[1].rotation.x = damp(legs[1].rotation.x, seated ? -1.45 : -sw, 18, dt);
       const bob = speed > .05 ? Math.abs(Math.sin(P.phase)) * .045 : Math.sin(P.t * 2.2) * .008;
       body.position.y = damp(body.position.y, bob, 20, dt);
       body.rotation.z = damp(body.rotation.z, speed > .05 ? Math.sin(P.phase) * .04 : 0, 12, dt);
@@ -136,6 +137,7 @@ export function createPerson(o = {}) {
       else if (P.pose === 'holdR') { az[1] = .6; ax[1] = sw * .25; }      // de mãos dadas (braço do lado +x)
       else if (P.pose === 'holdL') { az[0] = -.6; ax[0] = -sw * .25; }
       else if (P.pose === 'photo') { ax[1] = -1.9; az[1] = -.3; hx = -.08; }   // levanta a câmera na frente do rosto
+      else if (P.pose === 'play') { ax = [-1.15 + Math.sin(P.t * 11) * .08, -1.15 + Math.cos(P.t * 13) * .08]; az = [.35, -.35]; }   // controle na mão
       else if (P.pose === 'talk') { ax[1] = -1.1 + Math.sin(P.t * 6) * .12; hx = Math.sin(P.t * 9) * .04; }
       for (let i = 0; i < 2; i++) {
         arms[i].rotation.x = damp(arms[i].rotation.x, ax[i], 14, dt);

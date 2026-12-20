@@ -35,8 +35,11 @@ export class Player {
     // deitado na espreguiçadeira: levanta ao apertar uma tecla de andar ou clicar em algum lugar
     if (this.lying) {
       if (!this.lying.ready) { if (!this.keys.size) this.lying.ready = true; this.path = null; }
-      if (this.lying.ready && (this.keys.size || this.path || (this.joy && (this.joy.x || this.joy.z)))) { this.lying = null; this.obj.rotation.x = 0; }
-      else { this.x = this.lying.x; this.z = this.lying.z; this.heading = 0; this.moving = 0; this.person.update(dt, 0); this.obj.position.set(this.x, this.y + .34, this.z); this.obj.rotation.set(-1.25, 0, 0); return; }
+      if (this.lying.ready && (this.keys.size || this.path || (this.joy && (this.joy.x || this.joy.z)))) { if (this.lying.pose) this.person.pose = 'none'; this.lying = null; this.obj.rotation.x = 0; }
+      else {   // deitado (cama, espreguiçadeira) ou sentado (sofá): lying.tilt, .lift, .heading e .pose são opcionais
+        const L = this.lying; this.x = L.x; this.z = L.z; this.heading = L.heading ?? 0; this.moving = 0;
+        if (L.pose) this.person.pose = L.pose; this.person.update(dt, 0);
+        this.obj.position.set(this.x, this.y + (L.lift ?? .34), this.z); this.obj.rotation.set(L.tilt ?? -1.25, this.heading, 0, 'YXZ'); return; }
     }
     let ix = 0, iz = 0, speed = (this.run || this.runLock) ? 7 : 4.2;
     if (this.locked > 0) this.locked -= dt;

@@ -18,6 +18,7 @@ import { music } from './audio/music.js';
 import { clamp, damp, lerp } from './util.js';
 import { setupCV } from './cv.js';
 import { setupMap } from './mapview.js';
+import { setupSorocaba } from './sorocaba/index.js';
 import { applyStyle } from './styles.js';
 import { setupFX } from './fx.js';
 
@@ -66,9 +67,10 @@ for (const [t, x, y, z] of [['Home', 46.5, 3.0, 67.7], ['WoodPecker', 54, 3.6, 6
   ui.label(t, new THREE.Vector3(x, y, z), { range: 12 });
 const rio = setupRio({ scene, ui, player });
 const islands = setupIslands({ scene, ui, player, plane: saopaulo.plane, tata: saopaulo.girl.npc });
-const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets];
+const soro = setupSorocaba({ scene, ui, player, girl: saopaulo.girl });
+const targets = [...barueri.targets, ...saopaulo.targets, ...storage.targets, ...hq.targets, ...islands.targets, ...soro.targets];
 const regionEl = document.getElementById('region');
-const regionOf = (x, z) => z < 22 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
+const regionOf = (x, z) => z >= 82 ? (x < 25 ? 'Home · Sorocaba' : 'Sorocaba') : z < 22 ? 'Europe' : z < 38 ? 'Northeast · Brazil' : z < 39 ? '' : x < 30 && z < 61 ? 'São Paulo' : x >= 37 && x <= 67 && z >= 62 ? 'Barueri · hometown' : x >= 30 && x < 67 && z < 62 ? 'Seeds' : x >= 67 ? 'Rio de Janeiro' : '';
 
 /* ---------- câmera: de cima, na diagonal, seguindo o bonequinho ---------- */
 const cam = { zoom: 19, el: 51 * Math.PI / 180, az: 9 * Math.PI / 180, tx: barueri.focus.x, tz: barueri.focus.z, blend: 0 };
@@ -199,7 +201,7 @@ function step(dt) {
   storage.update(dt, t);
   hq.update(dt, t);
   rio.update(dt, t);
-  islands.update(dt, t);
+  islands.update(dt, t); soro.update(dt, t);
   // tempo: fecha quando chove no Cristo
   sun.intensity = SUN - rio.rain * 2.4; hemi.intensity = HEMI - rio.rain * .35;
   scene.background.copy(skyClear).lerp(skyRain, rio.rain); scene.fog.color.copy(scene.background);
@@ -210,7 +212,9 @@ function step(dt) {
 
   // antes do start a câmera passeia em volta de Barueri; depois desce até o bonequinho
   cam.blend = damp(cam.blend, started ? 1 : 0, 2.2, dt);
-  cam.tx = damp(cam.tx, player.x, 5, dt); cam.tz = damp(cam.tz, player.z - .6, 5, dt);
+  // dentro do apartamento a câmera fica mais no meio da planta, para ver a casa toda
+  const inApt = soro.inside, ftx = inApt ? lerp(player.x, 11.5, .55) : player.x, ftz = inApt ? lerp(player.z, 94.6, .45) : player.z - .6;
+  cam.tx = damp(cam.tx, ftx, 5, dt); cam.tz = damp(cam.tz, ftz, 5, dt);
   const az = lerp(Math.sin(t * .15) * .9, cam.az, cam.blend), zoom = lerp(27, cam.zoom, cam.blend) * portraitK, el = lerp(.72, cam.el, cam.blend);
   look.set(lerp(barueri.focus.x, cam.tx, cam.blend), .5, lerp(barueri.focus.z, cam.tz, cam.blend));
   off.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(zoom);
@@ -225,4 +229,4 @@ function step(dt) {
 }
 frame();
 
-if (import.meta.env.DEV) window.__world = { player, cam, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, music, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
+if (import.meta.env.DEV) window.__world = { player, cam, soro, begin, scene, camera, barueri, saopaulo, storage, hq, rio, islands, ui, music, run(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); } };
