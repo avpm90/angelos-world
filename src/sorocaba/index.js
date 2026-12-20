@@ -322,14 +322,16 @@ export function setupSorocaba({ scene, ui, player, girl }) {
         }
       }
       // ninguém se teletransporta em casa: se a Tata estiver longe de onde devia estar, ela vai andando pelo apartamento
-      if (inside() && withTata() && !(TW && TW.walk)) {
+      if (inside() && withTata() && !(TW && TW.walk) && girl.npc.x > AX0 && girl.npc.x < AX1 && girl.npc.z > AZ0 && girl.npc.z < AZ1) {
         const L = player.lying, M = L && L.tata;
         const goal = L ? { x: M ? M.x : (L.mx ?? L.x + 1.15), z: M ? M.z : (L.mz ?? L.z) } : { x: player.x, z: player.z };
         const far = dist(girl.npc, goal.x, goal.z);
         // o destino mudou (ele foi para outro lugar)? refaz o caminho
         if (girl.walk && girl.walkGoal && Math.hypot(girl.walkGoal.x - goal.x, girl.walkGoal.z - goal.z) > .8) girl.walk = null;
-        if (!girl.walk && far > (L ? .7 : 1.6)) { const p = aptPath(girl.npc.x, girl.npc.z, goal.x, goal.z); if (p && p.length) { girl.walkPath = p; girl.walk = { ...p.shift() }; girl.walkGoal = goal; } }
-        if (girl.walk && dist(girl.npc, girl.walk.x, girl.walk.z) < .06) { const nx = girl.walkPath.shift(); if (nx) girl.walk = { ...nx }; else girl.walk = null; }
+        const done = girl.arrived && Math.hypot(girl.arrived.x - goal.x, girl.arrived.z - goal.z) < .3;   /* já chegou perto desse lugar: agora só senta/deita */
+        if (!done) girl.arrived = null;
+        if (!girl.walk && !done && far > (L ? .7 : 1.6)) { const p = aptPath(girl.npc.x, girl.npc.z, goal.x, goal.z); if (p && p.length) { girl.walkPath = p; girl.walk = { ...p.shift() }; girl.walkGoal = goal; } }
+        if (girl.walk && dist(girl.npc, girl.walk.x, girl.walk.z) < .06) { const nx = girl.walkPath.shift(); if (nx) girl.walk = { ...nx }; else { girl.walk = null; girl.arrived = girl.walkGoal; } }
         if (girl.walk && !L && dist(girl.npc, player.x, player.z) < .9) girl.walk = null;   // alcançou o Angelo: volta a dar a mão
       } else if (girl.walk) girl.walk = null;
       // na cama os dois tiram o tênis

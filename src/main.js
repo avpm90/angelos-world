@@ -51,6 +51,7 @@ sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = TOUCH
 scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(-24, 22, 15);
 const dayNight = setupDayNight(scene);   // ciclo de dia e noite (postes acendem à noite)
+const SUN_DAY_COLOR = new THREE.Color('#ffd6bd'), HEMI_DAY_COLOR = new THREE.Color('#dce8ff'); let indoorK = 0;
 
 const terrain = buildTerrain(scene);
 buildStreet(scene);
@@ -213,8 +214,11 @@ function step(dt) {
   hints && hints.update(dt, t);
   // tempo: fecha quando chove no Cristo
   dayNight.update(dt, skyClear);
-  sun.intensity = (SUN - rio.rain * 2.4) * (1 - dayNight.night * .72); hemi.intensity = (HEMI - rio.rain * .35) * (1 - dayNight.night * .5);
-  sun.color.copy(dayNight.sunColor); hemi.color.copy(dayNight.hemiColor);
+  // dentro do apartamento e da Casa Batlló a luz está acesa: lá dentro continua claro mesmo de noite
+  indoorK = damp(indoorK, soro.inside || (islands.bat && islands.bat.inside) ? 1 : 0, 6, dt);
+  const nightK = dayNight.night * (1 - indoorK);
+  sun.intensity = (SUN - rio.rain * 2.4) * (1 - nightK * .72); hemi.intensity = (HEMI - rio.rain * .35) * (1 - nightK * .5);
+  sun.color.copy(dayNight.sunColor).lerp(SUN_DAY_COLOR, indoorK); hemi.color.copy(dayNight.hemiColor).lerp(HEMI_DAY_COLOR, indoorK);
   scene.background.copy(dayNight.sky).lerp(skyRain, rio.rain * (1 - dayNight.night)); scene.fog.color.copy(scene.background);
   const rg = regionOf(player.x, player.z); if (regionEl.textContent !== rg) regionEl.textContent = rg;
   music.setTrack(rg === 'Rio de Janeiro' && !player.riding ? 'samba' : 'main');   // no Rio toca um sambinha
