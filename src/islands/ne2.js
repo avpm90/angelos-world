@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { box, at, mat } from '../util.js';
 import { addObstacle } from '../world/map.js';
 import { sfx } from '../audio/audio.js';
-import { palm } from '../rio/index.js';
+import { palm, umbrella } from '../rio/index.js';
 
 const cyl = (rt, rb, h, color, seg = 12, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, o)); m.castShadow = true; m.receiveShadow = true; return m; };
 const ball = (r, color, o) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, o)); m.castShadow = true; return m; };
@@ -77,6 +77,7 @@ export function setupNE2({ scene, ui, player }) {
   const cr = crab(); at(cr.g, 15.5, 0, 33.4, g); cr.g.rotation.y = -.15; addObstacle(15.5, 33.4, 1.15);
   const ar = arches(); at(ar, 8.6, 0, 33.6, g); for (let i = 0; i < 5; i++) addObstacle(8.6 + i * 1.3, 33.6, .5);
   for (const [x, z, s] of [[7.2, 32.6, .9], [19.2, 33.9, 1.05], [12.2, 34.4, .85], [23.5, 33.6, 1]]) palm(g, x, z, s);
+  g.add(umbrella(21.6, 33.2, '#ffd95a')); at(box(.7, .02, 1.3, '#e45d8f', .01), 22.5, .01, 33.6, g);   // guarda-sol e canga na praia de Atalaia
   ui.label('Aracaju · Orla de Atalaia', new THREE.Vector3(13.5, 3.2, 33), { range: 11 });
   /* Porto de Galinhas */
   const ck = chicken(); at(ck.g, 82, 0, 32.9, g); ck.g.rotation.y = -.35; addObstacle(82, 32.9, .6);
@@ -94,13 +95,29 @@ export function setupNE2({ scene, ui, player }) {
   for (const [x, z, s] of [[79.8, 34.2, 1], [90.6, 31.3, .95], [80.6, 31.4, .85]]) palm(g, x, z, s);
   ui.label('Porto de Galinhas', new THREE.Vector3(84.5, 3.0, 33), { range: 11 });
 
+  /* pé na água: um cantinho na beira do mar em cada praia. Chegou nele, os dois ficam de roupa de banho com o pé na água */
+  const WADES = [{ x: 25.5, name: 'Aracaju' }, { x: 32.0, name: 'Maragogi' }, { x: 58.0, name: 'Carneiros' }, { x: 81.3, name: 'Porto de Galinhas' }].map(w => {
+    const z = 34.55, grp = new THREE.Group();
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(.95, 24), mat('#56b8e8', { roughness: .2, transparent: true, opacity: .9 })); pool.rotation.x = -Math.PI / 2; pool.position.set(.3, .015, .15); grp.add(pool);
+    const foam = new THREE.Mesh(new THREE.RingGeometry(.9, 1.02, 28), mat('#ffffff', { transparent: true, opacity: .85 })); foam.rotation.x = -Math.PI / 2; foam.position.set(.3, .02, .15); grp.add(foam);
+    at(grp, w.x, 0, z, g);
+    ui.label('Feet in the water', new THREE.Vector3(w.x + .3, 1.6, z), { range: 7 });
+    return { ...w, z, grp, foam, armed: true };
+  });
   let clack = 0, crow = 0;
   return {
     targets: [
+      ...WADES.map(w => ({ group: w.grp, to: { x: w.x, z: w.z } })),
       { group: cr.g, to: { x: 15.5, z: 31.5 }, onClick: () => { if (clack <= 0) { clack = 1.4; sfx.snip(); } } },
       { group: ck.g, to: { x: 82, z: 31.5 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.crow(); } } },
     ],
     update(dt, t) {
+      for (const w of WADES) {
+        const d = Math.hypot(player.x - w.x, player.z - w.z);
+        if (d > 1.6) w.armed = true;
+        if (w.armed && !player.lying && d < .45 && player.enabled && !player.riding) { w.armed = false; player.path = null; sfx.pop(); player.lying = { x: w.x, z: w.z, mx: w.x + .62, mz: w.z, heading: 0, tilt: 0, lift: -.13, ready: false }; }
+        w.foam.scale.setScalar(1 + Math.sin(t * 2 + w.x) * .06);
+      }
       // garras abrem e fecham devagar sempre; clicou, fazem "snip snip" rápido
       if (clack > 0) clack -= dt;
       cr.claws.forEach((p, i) => { p.rotation.z = (clack > 0 ? Math.abs(Math.sin(t * 14 + i)) * .7 : .15 + Math.sin(t * 1.5 + i) * .12) * (i ? 1 : -1); });
