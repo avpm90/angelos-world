@@ -173,3 +173,9 @@ body.touch #mapBtn { font-size:10px; padding:11px 12px 10px; }
 
 /* balão da dica: quebra a linha (cabe no celular) */
 .bubble.hint { white-space:normal; width:max-content; max-width:min(300px, 80vw); text-align:center; }
+
+/* botão de dica: igual aos outros do topo */
+#hintBtn { pointer-events:auto; font-family:var(--pix); font-size:9px; color:var(--ink); background:var(--cream); border:3px solid var(--ink); border-radius:8px; padding:8px 10px 7px; cursor:pointer; box-shadow:0 3px 0 rgba(29,36,51,.3); }
+#hintBtn span { font-family:system-ui, sans-serif; font-size:13px; line-height:0; vertical-align:-1px; }
+#hintBtn:active { translate:0 2px; box-shadow:0 1px 0 rgba(29,36,51,.3); }
+body.touch #hintBtn { font-size:10px; padding:11px 12px 10px; }
