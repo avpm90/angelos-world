@@ -138,11 +138,12 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
     { key: 'duomo', g: duomo(scene), name: 'Duomo · Milan', at: [143, 5.6, 6.6] },
     { key: 'rijks', g: rijks(scene), name: 'Rijksmuseum · Amsterdam', at: [155.6, 6.2, 6.0] },
     { key: 'grand', g: grandPlace(scene), name: 'Grand-Place · Brussels', at: [155.6, 8.3, 19.5] },
-    { key: 'batllo', g: batllo(scene), name: 'Casa Batlló · Barcelona', at: [171, 7.0, 6.4] },
     { key: 'bigben', g: bigben(scene), name: 'Big Ben · London', at: [181, 7.4, 18.7] },
   ];
   const e2 = setupEurope2({ scene, ui, player, girl });
-  const bat = setupBatlloInside({ scene, ui, player, girl });
+  // Casa Batlló: clicar no prédio leva até a porta e entra (o interior fica em batllo.js)
+  const batG = batllo(scene); ui.label('Casa Batlló · Barcelona', new THREE.Vector3(171, 7.4, 6.4), { range: 13 });
+  const bat = setupBatlloInside({ scene, ui, player, girl, building: batG });
   for (const m of marks) {
     ui.label(m.name, new THREE.Vector3(...m.at), { range: 13 });
     // caixa invisível em volta de cada um, para o clique pegar fácil (a torre é cheia de vãos)

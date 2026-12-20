@@ -100,7 +100,7 @@ export function setupNE2({ scene, ui, player }) {
   return {
     targets: [
       { group: cr.g, to: { x: 15.5, z: 21.5 }, onClick: () => { if (clack <= 0) { clack = 1.4; sfx.snip(); } } },
-      { group: ck.g, to: { x: 45.6, z: 17.6 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.crow(); } } },
+      { group: ck.g, to: { x: 45.6, z: 17.6 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.landmark('chicken', 'crow'); } } },
     ],
     update(dt, t) {
       // garras abrem e fecham devagar sempre; clicou, fazem "snip snip" rápido

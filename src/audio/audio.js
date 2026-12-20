@@ -24,9 +24,10 @@ export function initAudio() {
 const clips = [];
 const blades = {};
 // sons escolhidos pelo Angelo (public/sounds)
-const FILES = { colosseum: './sounds/colosseum.mp3', bigben: './sounds/big%20ben.mp3', milan: './sounds/milan.mp3' };
+const FILES = { colosseum: './sounds/colosseum.mp3', bigben: './sounds/big%20ben.mp3', milan: './sounds/milan.mp3', chicken: './sounds/chicken.mp3' };
+let duckUntil = 0;   // enquanto toca o som de um ponto turístico, a chuva fica baixinha
 function loadBlade(n) { if (blades[n] !== undefined || !ctx) return; blades[n] = null; fetch(FILES[n] || `./sounds/kenney/${n}.ogg`).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => { blades[n] = b; }).catch(() => { delete blades[n]; }); }
-export function preloadSwords() { for (const n of ['colosseum', 'bigben', 'milan', 'drawKnife1', 'knifeSlice', 'drawKnife3']) loadBlade(n); }
+export function preloadSwords() { for (const n of ['colosseum', 'bigben', 'milan', 'chicken', 'drawKnife1', 'knifeSlice', 'drawKnife3']) loadBlade(n); }
 export function clip(url, gainValue = 1, loop = false) {
   const el = new Audio(url); el.loop = loop; el.preload = 'auto';
   const c = { el, gain: null, value: gainValue, set(v, k = .2) { c.value = v; if (c.gain) c.gain.gain.setTargetAtTime(v, ctx.currentTime, k); } };
@@ -96,7 +97,7 @@ export const sfx = {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .35; g.gain.value = 0;
     s.connect(f).connect(g).connect(sfxBus); s.start();
-    return { set(k) { g.gain.setTargetAtTime(k * .22, ctx.currentTime, .15); }, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .1); s.stop(ctx.currentTime + .6); } };
+    return { set(k) { g.gain.setTargetAtTime(k * (ctx.currentTime < duckUntil ? .05 : .22), ctx.currentTime, .15); }, stop() { g.gain.setTargetAtTime(0, ctx.currentTime, .1); s.stop(ctx.currentTime + .6); } };
   },
   shutter() { if (!on()) return; const t = ctx.currentTime; noise(sfxBus, { t, d: .03, v: .3, f: 5000, q: 1 }); noise(sfxBus, { t: t + .09, d: .05, v: .25, f: 2500, q: 1 }); tone(sfxBus, { f: 1800, t, d: .02, type: 'square', v: .05 }); },
   // espadas (Coliseu): sons de lâmina do pacote RPG Audio do Kenney (CC0, public/sounds/kenney); sem eles, o som feito em código
@@ -119,7 +120,7 @@ export const sfx = {
     for (const [fq, k, d] of n) { tone(sfxBus, { f: fq, t: t + k, d, type: 'triangle', v: .13, a: .05, vib: 6 }); tone(sfxBus, { f: fq / 2, t: t + k, d, type: 'sine', v: .05, a: .05 }); }
   },
   // som de um ponto turístico (arquivo do Angelo); sem o arquivo, o sino feito em código
-  landmark(n) { if (!on()) return; if (blades[n]) { const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = blades[n]; g.gain.value = .9; b.connect(g).connect(sfxBus); b.start(); return; } loadBlade(n); sfx.bell(); },
+  landmark(n, fallback = 'bell') { if (!on()) return; if (blades[n]) { const b = ctx.createBufferSource(), g = ctx.createGain(); b.buffer = blades[n]; g.gain.value = 1.6; b.connect(g).connect(sfxBus); b.start(); duckUntil = ctx.currentTime + blades[n].duration; return; } loadBlade(n); sfx[fallback](); },
   // sino do Duomo
   bell() { if (!on()) return; const t = ctx.currentTime; for (const k of [0, .9]) for (const [fq, v] of [[196, .16], [392, .07], [588, .04], [988, .02]]) tone(sfxBus, { f: fq, t: t + k, d: 1.6, type: 'sine', v, a: .003 }); },
   // caranguejo: snip snip

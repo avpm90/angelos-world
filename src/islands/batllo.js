@@ -101,7 +101,7 @@ export function batlloOutside(scene) {
 const X0 = 148, Z0 = 41, X1 = 180, Z1 = 59;
 export const BATLLO_BOUNDS = { X0, Z0, X1, Z1 };
 
-export function setupBatlloInside({ scene, ui, player, girl }) {
+export function setupBatlloInside({ scene, ui, player, girl, building }) {
   const g = new THREE.Group(); scene.add(g);
   const segs = [], rects = [], circles = [];
   const floor = (x0, z0, x1, z1, mtl) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .03, z1 - z0), mtl); m.position.set((x0 + x1) / 2, .085, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); return m; };
@@ -302,6 +302,7 @@ export function setupBatlloInside({ scene, ui, player, girl }) {
     get inside() { return inside(); }, findPath, bounds: { X0, Z0, X1, Z1 },
     targets: [
       { group: outDoor, to: OUT_DOOR, onClick: () => { want = 'in'; } },
+      ...(building ? [{ group: building, to: OUT_DOOR, onClick: () => { want = 'in'; } }] : []),
       { group: door, to: EXIT_TO, onClick: () => { want = 'out'; } },
     ],
     update(dt, t) {
