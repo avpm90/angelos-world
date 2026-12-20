@@ -192,8 +192,8 @@ export function setupRio({ scene, ui, player, girl }) {
   const christ = {
     get rain() { return rain; },
     update(dt, t) {
-      const at_ = player.z < 45.4 && player.x > 75.5 && player.x < 80.5 && !player.riding;
-      const keep = player.z < 48.5 && player.x > 75.5 && player.x < 80.5;
+      const at_ = player.z > 39 && player.z < 45.4 && player.x > 75.5 && player.x < 80.5 && !player.riding;   // só no morro do Cristo (não na ilha do Nordeste)
+      const keep = player.z > 39 && player.z < 48.5 && player.x > 75.5 && player.x < 80.5;
       christ.on = at_ || (christ.on && keep);
       // em Londres sempre chove: perto do palácio também (só lá e no Cristo)
       const london = player.z < 14.5 && player.x > 77.3 && !player.riding;   // chuva só na Inglaterra (fim da ilha)
