@@ -16,7 +16,7 @@ const STORY = [
     text: 'After the hard lessons of my own business, a new dream: helping other people make their businesses grow.' },
   { n: 6, at: [46.5, 45], place: 'Seeds Educação', title: 'COO · 2025–today',
     text: 'Where I found where I belong. I love what I do, and I love being part of a project that can improve so many lives.' },
-  { n: 7, at: [48, 31], place: 'Northeast · Brazil', title: 'Beaches',
+  { n: 7, at: [30, 30], place: 'Northeast · Brazil', title: 'Beaches',
     text: 'The beaches of the Brazilian Northeast: Aracaju, my favorite city in the world, and Porto de Galinhas, where I go back every year. Sun, warm sea and my favorite way to recharge.' },
   { n: 8, at: [48, 9], place: 'Europe', title: 'Traveling',
     text: 'Traveling is one of my favorite hobbies. Rome, Milan, Venice, Paris, Barcelona, London, Amsterdam and Brussels, so far.' },

@@ -111,7 +111,7 @@ export const ISLAND_PLACES = SKIP;
 
 export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  const euAir = miniAirport(scene, 14, 3, 6, 5, 'AIRPORT'), neAir = miniAirport(scene, 20, 24, 6, 4, 'AIRPORT');
+  const euAir = miniAirport(scene, 14, 3, 6, 5, 'AIRPORT'), neAir = miniAirport(scene, 7, 24, 6, 4, 'AIRPORT');
   // portas dos fundos/lado e caminho calçado até o avião (ninguém anda na grama)
   const extra = new THREE.Group(); scene.add(extra);
 
@@ -228,10 +228,10 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   /* ================= Nordeste ================= */
   const ne = new THREE.Group(); scene.add(ne);
   // embaixo da rua: Maragogi; em cima: Praia dos Carneiros (Aracaju e Porto de Galinhas ficam em ne2.js)
-  for (const [x, z, s] of [[30, 31.7, 1], [33.2, 32.4, .9], [48.5, 32.2, 1.05], [47.6, 27.8, .95], [57.8, 27.6, 1], [49.2, 24.6, .9]]) palm(ne, x, z, s);
-  for (const [x, z, c] of [[43, 31.8, '#4b9fd5'], [50.2, 26.4, '#e45d8f']]) ne.add(umbrella(x, z, c));
+  for (const [x, z, s] of [[30, 31.7, 1], [33.2, 32.4, .9], [48.5, 32.2, 1.05], [34.6, 27.8, .95], [44.8, 27.6, 1], [36.2, 24.6, .9]]) palm(ne, x, z, s);
+  for (const [x, z, c] of [[43, 31.8, '#4b9fd5'], [37.2, 26.4, '#e45d8f']]) ne.add(umbrella(x, z, c));
   // espreguiçadeiras: um par em Maragogi e um par na Praia dos Carneiros
-  const loungers = [{ x: 35.4, z: 32.4 }, { x: 54.6, z: 25.6 }].map(L => {
+  const loungers = [{ x: 35.4, z: 32.4 }, { x: 41.6, z: 25.6 }].map(L => {
     const pair = new THREE.Group();
     for (const dx of [0, 1.15]) {
       const ch = new THREE.Group();
@@ -251,20 +251,20 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   const gab = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.74, bevelEnabled: false }), mat('#fbfaf5')); gab.position.set(0, 1.3, -.87); gab.castShadow = true; chapel.add(gab);
   for (const s of [1, -1]) { const r = at(box(1.0, .07, 1.9, '#c9715a', .02), s * .42, 1.68, 0, chapel); r.rotation.z = -s * .72; }
   at(box(.4, .75, .08, '#3b82c4', .15), 0, .38, .86, chapel); at(box(.5, 1.0, .5, '#fbfaf5', .06), 0, 2.2, .5, chapel); at(box(.2, .26, .52, '#3b82c4', .08), 0, 2.3, .5, chapel);
-  at(chapel, 52, 0, 26); ne.add(chapel); for (const tx of [51, 52]) for (const ty of [25, 26]) blockTile(tx, ty);
+  at(chapel, 39, 0, 26); ne.add(chapel); for (const tx of [38, 39]) for (const ty of [25, 26]) blockTile(tx, ty);
   // jangada passeando no mar
   const boat = new THREE.Group(); at(box(.6, .16, 1.6, '#c99a62', .07), 0, .05, 0, boat); at(cyl(.03, .03, 1.5, '#7a5233', 6), 0, .8, .1, boat);
   const sail = new THREE.Shape(); sail.moveTo(0, 0); sail.lineTo(0, 1.3); sail.lineTo(.95, 0); sail.closePath();
   const sm = new THREE.Mesh(new THREE.ShapeGeometry(sail), mat('#ffffff', { side: THREE.DoubleSide })); sm.position.set(.03, .22, .1); sm.rotation.y = -Math.PI / 2; boat.add(sm); scene.add(boat);
   ui.label('Maragogi', new THREE.Vector3(41, 2, 33.5), { range: 10 });
   const ne2 = setupNE2({ scene, ui, player });
-  ui.label('Praia dos Carneiros', new THREE.Vector3(52, 3.4, 26), { range: 10 });
+  ui.label('Praia dos Carneiros', new THREE.Vector3(39, 3.4, 26), { range: 10 });
 
   let burn = 0;
   const beach = {
     in: () => player.z > 21 && player.z < 37, loungers,
     update(dt, t) {
-      boat.position.set(52 + Math.sin(t * .12) * 14, -.32 + Math.sin(t * 1.5) * .04, 38.3 + Math.cos(t * .2) * .4); boat.rotation.z = Math.sin(t * 1.5) * .05; boat.rotation.y = Math.cos(t * .12) > 0 ? Math.PI / 2 : -Math.PI / 2;
+      boat.position.set(30 + Math.sin(t * .12) * 20, -.32 + Math.sin(t * 1.5) * .04, 38.3 + Math.cos(t * .2) * .4); boat.rotation.z = Math.sin(t * 1.5) * .05; boat.rotation.y = Math.cos(t * .12) > 0 ? Math.PI / 2 : -Math.PI / 2;
       // chegou do lado da espreguiçadeira: deita na hora (a Tata deita na outra)
       for (const L of loungers) {
         const d = dist(player, L.spot);
@@ -284,7 +284,7 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   const PORTS = {
     sp: { name: 'São Paulo', door: { x: 9, z: 49.6 }, inn: { x: 9, z: 48.9 }, back: { x: 14.0, z: 46.4 }, board: { x: 15.4, z: 45.6 }, patch: [16.8, 45.4], r0: [16.8, 42], dir: [-1, 0], len: 11 },
     eu: { name: 'Europe', door: { x: 17, z: 8.5 }, inn: { x: 17, z: 7.8 }, back: { x: 20.0, z: 5.9 }, board: { x: 21.7, z: 5.9 }, patch: [23.2, 5.9], r0: [23.2, 3.4], dir: [1, 0], len: 10, strip: true },
-    ne: { name: 'Northeast', door: { x: 23, z: 28.5 }, inn: { x: 23, z: 27.8 }, back: { x: 26.0, z: 26.6 }, board: { x: 27.7, z: 26.9 }, patch: [29.2, 26.9], r0: [29.2, 24.8], dir: [1, 0], len: 11, strip: true },
+    ne: { name: 'Northeast', door: { x: 10, z: 28.5 }, inn: { x: 10, z: 27.8 }, back: { x: 13.0, z: 26.6 }, board: { x: 14.7, z: 26.9 }, patch: [16.2, 26.9], r0: [16.2, 24.8], dir: [1, 0], len: 11, strip: true },
   };
   const PARK_ROT = Math.PI;   // estacionado de nariz para a pista (norte)
   for (const p of Object.values(PORTS)) {
@@ -391,7 +391,8 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
       flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); ne2.update(dt, t); beach.update(dt, t);
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
       const inWater = tile(Math.floor(player.x), Math.floor(player.z)) === 'shallow';   // na água rasa: roupa de banho
-      const look = (player.lying && beach.in()) || (inWater && !player.riding) ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
+      // no Nordeste: roupa de banho o tempo todo; ao entrar no aeroporto para voar, volta a roupa normal
+      void inWater; const look = beach.in() && !player.riding && (fs === 'idle' || fs === 'menu') ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
       if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }
     },
   };
