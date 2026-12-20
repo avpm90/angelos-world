@@ -144,6 +144,7 @@ export function setupSorocaba({ scene, ui, player, girl }) {
   ui.label('Sorocaba · home', new THREE.Vector3(60.5, 7.4, 87), { range: 14 });
   const TOWER_DOOR = { x: 60.5, z: 90.6 }, IN_DOOR = { x: (X(155) + X(218)) / 2, z: 100.2 };
   const inside = () => player.x < 25 && player.z > 82;
+  ui.label('Exit · back to the street', new THREE.Vector3(IN_DOOR.x, 1.4, 100.75), { range: 9 });
 
   /* ---------- tela escura para entrar e sair ---------- */
   const fade = document.createElement('div'); fade.id = 'fade'; document.body.append(fade);

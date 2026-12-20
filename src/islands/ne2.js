@@ -79,52 +79,37 @@ export function setupNE2({ scene, ui, player }) {
   for (const [x, z, s] of [[7.2, 32.6, .9], [19.2, 33.9, 1.05], [12.2, 34.4, .85], [23.5, 33.6, 1]]) palm(g, x, z, s);
   g.add(umbrella(21.6, 33.2, '#ffd95a')); at(box(.7, .02, 1.3, '#e45d8f', .01), 22.5, .01, 33.6, g);   // guarda-sol e canga na praia de Atalaia
   ui.label('Aracaju · Orla de Atalaia', new THREE.Vector3(13.5, 3.2, 33), { range: 11 });
-  /* Porto de Galinhas */
-  const ck = chicken(); at(ck.g, 82, 0, 32.9, g); ck.g.rotation.y = -.35; addObstacle(82, 32.9, .6);
+  /* Porto de Galinhas (lado de cima da rua) */
+  const ck = chicken(); at(ck.g, 61.6, 0, 26.4, g); ck.g.rotation.y = -.35; addObstacle(61.6, 26.4, .6);
   const j1 = jangada('#e23d2e', '#ffd95a'), j2 = jangada('#3b82c4', '#ffffff'), j3 = jangada('#ffd95a', '#4bb35a');
-  at(j1, 84.6, 0, 33.6, g); j1.rotation.y = Math.PI / 2 + .25; addObstacle(84.6, 33.6, .8);
-  at(j2, 88.3, -.28, 36.4, g); j2.rotation.y = Math.PI / 2 - .2;
-  at(j3, 91.6, -.28, 35.8, g); j3.rotation.y = Math.PI / 2 + .35;
+  at(j1, 64.6, 0, 25.4, g); j1.rotation.y = Math.PI / 2 + .25; addObstacle(64.6, 25.4, .8);
+  at(j2, 60.4, -.28, 20.6, g); j2.rotation.y = Math.PI / 2 - .2;
+  at(j3, 66.2, -.28, 20.9, g); j3.rotation.y = Math.PI / 2 + .35;
   // recife em volta das piscinas naturais e peixinhos nadando dentro
   // pedrinhas do recife na borda das piscinas
-  for (const [x, z, r] of [[85.8, 33.1, .22], [86.6, 32.9, .18], [87.4, 33.05, .24], [88.2, 33.4, .2], [85.9, 34.2, .16], [88.25, 34.5, .22], [88.8, 31.9, .2], [89.6, 31.8, .17], [90.4, 31.9, .22], [91.1, 32.6, .18], [88.9, 33.3, .16], [91.0, 33.6, .2]]) { const rk = at(ball(r, '#9c8a6e', { roughness: .95 }), x, .02, z, g); rk.scale.set(1.3, .45, 1.1); }
-  const fish = [[87, 34.2, '#ffd95a'], [86.7, 34.6, '#3b82c4'], [89.9, 33.0, '#ff7a3d'], [90.2, 32.6, '#e45d8f']].map(([x, z, c], i) => {
+  // piscinas naturais: pedrinhas do recife na água rasa, com peixinhos dentro
+  for (const [x, z, r] of [[62.2, 22.4, .22], [63.0, 22.2, .18], [63.8, 22.3, .24], [64.4, 22.8, .2], [62.0, 23.5, .16], [64.5, 23.6, .22], [65.6, 22.3, .2], [66.4, 22.2, .17], [67.0, 22.7, .22], [65.4, 23.4, .18], [66.9, 23.6, .2]]) { const rk = at(ball(r, '#9c8a6e', { roughness: .95 }), x, -.2, z, g); rk.scale.set(1.3, .5, 1.1); }
+  const fish = [[63.2, 22.9, '#ffd95a'], [63.6, 23.1, '#3b82c4'], [66.1, 22.9, '#ff7a3d'], [66.0, 23.2, '#e45d8f']].map(([x, z, c], i) => {
     const f = new THREE.Group(); at(box(.16, .06, .08, c), 0, 0, 0, f); const tail = at(box(.06, .06, .1, c), -.1, 0, 0, f); tail.rotation.y = .6;
-    at(f, x, -.34, z, g); return { f, x, z, ph: i * 1.7 };
+    at(f, x, -.22, z, g); return { f, x, z, ph: i * 1.7 };
   });
-  for (const [x, z, s] of [[79.8, 34.2, 1], [90.6, 31.3, .95], [80.6, 31.4, .85]]) palm(g, x, z, s);
-  ui.label('Porto de Galinhas', new THREE.Vector3(84.5, 3.0, 33), { range: 11 });
+  for (const [x, z, s] of [[59.6, 27.6, 1], [66.6, 27.4, .95], [60.2, 24.5, .85]]) palm(g, x, z, s);
+  ui.label('Porto de Galinhas', new THREE.Vector3(63.5, 3.0, 26), { range: 11 });
 
-  /* pé na água: um cantinho na beira do mar em cada praia. Chegou nele, os dois ficam de roupa de banho com o pé na água */
-  const WADES = [{ x: 25.5, name: 'Aracaju' }, { x: 32.0, name: 'Maragogi' }, { x: 58.0, name: 'Carneiros' }, { x: 81.3, name: 'Porto de Galinhas' }].map(w => {
-    const z = 34.55, grp = new THREE.Group();
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(.95, 24), mat('#56b8e8', { roughness: .2, transparent: true, opacity: .9 })); pool.rotation.x = -Math.PI / 2; pool.position.set(.3, .015, .15); grp.add(pool);
-    const foam = new THREE.Mesh(new THREE.RingGeometry(.9, 1.02, 28), mat('#ffffff', { transparent: true, opacity: .85 })); foam.rotation.x = -Math.PI / 2; foam.position.set(.3, .02, .15); grp.add(foam);
-    at(grp, w.x, 0, z, g);
-    ui.label('Feet in the water', new THREE.Vector3(w.x + .3, 1.6, z), { range: 7 });
-    return { ...w, z, grp, foam, armed: true };
-  });
   let clack = 0, crow = 0;
   return {
     targets: [
-      ...WADES.map(w => ({ group: w.grp, to: { x: w.x, z: w.z } })),
       { group: cr.g, to: { x: 15.5, z: 31.5 }, onClick: () => { if (clack <= 0) { clack = 1.4; sfx.snip(); } } },
-      { group: ck.g, to: { x: 82, z: 31.5 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.crow(); } } },
+      { group: ck.g, to: { x: 61.6, z: 27.6 }, onClick: () => { if (crow <= 0) { crow = 1.6; sfx.crow(); } } },
     ],
     update(dt, t) {
-      for (const w of WADES) {
-        const d = Math.hypot(player.x - w.x, player.z - w.z);
-        if (d > 1.6) w.armed = true;
-        if (w.armed && !player.lying && d < .45 && player.enabled && !player.riding) { w.armed = false; player.path = null; sfx.pop(); player.lying = { x: w.x, z: w.z, mx: w.x + .62, mz: w.z, heading: 0, tilt: 0, lift: -.13, ready: false }; }
-        w.foam.scale.setScalar(1 + Math.sin(t * 2 + w.x) * .06);
-      }
       // garras abrem e fecham devagar sempre; clicou, fazem "snip snip" rápido
       if (clack > 0) clack -= dt;
       cr.claws.forEach((p, i) => { p.rotation.z = (clack > 0 ? Math.abs(Math.sin(t * 14 + i)) * .7 : .15 + Math.sin(t * 1.5 + i) * .12) * (i ? 1 : -1); });
       // galinha: cocoricó com o pescoço esticando
       if (crow > 0) { crow -= dt; ck.b.position.y = Math.abs(Math.sin(crow * 9)) * .12; ck.b.rotation.x = -Math.sin(crow * 4) * .15; } else { ck.b.position.y = 0; ck.b.rotation.x = 0; }
       for (const j of [j2, j3]) { j.position.y = -.28 + Math.sin(t * 1.4 + j.position.x) * .04; j.rotation.z = Math.sin(t * 1.4 + j.position.x) * .05; }
-      for (const f of fish) { const a = t * .9 + f.ph; f.f.position.set(f.x + Math.cos(a) * .28, -.34, f.z + Math.sin(a) * .2); f.f.rotation.y = -a; }
+      for (const f of fish) { const a = t * .9 + f.ph; f.f.position.set(f.x + Math.cos(a) * .28, -.22, f.z + Math.sin(a) * .2); f.f.rotation.y = -a; }
     },
   };
 }

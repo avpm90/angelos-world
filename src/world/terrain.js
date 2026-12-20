@@ -8,7 +8,7 @@ const FOREST = './models/forest/';
 
 const BASE = {
   grass: '#8fc96b', trees: '#74b05a', road: '#858b96', runway: '#5f636c',
-  side: '#e6dbc4', sand: '#f3d98f', hill: '#62a257',
+  side: '#e6dbc4', sand: '#f3d98f', shallow: '#e9cf92', hill: '#62a257',
 };
 
 // altura dos morros: quanto mais para dentro do morro, mais alto (em degraus)
@@ -57,6 +57,14 @@ export function buildTerrain(scene) {
   });
   tiles.instanceColor.needsUpdate = true;
   scene.add(tiles);
+
+  /* ---- água rasinha por cima da areia molhada (dá para andar: fica no tornozelo) ---- */
+  const shal = land.filter(([, , t]) => t === 'shallow');
+  if (shal.length) {
+    const sw = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.002, 1.002).rotateX(-Math.PI / 2), mat('#33cfd6', { roughness: .15, transparent: true, opacity: .6 }), shal.length);
+    shal.forEach(([x, y], i) => { m4.compose(p.set(x + .5, -0.16, y + .5), q, s.set(1, 1, 1)); sw.setMatrixAt(i, m4); });
+    sw.receiveShadow = true; scene.add(sw);
+  }
 
   /* ---- barranco de terra na beira d'água (cara de maquete) ---- */
   const dirt = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#b98a5e', { roughness: 1 }), earth.length);

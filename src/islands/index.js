@@ -2,7 +2,7 @@
 // Ver roteiro-animacoes.md.
 import * as THREE from 'three';
 import { box, at, mat, sign, clamp } from '../util.js';
-import { blockTile, addObstacle } from '../world/map.js';
+import { blockTile, addObstacle, tile } from '../world/map.js';
 import { palm, umbrella } from '../rio/index.js';
 import { sfx, clip } from '../audio/audio.js';
 import { loadModel } from '../world/models.js';
@@ -227,10 +227,11 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
 
   /* ================= Nordeste ================= */
   const ne = new THREE.Group(); scene.add(ne);
-  for (const [x, z, s] of [[30, 30.7, 1], [33.2, 31.4, .9], [49.5, 31.2, 1.05], [52.5, 30.8, .95], [57, 31.3, 1], [69.5, 30.9, .9], [74, 31.4, 1], [77.2, 31, .95]]) palm(ne, x, z, s);
-  for (const [x, z, c] of [[43, 31.8, '#4b9fd5'], [56, 33.2, '#e45d8f'], [72, 32.4, '#ff7a59']]) ne.add(umbrella(x, z, c));
+  // embaixo da rua: Maragogi; em cima: Praia dos Carneiros (Aracaju e Porto de Galinhas ficam em ne2.js)
+  for (const [x, z, s] of [[30, 31.7, 1], [33.2, 32.4, .9], [48.5, 32.2, 1.05], [47.6, 27.8, .95], [57.8, 27.6, 1], [49.2, 24.6, .9]]) palm(ne, x, z, s);
+  for (const [x, z, c] of [[43, 31.8, '#4b9fd5'], [50.2, 26.4, '#e45d8f']]) ne.add(umbrella(x, z, c));
   // espreguiçadeiras: um par em Maragogi e um par na Praia dos Carneiros
-  const loungers = [{ x: 35.4, z: 32.4 }, { x: 65.2, z: 32.9 }].map(L => {
+  const loungers = [{ x: 35.4, z: 32.4 }, { x: 54.6, z: 25.6 }].map(L => {
     const pair = new THREE.Group();
     for (const dx of [0, 1.15]) {
       const ch = new THREE.Group();
@@ -250,20 +251,20 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
   const gab = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 1.74, bevelEnabled: false }), mat('#fbfaf5')); gab.position.set(0, 1.3, -.87); gab.castShadow = true; chapel.add(gab);
   for (const s of [1, -1]) { const r = at(box(1.0, .07, 1.9, '#c9715a', .02), s * .42, 1.68, 0, chapel); r.rotation.z = -s * .72; }
   at(box(.4, .75, .08, '#3b82c4', .15), 0, .38, .86, chapel); at(box(.5, 1.0, .5, '#fbfaf5', .06), 0, 2.2, .5, chapel); at(box(.2, .26, .52, '#3b82c4', .08), 0, 2.3, .5, chapel);
-  at(chapel, 61, 0, 32); ne.add(chapel); for (const tx of [60, 61]) for (const ty of [31, 32]) blockTile(tx, ty);
+  at(chapel, 52, 0, 26); ne.add(chapel); for (const tx of [51, 52]) for (const ty of [25, 26]) blockTile(tx, ty);
   // jangada passeando no mar
   const boat = new THREE.Group(); at(box(.6, .16, 1.6, '#c99a62', .07), 0, .05, 0, boat); at(cyl(.03, .03, 1.5, '#7a5233', 6), 0, .8, .1, boat);
   const sail = new THREE.Shape(); sail.moveTo(0, 0); sail.lineTo(0, 1.3); sail.lineTo(.95, 0); sail.closePath();
   const sm = new THREE.Mesh(new THREE.ShapeGeometry(sail), mat('#ffffff', { side: THREE.DoubleSide })); sm.position.set(.03, .22, .1); sm.rotation.y = -Math.PI / 2; boat.add(sm); scene.add(boat);
   ui.label('Maragogi', new THREE.Vector3(41, 2, 33.5), { range: 10 });
   const ne2 = setupNE2({ scene, ui, player });
-  ui.label('Praia dos Carneiros', new THREE.Vector3(61, 3.4, 32), { range: 10 });
+  ui.label('Praia dos Carneiros', new THREE.Vector3(52, 3.4, 26), { range: 10 });
 
   let burn = 0;
   const beach = {
     in: () => player.z > 21 && player.z < 37, loungers,
     update(dt, t) {
-      boat.position.set(52 + Math.sin(t * .12) * 14, -.32 + Math.sin(t * 1.5) * .04, 36.6 + Math.cos(t * .2) * .5); boat.rotation.z = Math.sin(t * 1.5) * .05; boat.rotation.y = Math.cos(t * .12) > 0 ? Math.PI / 2 : -Math.PI / 2;
+      boat.position.set(52 + Math.sin(t * .12) * 14, -.32 + Math.sin(t * 1.5) * .04, 38.3 + Math.cos(t * .2) * .4); boat.rotation.z = Math.sin(t * 1.5) * .05; boat.rotation.y = Math.cos(t * .12) > 0 ? Math.PI / 2 : -Math.PI / 2;
       // chegou do lado da espreguiçadeira: deita na hora (a Tata deita na outra)
       for (const L of loungers) {
         const d = dist(player, L.spot);
@@ -389,7 +390,8 @@ export function setupIslands({ scene, ui, player, plane, tata, girl }) {
     update(dt, t) {
       flight.update(dt, t); europe.update(dt, t); e2.update(dt, t); ne2.update(dt, t); beach.update(dt, t);
       // roupa: de banho deitado na praia; sobretudo, cachecol e óculos escuros no frio da Europa
-      const look = player.lying && beach.in() ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
+      const inWater = tile(Math.floor(player.x), Math.floor(player.z)) === 'shallow';   // na água rasa: roupa de banho
+      const look = (player.lying && beach.in()) || (inWater && !player.riding) ? 'beach' : europe.in() && !player.riding ? 'europe' : 'default';
       if (look !== api.look) { api.look = look; player.person.outfit(look); tata.person.outfit(look); if (look !== 'default') sfx.pop(); }
     },
   };

@@ -1,13 +1,13 @@
 // Dados do mapa (gerados por scripts/build-map.mjs) + regras de onde dá para andar.
 import data from '../data/map.json';
 
-const T = { g: 'grass', r: 'road', s: 'side', a: 'sand', w: 'water', h: 'hill', t: 'trees', u: 'runway' };
+const T = { g: 'grass', r: 'road', s: 'side', a: 'sand', w: 'water', o: 'shallow', h: 'hill', t: 'trees', u: 'runway' };
 export const W = data.w, H = data.h;
 export const grid = data.grid.map(row => Array.from(row, c => T[c] || 'water'));
 export const places = data.places;
 
-const WALK = new Set(['road', 'side', 'sand']);
-const TOP = { grass: 0, trees: 0, road: 0, runway: 0, side: 0.07, sand: -0.03, hill: 0, water: -0.4 };
+const WALK = new Set(['road', 'side', 'sand', 'shallow']);
+const TOP = { grass: 0, trees: 0, road: 0, runway: 0, side: 0.07, sand: -0.03, shallow: -0.3, hill: 0, water: -0.4 };
 
 const solid = new Uint8Array(W * H);
 for (const p of places) if (p.kind === 'building')

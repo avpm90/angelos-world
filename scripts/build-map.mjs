@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const out = join(here, '..', 'src', 'data', 'map.json');
-const CODES = { grass: 'g', road: 'r', side: 's', sand: 'a', water: 'w', hill: 'h', trees: 't', runway: 'u' };
+const CODES = { grass: 'g', road: 'r', side: 's', sand: 'a', water: 'w', shallow: 'o', hill: 'h', trees: 't', runway: 'u' };
 
 function fromExport() {
   for (const dir of [root, join(root, 'mapa')]) {
