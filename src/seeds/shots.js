@@ -51,6 +51,15 @@ export const SHOTS = {
     ]), 'Ink + synced audio'),
     shot('phone', SURF, col([t('TASKS', LILAC, 6), ...[['#e55', 44], ['#eb3', 36], ['#4b9fd5', 48], ['#5c6', 30], ['#e55', 40]].map(([c, w]) => row([b('6px', '6px', c, 'border-radius:50%'), b(`${w}px`, '4px', '#d8d8e6')]))]), 'Floating task list'),
   ],
+  fitness: [
+    shot('phone', DARK, col([t('THIS WEEK', MINT, 6), row(rep(7, i => b('5px', `${[14, 6, 18, 10, 16, 5, 5][i]}px`, i < 5 && i !== 1 ? MINT : '#33334a', 'border-radius:2px')), 'align-items:flex-end;gap:2px'),
+      ...['Squat', 'Row'].map((s, i) => row([t(s, '#fff', 6), t('3 × 10', '#8a8aa6', 5, 'margin-left:auto')], `background:${SURF};padding:5px;border-radius:4px;${i === 0 ? `outline:1px solid ${MINT}` : ''}`))]), 'Workout of the day'),
+    shot('wide', DARK, row([
+      `<svg viewBox="0 0 80 90" style="width:84px;height:92px"><path d="M14 84 H66" stroke="#33334a" stroke-width="2"/><g fill="none" stroke="${MINT}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M44 30 L34 54 L54 60 L46 82"/><path d="M43 34 L60 40"/></g><circle cx="47" cy="19" r="8" fill="#f3efe4"/><path d="M12 38 q-7 12 0 24 m0 0 l-4 -5 m4 5 l5 -4" fill="none" stroke="${LILAC}" stroke-width="2" stroke-linecap="round"/></svg>`,
+      col([t('Squat', '#fff', 10, 'font-weight:800'), b('66px', '4px', '#8a8aa6'), b('54px', '4px', '#55556e'), b('60px', '4px', '#55556e'), b('48px', '10px', MINT, 'border-radius:8px;margin-top:6px')], 'justify-content:center'),
+    ]), 'Animated guide'),
+    shot('phone', '#22252c', `<div class="c" style="position:absolute;inset:0;width:48px;height:48px;box-sizing:border-box;margin:auto;border-radius:50%;background:#000;border:3px solid ${MINT};align-items:center;justify-content:center;gap:1px">${t('REST', '#8a8aa6', 5)}${t('0:45', '#fff', 11, 'font-weight:800')}${t('♥ 118', '#e45d8f', 7)}</div>`, 'On the watch'),
+  ],
   games: [
     shot('phone', DARK, col([t('GAMES', LILAC, 6), ...[['#e45d8f', 'Achou!'], ['#f2b134', 'Stop'], ['#4b9fd5', 'Dossiê'], ['#5c6', 'Rota dos Ventos']].map(([c, n]) => row([t(n, '#fff', 6, 'font-weight:800'), b('14px', '5px', 'rgba(255,255,255,.3)', 'border-radius:5px;margin-left:auto')], `background:${c};padding:6px 5px;border-radius:5px`))]), 'Game list'),
     shot('wide', '#132a3a', col([

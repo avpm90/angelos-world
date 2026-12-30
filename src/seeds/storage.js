@@ -18,7 +18,9 @@ const PROJECTS = [
     make(g) { at(box(.36, .06, .26, '#f3efe4', .02), 0, .06, 0, g); at(box(.3, .01, .05, '#3a3f4a'), 0, .095, -.07, g); for (let i = 0; i < 3; i++) at(box(.13, .01, .02, '#9aa0ab'), -.08, .095, i * .05, g); at(box(.11, .01, .11, NONO), .09, .095, .05, g); } },
   { title: 'Nonotion', shots: 'nonotion', text: 'A block-based notes app with a lot more inside: free image placement, pen handwriting that turns into text, audio synced to what you wrote, PDF annotation, an infinite board and the tablet as a live drawing pad for the PC.', tags: ['Kotlin', 'Rust (Tauri)', 'JavaScript', 'Cloudflare'],
     make(g) { at(box(.3, .07, .38, '#8e6bd8', .02), 0, .06, 0, g); at(box(.27, .05, .35, '#ffffff', .01), .01, .065, 0, g); at(box(.31, .02, .39, '#8e6bd8', .01), 0, .1, 0, g); const p = at(cyl(.016, .016, .34, '#f2b134', 8), .2, .05, 0, g); p.rotation.x = Math.PI / 2; p.rotation.z = .3; } },
-  { title: 'Nono Games', shots: 'games', text: 'Over twenty original party and board games for two: quick real-time rounds, long campaigns that save, and games where the living-room TV is the board and each phone is a private hand. You can also play against the bot.', tags: ['Kotlin', 'WebSockets', 'Cloudflare Durable Objects'],
+  { title: 'Nono Fitness', shots: 'fitness', text: 'A workout app for the phone and the watch. It plans the week around the equipment you have, teaches over a hundred exercises with animated guides, and tracks sets, rest and heart rate on the wrist.', tags: ['Kotlin', 'Jetpack Compose', 'Wear OS'],
+    make(g) { const d = new THREE.Group(); const bar = at(cyl(.022, .022, .4, '#c5cbd3', 10), 0, 0, 0, d); bar.rotation.z = Math.PI / 2; for (const s of [-1, 1]) for (const [x, r] of [[.13, .1], [.18, .075]]) { const w = at(cyl(r, r, .045, x < .15 ? NONO : '#3a3f4a', 16), s * x, 0, 0, d); w.rotation.z = Math.PI / 2; } at(d, 0, .14, 0, g); } },
+  { title: 'Nono Games', shots: 'games', text: 'Over twenty original party and board games for two: quick real-time rounds, long campaigns that save, and games where the living-room TV is the board and each phone is a private hand. Pick a game on the TV and it opens on the phones. You can also play against the bot.', tags: ['Kotlin', 'WebSockets', 'Cloudflare Durable Objects'],
     make(g) { const d = at(box(.2, .2, .2, '#ffffff', .04), -.09, .12, 0, g); d.rotation.y = .5; for (const [x, y, z] of [[0, .101, 0], [.101, 0, .05], [.101, 0, -.05]]) at(ball(.022, '#22252c'), -.09 + x * .9, .12 + y, z, g); at(cyl(.03, .07, .16, '#e45d8f', 12), .14, .09, .05, g); at(ball(.05, '#e45d8f'), .14, .2, .05, g); } },
   { title: 'Living-room Media Center', shots: 'media', text: 'An old laptop turned into a console for the TV: it boots into a custom full-screen menu driven by a game controller, with streaming, retro games, save points and game streaming from the main PC.', tags: ['PowerShell', 'HTML/CSS/JS', 'Windows'],
     make(g) { at(box(.5, .3, .04, '#22252c', .02), 0, .24, 0, g); at(box(.44, .24, .045, '#4b9fd5', .01, { emissive: '#2f6fa8', emissiveIntensity: .5 }), 0, .24, .003, g); at(box(.06, .08, .04, '#22252c'), 0, .06, 0, g); at(box(.24, .02, .12, '#22252c', .01), 0, .015, 0, g); const t = new THREE.Mesh(new THREE.ConeGeometry(.05, .07, 3), mat('#ffffff')); t.rotation.z = -Math.PI / 2; t.rotation.y = 0; at(t, .01, .24, .03, g); } },
@@ -64,8 +66,8 @@ export function setupStorage({ scene, ui, player }) {
     for (const s of [-1, 1]) { at(box(.54, .05, .05, '#a87b48', .015), 0, .15 + s * .1, .25, grp); at(box(.54, .05, .05, '#a87b48', .015), 0, .15 + s * .1, -.25, grp); }
     p.make(obj); obj.scale.setScalar(1.25); at(obj, 0, .3, 0, grp);
     grp.visible = false; scene.add(grp);
-    const door = cx - 1.8 + Math.floor(i / 3) * 1.8;
-    return { p, grp, obj, x: 43.5 + i, z: 54.5, from: { x: door, z: zf - .3 }, k: -1, pos: new THREE.Vector3(43.5 + i, 1.15, 54.5) };
+    const door = cx - 1.8 + Math.floor(i * 3 / PROJECTS.length) * 1.8, x = 43.5 + i * 8 / (PROJECTS.length - 1);   // sempre no mesmo pedaço de calçada
+    return { p, grp, obj, x, z: 54.5, from: { x: door, z: zf - .3 }, k: -1, pos: new THREE.Vector3(x, 1.15, 54.5) };
   });
 
   const card = document.getElementById('card');

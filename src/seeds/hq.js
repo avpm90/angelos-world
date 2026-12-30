@@ -10,7 +10,7 @@ import { SHOTS } from './shots.js';
 // cores da marca Seeds: laranja-amarelado, marrom, verde e grafite, sobre creme
 const GREEN = '#ffa35a', BROWN = '#806359', INK = '#3f3d3b';
 const BOOKS = [
-  { title: 'Operations hub', shots: 'hub', color: '#ffa35a', text: 'An internal management system that unifies every team and workflow, so the owner follows the whole company in real time without asking for reports.', tags: ['TypeScript', 'Vue 3', 'Node.js', 'PostgreSQL'] },
+  { title: 'Operations hub', shots: 'hub', color: '#ffa35a', text: 'An internal management system that unifies every team and workflow, so the owner follows the whole company in real time without asking for reports. On the web, on Windows and on the phone.', tags: ['TypeScript', 'Vue 3', 'Node.js', 'PostgreSQL', 'Rust (Tauri)'] },
   { title: 'Learning platform', shots: 'lms', color: '#806359', text: 'A virtual learning environment for partner schools, designed for students who often only have a phone. In progress.', tags: ['Product design', 'Research', 'Prototype'] },
   { title: 'Lesson studio', shots: 'studio', color: '#869261', text: 'A tool that turns raw content into interactive lesson pages students answer on their phone, with automatic correction.', tags: ['Python', 'JavaScript', 'HTML & CSS'] },
   { title: 'Automated book layout', shots: 'layout', color: '#3f3d3b', text: 'Tools that turn written content into print-ready book pages in Adobe InDesign, automatically.', tags: ['Adobe InDesign', 'Scripting', 'Automation'] },
